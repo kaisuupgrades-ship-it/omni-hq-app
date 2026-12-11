@@ -12,7 +12,7 @@ import Testing
         #expect(PagesREST.reason(HTTPError(status: 405, body: #"{"detail":"Method Not Allowed"}"#)) == MoreWire.olderHermes)
         #expect(PagesREST.reason(HTTPError(status: 404, body: nil)) == MoreWire.olderHermes)
         #expect(PagesREST.reason(HTTPError(status: 404, body: "<html>404</html>")) == MoreWire.olderHermes)
-        #expect(MoreWire.olderHermes == "Not available on this Hermes. Updating Hermes may add it.")
+        #expect(MoreWire.olderHermes == "Not available on this Omni Agent. Updating Omni Agent may add it.")
     }
 
     /// A 404 that names what is gone keeps its own words; other statuses are unchanged.
@@ -32,13 +32,13 @@ import Testing
     }
 
     @Test func titleSwitchesOnlyForNotAvailable() {
-        #expect(MoreWire.failureTitle("Couldn’t Load Webhooks", reason: MoreWire.olderHermes) == "Not Available on This Hermes")
+        #expect(MoreWire.failureTitle("Couldn’t Load Webhooks", reason: MoreWire.olderHermes) == "Not Available on This Omni Agent")
         #expect(MoreWire.failureTitle("Couldn’t Load Webhooks", reason: "Busy") == "Couldn’t Load Webhooks")
     }
 
     /// [mac] Stress test 2026-10-28 #10: the line under the title names the page instead of repeating the title.
     @Test func notAvailableBodyNamesThePage() {
-        #expect(MoreWire.notAvailableBody("Messaging") == "This Hermes doesn’t have Messaging. Updating Hermes may add it.")
+        #expect(MoreWire.notAvailableBody("Messaging") == "This Omni Agent doesn’t have Messaging. Updating Omni Agent may add it.")
         #expect(MoreWire.notAvailableBody(nil) == MoreWire.olderHermes)
         #expect(MoreWire.pageName(fromFailureTitle: "Couldn’t Load Star Map") == "Star Map")
         #expect(MoreWire.pageName(fromFailureTitle: "Couldn’t Load the Board") == "Board")

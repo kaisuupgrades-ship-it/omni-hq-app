@@ -79,7 +79,7 @@ nonisolated enum VoiceSettingsCatalog {
     // MARK: Words
 
     /// The name on the Home Screen (the web's copy says "Hermes HQ"; this build says its own name).
-    static let appName = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "HQ"
+    static let appName = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Omni"
 
     static let labels: [String: String] = [
         "stt.enabled": "Speech to Text",
@@ -128,7 +128,7 @@ nonisolated enum VoiceSettingsCatalog {
     static let descriptions: [String: String] = [
         "stt.enabled": "Turns voice messages and dictation into text.",
         // [words from Hermes] The gateway's own switch for its live speech to text (off unless turned on).
-        "stt.streaming": "Writes your words while you speak, with OpenAI, xAI or ElevenLabs. Words From Hermes needs it.",
+        "stt.streaming": "Writes your words while you speak, with OpenAI, xAI or ElevenLabs. Words From Omni Agent needs it.",
         "stt.echo_transcripts": "Post the transcript of each voice message back to the chat.",
         "stt.elevenlabs.language_code": "Optional ISO-639-3 language code. Blank lets ElevenLabs auto-detect.",
         // The local block's last field, so this is its footer: where "Local" runs, said once.
@@ -254,7 +254,7 @@ nonisolated enum VoiceSettingsCatalog {
     static func engineHint(_ engine: TalkEngine) -> String {
         switch engine {
         case .gptLive:
-            "OpenAI’s GPT-Live model talks with you, answers at once and can be talked over, while Hermes does the work. About 5¢\u{00A0}a\u{00A0}minute."   // #98: never "a minute." alone on a line
+            "OpenAI’s GPT-Live model talks with you, answers at once and can be talked over, while your Omni Agent does the work. About 5¢\u{00A0}a\u{00A0}minute."   // #98: never "a minute." alone on a line
         // [grok-live] (docs/spec/3x-grok-live.md §2)
         case .grokLive:
             "Grok talks with you and can be talked over, while your bot does the work. Uses your SuperGrok or X Premium+ login on the computer, never an API\u{00A0}key."
@@ -285,13 +285,13 @@ nonisolated enum VoiceSettingsCatalog {
     static let liveWordsHint = "Your words show while you record a voice memo, dictate or talk with a bot, and they’re what gets sent."
     /// Under the switch: what happens on this device now.
     static func liveWordsNote(on: Bool, readiness: LiveWords.Readiness) -> String {
-        let after = "Hermes turns your speech into text after you stop."
+        let after = "Your Omni Agent turns your speech into text after you stop."
         let how: String
         switch (on, readiness) {
         case (false, _): how = "Off: \(after)"
         case (true, .downloading): how = "This \(DeviceWord.name) is getting its speech model ready. Until then, \(after)"
         case (true, .unavailable): how = "This \(DeviceWord.name) can’t show your words as you speak, so \(after)"
-        case (true, _): how = "This \(DeviceWord.name) turns your speech into text as you talk, so memos, Dictate and Talk skip the speech to text on Hermes."
+        case (true, _): how = "This \(DeviceWord.name) turns your speech into text as you talk, so memos, Dictate and Talk skip the speech to text on your Omni Agent."
         }
         return "\(how) \(DeviceWord.onlyHere)"
     }
@@ -300,15 +300,15 @@ nonisolated enum VoiceSettingsCatalog {
     static func wordsFromChoice(_ source: LiveWordsSource) -> String {
         switch source {
         case .device: "This \(DeviceWord.name)"
-        case .hermes: "Hermes"
+        case .hermes: "Omni Agent"
         }
     }
     /// Under the rows when Hermes is chosen: what happens now. `offered` is what the gateway's settings say about its
     /// live speech to text (nil: not read yet).
     static func wordsFromHermesNote(offered: Bool?) -> String {
         let how = offered == false
-            ? "Live Transcription is off on Hermes, so this \(DeviceWord.name) writes your words. Turn it on in Speech to Text."
-            : "Hermes writes your words as you record a memo or dictate, in the language set in its Speech to Text settings. If it can’t, or in Talk, your speech is transcribed when you stop."
+            ? "Live Transcription is off on your Omni Agent, so this \(DeviceWord.name) writes your words. Turn it on in Speech to Text."
+            : "Your Omni Agent writes your words as you record a memo or dictate, in the language set in its Speech to Text settings. If it can’t, or in Talk, your speech is transcribed when you stop."
         return "\(how) \(DeviceWord.onlyHere)"
     }
     /// This device's words: the language it listens for. Automatic is the person's languages, in the phone's order.
@@ -341,10 +341,10 @@ nonisolated enum VoiceSettingsCatalog {
     static func wordFixesValue(_ count: Int) -> String? { count == 0 ? nil : "\(count)" }
     static func wordFixHeard(_ heard: String) -> String { "Heard as “\(heard)”" }
     static var wordFixesNote: String {
-        "Words you fix in a voice memo before you send it are kept here, and written that way the next time you speak. Your bots’ names, Hermes and Claude Code are always spelled right, and “uh” and “um” are left out. \(DeviceWord.onlyHere)"
+        "Words you fix in a voice memo before you send it are kept here, and written that way the next time you speak. Your bots’ names, Omni Agent and Claude Code are always spelled right, and “uh” and “um” are left out. \(DeviceWord.onlyHere)"
     }
     static var wordFixesEmpty: String {
-        "No fixes yet. To fix a word, stop a voice memo before sending it, then \(DeviceWord.tap) its words. Your bots’ names, Hermes and Claude Code are always spelled right, and “uh” and “um” are left out."
+        "No fixes yet. To fix a word, stop a voice memo before sending it, then \(DeviceWord.tap) its words. Your bots’ names, Omni Agent and Claude Code are always spelled right, and “uh” and “um” are left out."
     }
     static let addWordFixNote = "Whenever you say the first, the second is written instead."
     static let diagnosticsHint = "Test the microphone, playback and transcription, and copy what \(DeviceWord.system) reports about audio."

@@ -284,7 +284,7 @@ nonisolated enum PluginCatalogCategory: String, Sendable, Hashable, CaseIterable
         case .platform: "Messaging"
         case .automation: "Automation"
         case .general: "General"
-        case .desktop: "Hermes Desktop"
+        case .desktop: "Omni Agent Desktop"
         }
     }
 
@@ -298,7 +298,7 @@ nonisolated enum PluginCatalogCategory: String, Sendable, Hashable, CaseIterable
         case .platform: "Reach your bots from more chat apps."
         case .automation: "Hooks, wake-ups and work that runs on its own."
         case .general: "Plugins that do a bit of everything."
-        case .desktop: "Panes and views for the Hermes desktop app. They show only in Hermes on a computer, not in Omni."
+        case .desktop: "Panes and views for the agent’s desktop app. They show only in your Omni Agent on a computer, not in Omni."
         }
     }
 

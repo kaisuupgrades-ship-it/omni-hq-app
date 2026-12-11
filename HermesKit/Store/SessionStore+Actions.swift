@@ -108,14 +108,14 @@ nonisolated enum SessionActionText {
     /// [three-piles] The same on a project's page, where an archived chat is in the Done pile.
     static let doneWayBack = "Find it under Done, at the bottom of this project."
     static let deleteMessage = "This chat and its history will be deleted from \(HostWord.phrase)."
-    static var branchUnsupported: String { "This gateway can’t branch chats yet. Update Hermes on \(HostWord.updateTarget), then try again." }
-    static var projectsUnsupported: String { "This gateway doesn’t have projects yet. Update Hermes on \(HostWord.updateTarget), then try again." }
+    static var branchUnsupported: String { "This gateway can’t branch chats yet. Update Omni Agent on \(HostWord.updateTarget), then try again." }
+    static var projectsUnsupported: String { "This gateway doesn’t have projects yet. Update Omni Agent on \(HostWord.updateTarget), then try again." }
 
     static let noAnswer = "Your gateway didn’t answer in time. Try again in a moment."
     static let connectionLost = "The connection dropped before your gateway answered. Check that it went through, then try again."
     /// Hermes's bare `permission_denied` on a chat edit (2026-10-24): it refuses a Nous sign-in its own chats until the
     /// Hermes HQ add-on 0.9.1 is installed and the gateway restarted (hermes-hq-push own_chats.py).
-    static let refused = "Hermes says this chat belongs to another sign-in. If you made it in Omni, update Hermes’s notification add-on in Settings › Notifications, then try again."
+    static let refused = "Your Omni Agent says this chat belongs to another sign-in. If you made it in Omni, update Omni Agent’s notification add-on in Settings › Notifications, then try again."
     /// The same refusal on a chat stamped `basic:<username>` (2026-10-25): the old password sign-in made it, and Hermes
     /// lets only that sign-in change it. Add-on 0.9.3 hands such chats to the one sign-in the computer's owner names
     /// (`hermes_hq.password_chats_owner`); it never guesses, since on a shared gateway that would give them to everyone.

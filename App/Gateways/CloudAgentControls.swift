@@ -439,7 +439,7 @@ extension CloudCopy {
     static let detailsLabel = "Details"
     static let variables = "Variables"
     static let disk = "Disk"
-    static let version = "Hermes"
+    static let version = "Omni Agent"
     static let teamGateway = "Team Gateway"
     static let teamGatewayDetail = "Reach it from Discord, Telegram, Slack and WhatsApp. It sleeps while idle and wakes for a message."
     static let teamGatewayLink = "On. Link chat accounts on Nous Portal."
@@ -448,7 +448,7 @@ extension CloudCopy {
     static let stopWord = "Stop"
     static let startWord = "Start"
     static let restartWord = "Restart"
-    static let updateWord = "Update Hermes"
+    static let updateWord = "Update Omni Agent"
     static let renameWord = "Rename"
     static let changeSize = "Change Size"
     static let growDiskWord = "Grow Disk"
@@ -464,7 +464,7 @@ extension CloudCopy {
         case .destroy: "Deleting…"
         case .rename: "Renaming…"
         case .resize: "Changing size…"
-        case .updateImage: "Updating Hermes…"
+        case .updateImage: "Updating Omni Agent…"
         case .updateEnv: "Applying variables…"
         case .growDisk: "Growing the disk…"
         case .setFeature: enabling == false ? "Turning off Team Gateway…" : "Turning on Team Gateway…"
@@ -476,8 +476,8 @@ extension CloudCopy {
         let status = agent.status.lowercased()
         if status.contains("stopping") || (status.contains("stop") && agent.isChanging) { return "Nous is stopping it…" }
         if ["resiz", "scal"].contains(where: status.contains) { return "Moving to the new size…" }
-        if ["deploy", "image", "pull", "install", "updat", "migrat"].contains(where: status.contains) { return "Installing Hermes…" }
-        if ["start", "boot", "launch", "restart"].contains(where: status.contains) { return "Starting Hermes…" }
+        if ["deploy", "image", "pull", "install", "updat", "migrat"].contains(where: status.contains) { return "Installing Omni Agent…" }
+        if ["start", "boot", "launch", "restart"].contains(where: status.contains) { return "Starting Omni Agent…" }
         if wantsUp, agent.isStopped { return "Stopped. Starting it again…" }
         if wantsUp, agent.isRunning, !agent.isReady { return "Running. Waiting for it to answer…" }
         return doing(action)
@@ -521,9 +521,9 @@ extension CloudCopy {
     static let restartDetail = "Off and on again. Back in a minute or two."
     static func updateDetail(_ agent: CloudAgent) -> String {
         switch agent.updateAvailable {
-        case true?: "A newer Hermes is ready. It restarts to update."
-        case false?: "It runs the newest Hermes."
-        case nil: "Moves it to Nous’s newest Hermes. It restarts."
+        case true?: "A newer Omni Agent is ready. It restarts to update."
+        case false?: "It runs the newest Omni Agent."
+        case nil: "Moves it to Nous’s newest Omni Agent. It restarts."
         }
     }
 
@@ -543,7 +543,7 @@ extension CloudCopy {
     static func restartTitle(_ name: String) -> String { "Restart \(name)?" }
     static let restartMessage = "Anything it’s doing stops. It’s back in a minute or two, with everything kept."
     static func updateTitle(_ name: String) -> String { "Update \(name)?" }
-    static let updateMessage = "Nous moves it to the newest Hermes and restarts it. This can take a few minutes. Chats, files and settings are kept."
+    static let updateMessage = "Nous moves it to the newest Omni Agent and restarts it. This can take a few minutes. Chats, files and settings are kept."
     static func resizeTitle(_ name: String, to size: String) -> String { "Change \(name) to \(sizeWord(size))?" }
     static func resizeMessage(from: String, to: String, running: Bool) -> String {
         // [app-store-review] Guideline 3.1.1: no dollar price difference in the App Store build.
@@ -576,7 +576,7 @@ extension CloudCopy {
     static func changeTo(_ size: String) -> String { "Change to \(sizeWord(size))" }
 
     // Variables
-    static let variablesLead = "Settings Hermes reads when it starts, like API keys. Nous keeps the values; Omni shows only the names. Changing one restarts the agent."
+    static let variablesLead = "Settings Omni Agent reads when it starts, like API keys. Nous keeps the values; Omni shows only the names. Changing one restarts the agent."
     static let variablesNone = "None yet."
     static var variablesFoot: String { "Nous may not list every name. Ones you set from this \(DeviceWord.name) show here." }
     static let addVariable = "Add or Replace"

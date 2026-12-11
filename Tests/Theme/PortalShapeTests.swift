@@ -175,7 +175,7 @@ private let otherStates: [(name: String, state: ThemeState)] = {
         #expect(shown.reset, "a stored pick can be cleared, though it equals the standard")
         let note = ThemeSettingsView.desktopChatsNote(kept)
         #expect(note.contains("Set here to 6 pt for messages and the text box alike.") && !note.contains("unless changed here"))
-        #expect(note.contains("Reset goes back to the Hermes desktop app’s own 6 pt for messages and 12 pt for the text box."))
+        #expect(note.contains("Reset goes back to the agent’s desktop app’s own 6 pt for messages and 12 pt for the text box."))
 
         // Reset is a pick of the standard, which the store clears: the desktop app's own pair again.
         store.setBubbleCorners(kept.desktopCornersStandard, desktop: true, desktopStandard: kept.desktopCornersStandard)

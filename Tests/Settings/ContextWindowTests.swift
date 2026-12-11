@@ -56,7 +56,7 @@ import Testing
         #expect(ContextWindow.parse("lots") == nil)
         #expect(ContextWindow.parse("-5") == nil)
         #expect(ContextWindow.problem("300K") == nil)
-        #expect(ContextWindow.problem("32K") == "Hermes needs at least 64K.")
+        #expect(ContextWindow.problem("32K") == "Your Omni Agent needs at least 64K.")
         #expect(ContextWindow.problem("lots") == "Type a size, such as 300K.")
     }
 

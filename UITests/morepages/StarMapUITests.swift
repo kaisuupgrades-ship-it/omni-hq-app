@@ -197,7 +197,7 @@ final class StarMapUITests: MorePagesCase {
         launchSignedIn()
         openMore("star-map")
         XCTAssertTrue(app.staticTexts["Nothing Learned Yet"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["As Hermes builds skills and memories for your work, they appear here."].exists)
+        XCTAssertTrue(app.staticTexts["As Omni Agent builds skills and memories for your work, they appear here."].exists)
         XCTAssertFalse(app.segmentedControls["starmap.mode"].exists, "no Map | List over an empty graph")
         XCTAssertFalse(app.buttons["starmap.filter"].isEnabled, "nothing to filter")
         shot("starmap-empty")

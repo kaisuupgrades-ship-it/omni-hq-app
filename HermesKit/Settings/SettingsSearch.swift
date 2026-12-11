@@ -103,7 +103,7 @@ nonisolated enum SettingsSearch {
     /// Rows the app adds (they aren't in the gateway's catalog).
     static let appRows: [SettingsSearchEntry] = appRowsAlways + (ThemeFeature.desktopLook ? [
         // [appearance-groups] A row of Appearance's Look group (it headed Theme).
-        .init(id: "app:desktop-look", label: "Hermes Look", context: "Appearance", keywords: ["native", "look", "desktop look", "desktop app", "square corners", "flat"], target: .root("row:desktop-look")),
+        .init(id: "app:desktop-look", label: "Omni Agent Look", context: "Appearance", keywords: ["native", "look", "desktop look", "desktop app", "square corners", "flat"], target: .root("row:desktop-look")),
         .init(id: "app:high-contrast", label: "High Contrast", context: "Appearance", keywords: ["contrast", "borders", "crisp", "hermes look", "desktop look"], target: .root("row:high-contrast")),
         .init(id: "app:desktop-radius", label: "Corners", context: "Appearance", keywords: ["border radius", "corner radius", "corners", "rounded", "boxy", "square", "hermes look", "desktop look"], target: .root("row:desktop-radius")),
     ] : [])
@@ -124,7 +124,7 @@ nonisolated enum SettingsSearch {
         .init(id: "app:diagnostics", label: "Diagnostics", context: "About", keywords: ["errors", "bug report", "debug", "logs", "connection details", "copy"], target: .root("diagnostics")),
         // [macpass-settings2] About opens with the row itself scrolled to and marked ("about:<row>").
         .init(id: "app:whats-new", label: "What’s New", context: "About", keywords: ["whats new", "release notes", "changelog", "updates", "features", "version"], target: .root("about:whats-new")),
-        .init(id: "app:perf-log", label: "Send Performance Logs to Hermes", context: "About", keywords: ["performance", "logs", "timings"], target: .root("about:perf-log")),
+        .init(id: "app:perf-log", label: "Send Performance Logs to Your Omni Agent", context: "About", keywords: ["performance", "logs", "timings"], target: .root("about:perf-log")),
         .init(id: "app:detailed-log", label: "Detailed Logging", context: "About", keywords: ["logs", "debug", "diagnostics", "verbose"], target: .root("about:detailed-log")),
         .init(id: "app:mark", label: markLabel, context: "About", keywords: ["janky", "lag", "slow", "stutter", "marker"], target: .root("about:mark")),
         .init(id: "app:share-logs", label: "Share Logs", context: "Diagnostics", keywords: ["crash", "logs", "zip"], target: .root("diagnostics")),
@@ -150,12 +150,12 @@ nonisolated enum SettingsSearch {
         .init(id: "app:keychain", label: "Saved Sign-In (\(DeviceWord.system) Keychain)", context: "Gateway", keywords: ["keychain", "password", "credentials", "remember me", "login", "connection"], target: .root("gateway")),
         .init(id: "app:test-notification", label: "Send Test Notification", context: "Notifications", keywords: ["test notification", "alert", "push", "notify"], target: .root("notifications")),
         // UX study 2026-10-21 #113: the switches on the root and on Notifications are found too.
-        .init(id: "app:dictation-shortcut", label: "Dictate with Hermes", context: "Chat › Keyboard Shortcuts", keywords: ["dictation", "keyboard", "shortcut", "record", "command", "clear", "none"], target: .root("row:dictation-shortcut")),
+        .init(id: "app:dictation-shortcut", label: "Dictate with Omni", context: "Chat › Keyboard Shortcuts", keywords: ["dictation", "keyboard", "shortcut", "record", "command", "clear", "none"], target: .root("row:dictation-shortcut")),
         .init(id: "app:tasks", label: "Tasks", context: "Workspace & Tasks", keywords: ["tasks", "to do", "todo", "turn off tasks", "disable tasks", "task list"], target: .root("row:tasks")),
         .init(id: "app:show-file-changes", label: "File Changes", context: "Chat", keywords: ["show file changes", "folded", "collapse", "files changed", "file changed", "changes", "edits", "review", "card", "diff", ChatRowNotes.showFileChanges], target: .root("row:show-file-changes")),
         .init(id: "app:new-chat-asks-project", label: "New Chat Asks for a Project", context: "Chat", keywords: ["new chat", "project", "no project", "ask", "choose project", "folder", ChatRowNotes.newChatAsksProject], target: .root("row:new-chat-asks-project")),
         .init(id: "app:wait-for-models", label: "Favorites Wait for Models", context: "Chat", keywords: ["favorites", "favourites", "hide favorites", "starred models", "ghost", "removed provider", "model list"], target: .root("row:wait-for-models")),
-        .init(id: "app:desktop-model-sync", label: "Sync with Hermes Desktop", context: "Chat", keywords: ["hermes desktop", "sync", "favorites", "favourites", "model lists", "ui-preferences", "folder"], target: .root("row:desktop-model-sync")),
+        .init(id: "app:desktop-model-sync", label: "Sync with your Omni Agent Desktop", context: "Chat", keywords: ["hermes desktop", "sync", "favorites", "favourites", "model lists", "ui-preferences", "folder"], target: .root("row:desktop-model-sync")),
         .init(id: "app:enable-notifications", label: "Enable Notifications", context: "Notifications", keywords: ["notifications", "alerts", "push", "turn off", "notify"], target: .root("notifications")),
         .init(id: "app:previews", label: "Show Previews", context: "Notifications", keywords: ["previews", "alerts", "message text", "lock screen"], target: .root("notifications")),
         .init(id: "app:banners", label: "Bot Activity Banners", context: "Notifications", keywords: ["banners", "alerts", "peek", "in-app"], target: .root("notifications")),

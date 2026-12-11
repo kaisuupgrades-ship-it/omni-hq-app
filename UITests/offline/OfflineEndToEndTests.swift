@@ -28,19 +28,19 @@ final class OfflineEndToEndTests: XCTestCase {
     /// Every sentence the reconnect notice may say (`ReconnectNotice`); anything else on the banner is a bug.
     static let bannerSentences: Set<String> = [
         "Network unavailable. Check your network or VPN connection.",
-        "Reconnecting to the computer running Hermes…",
-        "Turn on Tailscale to reach the computer running Hermes. Reconnecting…",
-        "The computer running Hermes is slow to answer — still trying…",
-        "The computer running Hermes is busy — still trying…",
-        "Can’t reach the computer running Hermes. Check your network or VPN connection. Reconnecting…",
-        "Can’t connect to the computer running Hermes right now. Reconnecting…",
+        "Reconnecting to the computer running Omni Agent…",
+        "Turn on Tailscale to reach the computer running Omni Agent. Reconnecting…",
+        "The computer running Omni Agent is slow to answer — still trying…",
+        "The computer running Omni Agent is busy — still trying…",
+        "Can’t reach the computer running Omni Agent. Check your network or VPN connection. Reconnecting…",
+        "Can’t connect to the computer running Omni Agent right now. Reconnecting…",
         // The header says Offline (never connected in this run, or two minutes of trying).
-        "The computer running Hermes is out of reach. HQ keeps trying.",
-        "Turn on Tailscale to reach the computer running Hermes. HQ keeps trying.",
-        "The computer running Hermes is slow to answer. HQ keeps trying.",
-        "The computer running Hermes is busy. HQ keeps trying.",
-        "Can’t reach the computer running Hermes. Check your network or VPN connection. HQ keeps trying.",
-        "Can’t connect to the computer running Hermes right now. HQ keeps trying.",
+        "The computer running Omni Agent is out of reach. HQ keeps trying.",
+        "Turn on Tailscale to reach the computer running Omni Agent. HQ keeps trying.",
+        "The computer running Omni Agent is slow to answer. HQ keeps trying.",
+        "The computer running Omni Agent is busy. HQ keeps trying.",
+        "Can’t reach the computer running Omni Agent. Check your network or VPN connection. HQ keeps trying.",
+        "Can’t connect to the computer running Omni Agent right now. HQ keeps trying.",
     ]
 
     override func setUpWithError() throws {
@@ -110,8 +110,8 @@ final class OfflineEndToEndTests: XCTestCase {
         setMode("status", ["status": 503])
         relaunch(["-HQDebugResetCaches", "YES"])
         XCTAssertTrue(el("offline.title").waitForExistence(timeout: 15), "the offline screen")
-        XCTAssertEqual(el("offline.title").label, "Can’t Reach Hermes")
-        XCTAssertEqual(el("offline.recovery").label, "The computer running Hermes may be asleep or on another network. HQ keeps trying.")
+        XCTAssertEqual(el("offline.title").label, "Can’t Reach Omni Agent")
+        XCTAssertEqual(el("offline.recovery").label, "The computer running Omni Agent may be asleep or on another network. HQ keeps trying.")
         let card = el("offline.card").label
         let host = URL(string: account.url).map { "\($0.host ?? ""):\($0.port ?? 0)" } ?? ""
         XCTAssertTrue(card.contains(host), "the card names the gateway (\(host)): \(card)")
@@ -183,14 +183,14 @@ final class OfflineEndToEndTests: XCTestCase {
         freshApp()
         leave()
         let cases: [(name: String, mode: [String: Any], args: [String], title: String, recovery: String)] = [
-            ("rate-limited", ["mode": "status", "status": 429, "retry_after": 300], [], "Hermes Is Busy", "It is limiting sign-ins right now."),
+            ("rate-limited", ["mode": "status", "status": 429, "retry_after": 300], [], "Omni Agent Is Busy", "It is limiting sign-ins right now."),
             // Hermes turns an address it does not expect away with 400 "Invalid Host header" (spec 01 §8.3).
-            ("host-rejected", ["mode": "status", "status": 400, "body": "Invalid Host header"], [], "Hermes Isn’t Accepting This Address", "HERMES_DASHBOARD_PUBLIC_URL"),
-            ("not-hermes", ["mode": "not-hermes"], [], "Can’t Reach Hermes", "not as Hermes"),
-            ("gateway-outdated", ["mode": "outdated"], [], "Update Hermes", "too old for HQ"),
-            ("timeout", ["mode": "blackhole"], [], "Hermes Isn’t Answering", "may be asleep or on another network"),
-            ("tls", ["mode": "status", "status": 503], ["-HQDebugOfflineReason", "tls"], "Can’t Verify Hermes", "HTTPS certificate"),
-            ("tailscale-off", ["mode": "status", "status": 503], ["-HQDebugOfflineReason", "tailscale-off"], "Turn On Tailscale", "Turn on Tailscale to reach the computer running Hermes."),
+            ("host-rejected", ["mode": "status", "status": 400, "body": "Invalid Host header"], [], "Omni Agent Isn’t Accepting This Address", "HERMES_DASHBOARD_PUBLIC_URL"),
+            ("not-hermes", ["mode": "not-hermes"], [], "Can’t Reach Omni Agent", "not as Hermes"),
+            ("gateway-outdated", ["mode": "outdated"], [], "Update Omni Agent", "too old for HQ"),
+            ("timeout", ["mode": "blackhole"], [], "Omni Agent Isn’t Answering", "may be asleep or on another network"),
+            ("tls", ["mode": "status", "status": 503], ["-HQDebugOfflineReason", "tls"], "Can’t Verify Omni Agent", "HTTPS certificate"),
+            ("tailscale-off", ["mode": "status", "status": 503], ["-HQDebugOfflineReason", "tailscale-off"], "Turn On Tailscale", "Turn on Tailscale to reach the computer running Omni Agent."),
         ]
         for one in cases {
             app?.terminate()
@@ -365,10 +365,10 @@ final class OfflineEndToEndTests: XCTestCase {
         XCTAssertTrue(el("launch.icon").waitForExistence(timeout: 5), "the launch screen with the icon")
         XCTAssertFalse(app.buttons["launch.try-again"].exists, "no buttons yet")
         shot("launch-icon-light")
-        XCTAssertTrue(waitUntil(timeout: 8) { self.el("launch.caption").exists && self.el("launch.caption").label == "Connecting to Hermes…" },
+        XCTAssertTrue(waitUntil(timeout: 8) { self.el("launch.caption").exists && self.el("launch.caption").label == "Connecting to your Omni Agent…" },
                       "the caption after 4 s")
         shot("launch-caption-light")
-        XCTAssertTrue(waitUntil(timeout: 14) { self.el("launch.caption").label == "Still connecting. Check that the computer running Hermes is on and awake." },
+        XCTAssertTrue(waitUntil(timeout: 14) { self.el("launch.caption").label == "Still connecting. Check that the computer running Omni Agent is on and awake." },
                       "the usual cause at 12 s: \(el("launch.caption").label)")
         XCTAssertTrue(app.buttons["launch.try-again"].exists && app.buttons["launch.different-gateway"].exists, "and the two buttons")
         shot("launch-stalled-light")
@@ -604,7 +604,7 @@ final class OfflineEndToEndTests: XCTestCase {
         try ctl.control("/__fixture/oversize", [:])
         let alert = app.alerts["Message too large"]
         XCTAssertTrue(alert.waitForExistence(timeout: 60), "told once")
-        let words = "Your gateway sent a message larger than 64 MB, which HQ on iPhone can’t receive. It was skipped; open this chat on the computer running Hermes to see it."
+        let words = "Your gateway sent a message larger than 64 MB, which HQ on iPhone can’t receive. It was skipped; open this chat on the computer running Omni Agent to see it."
         XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label == %@", words)).firstMatch.exists, "the sentence")
         shot("alert-too-large-light")
         alert.buttons["OK"].tap()
@@ -927,7 +927,7 @@ final class OfflineEndToEndTests: XCTestCase {
         leave()
         relaunch(["-HQDebugResetCaches", "YES", "-HQDebugLaunchHold", "40"] + big)
         XCTAssertTrue(waitUntil(timeout: 25) { self.app.buttons["launch.try-again"].exists }, "stalled, with its buttons")
-        XCTAssertEqual(el("launch.caption").label, "Still connecting. Check that the computer running Hermes is on and awake.")
+        XCTAssertEqual(el("launch.caption").label, "Still connecting. Check that the computer running Omni Agent is on and awake.")
         // At rest the icon is where the system launch screen drew it: the middle of the window.
         // (Once there are words the icon is decoration to VoiceOver, so the caption is measured: its top is 118 pt
         // under the icon's centre.)

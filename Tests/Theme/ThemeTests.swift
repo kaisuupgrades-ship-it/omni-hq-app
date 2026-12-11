@@ -82,7 +82,7 @@ private let allStates: [ThemeState] = SkinCatalog.all.flatMap { skin in
         // OpenClaw side both keep their own lines.
         let nous = try #require(SkinCatalog.skin("nous")), portal = try #require(SkinCatalog.skin("portal"))
         #expect(nous.description == "Neutral greys with Nous blue")
-        #expect(portal.description == "Hermes Desktop’s midnight navy and soft white with electric blue")
+        #expect(portal.description == "Omni Agent Desktop’s midnight navy and soft white with electric blue")
         var openClawLook = ThemeState(skinID: "nous", desktopLook: true)
         openClawLook.side = .openClaw
         #expect(nous.description(in: ThemeState(skinID: "nous")) == nous.description)
@@ -992,12 +992,12 @@ private let allStates: [ThemeState] = SkinCatalog.all.flatMap { skin in
     }
 
     @Test func wordsByStatus() {
-        #expect(DesktopThemeInstall.failureWords(0) == "The computer running Hermes didn’t answer. Check that it’s on and connected, then try again.")
+        #expect(DesktopThemeInstall.failureWords(0) == "The computer running Omni Agent didn’t answer. Check that it’s on and connected, then try again.")
         #expect(DesktopThemeInstall.failureWords(401) == DesktopThemeInstall.failureWords(403))
-        #expect(DesktopThemeInstall.failureWords(401) == "This iPhone isn’t signed in to Hermes anymore. Sign in again in Settings › Gateway.")
-        #expect(DesktopThemeInstall.failureWords(404) == "This Hermes is too old to take files from the iPhone. Update Hermes on \(HostWord.updateTarget), then try again.")
-        #expect(DesktopThemeInstall.failureWords(500) == "Its Hermes refused the file (HTTP 500).")
-        #expect(DesktopThemeInstall.failureWords(409) == "Its Hermes refused the file (HTTP 409).")
+        #expect(DesktopThemeInstall.failureWords(401) == "This iPhone isn’t signed in to your Omni Agent anymore. Sign in again in Settings › Gateway.")
+        #expect(DesktopThemeInstall.failureWords(404) == "This Omni Agent is too old to take files from the iPhone. Update Omni Agent on \(HostWord.updateTarget), then try again.")
+        #expect(DesktopThemeInstall.failureWords(500) == "Its Omni Agent refused the file (HTTP 500).")
+        #expect(DesktopThemeInstall.failureWords(409) == "Its Omni Agent refused the file (HTTP 409).")
         for text in [DesktopThemeInstall.addedNote, DesktopThemeInstall.elsewhereNote, DesktopThemeInstall.copiedNote, DesktopThemeInstall.copyFailedNote,
                      DesktopThemeInstall.failureWords(0), DesktopThemeInstall.description(targets: [])] {
             #expect(!text.contains("Dispatch"))
@@ -1019,7 +1019,7 @@ private let allStates: [ThemeState] = SkinCatalog.all.flatMap { skin in
             #expect(DesktopThemeInstall.status(status, body: Data(#"{"ok":true}"#.utf8)) == status, "only a 200 is read")
         }
         #expect(DesktopThemeInstall.failureWords(DesktopThemeInstall.notHermes)
-                == "Something answered, but it wasn’t Hermes. Check the address of the computer running Hermes in Settings › Gateway, then try again.")
+                == "Something answered, but it wasn’t Omni Agent. Check the address of the computer running Omni Agent in Settings › Gateway, then try again.")
         // A broken mkdir answer stops the install before the write.
         let failure = await DesktopThemeInstall.install(content: "x") { path, _ in
             path == DesktopThemeInstall.mkdirPath ? DesktopThemeInstall.status(200, body: Data("OK".utf8)) : 200
@@ -1039,8 +1039,8 @@ private let allStates: [ThemeState] = SkinCatalog.all.flatMap { skin in
     @Test func targetsAreSignedInOnesWithTheOneInUseFirst() {
         let rows = [row("alpha"), row("beta", session: false), row("gamma", current: true), row("delta")]
         #expect(DesktopThemeInstall.targets(rows).map(\.id) == ["gamma", "alpha", "delta"], "E6: no session, not listed")
-        #expect(DesktopThemeInstall.description(targets: [row("studio")]).hasPrefix("Adds two themes to the Hermes desktop app on studio: Omni"))
-        #expect(DesktopThemeInstall.description(targets: rows).hasPrefix("Adds two themes to the Hermes desktop app: Omni"))
+        #expect(DesktopThemeInstall.description(targets: [row("studio")]).hasPrefix("Adds two themes to the agent’s desktop app on studio: Omni"))
+        #expect(DesktopThemeInstall.description(targets: rows).hasPrefix("Adds two themes to the agent’s desktop app: Omni"))
     }
 
     private actor Recorder {

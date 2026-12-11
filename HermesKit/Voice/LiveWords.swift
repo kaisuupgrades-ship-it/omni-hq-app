@@ -187,10 +187,10 @@ nonisolated protocol LiveWordsListening: AnyObject, Sendable {
         guard isOn else { return "off" }
         guard source == .hermes else { return deviceLine }
         switch GatewayWordsMemory.last {
-        case nil: return "from Hermes (no memo or dictation yet)"
-        case .hermes(let provider): return "from Hermes\(provider.isEmpty ? "" : " (\(provider))")"
-        case .device(let why): return "on this device, not from Hermes: \(why.words); \(deviceLine)"
-        case .afterStop(let why): return "from Hermes after Stop, not as you speak: \(why.words)"
+        case nil: return "from your Omni Agent (no memo or dictation yet)"
+        case .hermes(let provider): return "from your Omni Agent\(provider.isEmpty ? "" : " (\(provider))")"
+        case .device(let why): return "on this device, not from your Omni Agent: \(why.words); \(deviceLine)"
+        case .afterStop(let why): return "from your Omni Agent after Stop, not as you speak: \(why.words)"
         }
     }
 

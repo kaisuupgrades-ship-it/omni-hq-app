@@ -38,14 +38,14 @@ nonisolated enum SideTaskKind: String, Sendable {
     }
 
     /// The start row when Hermes restarted before the task finished.
-    static let lost = "Hermes restarted before this finished."
+    static let lost = "Your Omni Agent restarted before this finished."
 
     /// The start row once the chat stopped waiting (`SideTasks.listenLimit`); a result that still comes while the chat
     /// is open replaces it.
     var overdue: String {
         switch self {
         case .btw: return "Stopped waiting for the answer after an hour. Ask again if you still need it."
-        case .background: return "Stopped waiting after an hour. Ask Hermes for the result."
+        case .background: return "Stopped waiting after an hour. Ask Omni Agent for the result."
         }
     }
 

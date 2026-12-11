@@ -65,6 +65,27 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = co.omniaiagency.hq
+      - name: Welcome screenshot (first launch)
+        continue-on-error: true
+        run: |
+          mkdir -p build/shots
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" build/dd/Build/Products/Debug-iphonesimulator/HermesHQNative.app
+          xcrun simctl launch "$SIM" co.omniaiagency.hq
+          sleep 12
+          # Some simulators (the foldable) have two displays: shoot each one simctl lists, else the one.
+          xcrun simctl io "$SIM" screenshot build/shots/welcome.png 2>/dev/null || for d in 1 2 3; do
+            xcrun simctl io "$SIM" screenshot --display=$d build/shots/welcome-display$d.png || true; done
+          xcrun simctl terminate "$SIM" co.omniaiagency.hq || true
+          xcrun simctl uninstall "$SIM" co.omniaiagency.hq || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: welcome-screenshot
+          path: build/shots
+          if-no-files-found: ignore
       - name: Unit tests
         if: env.OMNI_TESTS != 'none'
         run: |

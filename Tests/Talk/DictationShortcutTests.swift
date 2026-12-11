@@ -100,7 +100,7 @@ import UIKit
         #expect(command.input == "d")
         #expect(command.modifierFlags == [.shift, .command])
         #expect(command.action == ChatMenuBar.dictate)
-        #expect(command.title == "Dictate with Hermes")
+        #expect(command.title == "Dictate with Omni")
         #expect(command.repeatBehavior == .nonRepeatable)
     }
 
@@ -130,9 +130,9 @@ import UIKit
         }
         #expect(commands(ChatMenuBar.menu().children).contains { $0.action == ChatMenuBar.dictate && !($0 is UIKeyCommand) })
         #if targetEnvironment(macCatalyst)
-        #expect(!KeyShortcutsSheet.sections().flatMap(\.rows).contains { $0.title == "Dictate with Hermes" })
+        #expect(!KeyShortcutsSheet.sections().flatMap(\.rows).contains { $0.title == "Dictate with Omni" })
         DictationShortcutPref.write(custom)
-        #expect(KeyShortcutsSheet.sections().flatMap(\.rows).contains { $0.title == "Dictate with Hermes" && $0.keys == ["⌃⌥J"] })
+        #expect(KeyShortcutsSheet.sections().flatMap(\.rows).contains { $0.title == "Dictate with Omni" && $0.keys == ["⌃⌥J"] })
         #endif
     }
 

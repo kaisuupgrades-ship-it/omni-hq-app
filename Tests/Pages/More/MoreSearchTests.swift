@@ -146,7 +146,7 @@ struct MoreSearchTests {
         let full = MoreSearch.actions(.init(kanban: true, commandCenter: true, version: "v0.9.1+abc"))
         #expect(full.map(\.id) == ["new-chat", "new-bot", "new-task", "restart-gateway", "update-hermes", "perf-logs"])
         #expect(full.first { $0.id == "update-hermes" }?.detail == "Hermes 0.9.1")
-        #expect(full.first { $0.id == "update-hermes" }?.title == "Update Hermes")
+        #expect(full.first { $0.id == "update-hermes" }?.title == "Update Omni Agent")
         #expect(MoreSearch.actions(.init(kanban: false, commandCenter: false)).map(\.id) == ["new-chat", "new-bot", "perf-logs"])
         #expect(MoreSearch.actions(.init(writable: false, kanban: true, commandCenter: true)).map(\.id) == ["perf-logs"])
         #expect(MoreSearch.actions(.init(commandCenter: true, version: nil)).first { $0.id == "update-hermes" }?.detail == "")

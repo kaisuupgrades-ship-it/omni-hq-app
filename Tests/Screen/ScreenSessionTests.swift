@@ -918,7 +918,7 @@ import Testing
         rig.display.client.onRest { _, _ in
             Data(#"{"installed":true,"ok":true,"platform":"darwin","drift":[],"enabled":true,"control":false,"helper":{"ok":true,"tcc":{"screen":true,"events":true}}}"#.utf8)
         }
-        #expect(try await rig.service.checkSetup(profile: "default") == "Viewing is ready. Finish setup with Hermes to enable pointer, clicks, and typing.")
+        #expect(try await rig.service.checkSetup(profile: "default") == "Viewing is ready. Finish setup with your Omni Agent to enable pointer, clicks, and typing.")
         #expect(rig.display.methods == ["display.status"] && rig.display.client.restLog.count == 1)
         // No plugin route at all is an answer, not a failure.
         rig.display.client.onRest { _, _ in throw HTTPError(status: 404, body: nil) }

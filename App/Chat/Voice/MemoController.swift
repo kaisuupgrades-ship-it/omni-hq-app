@@ -170,8 +170,8 @@ struct MemoNotice: Equatable {
     private func sessionNotice(_ info: MemoSessionNotice.Info?) {
         guard let info else { return }
         switch info.kind {
-        case .savedAsDraft: announce(MemoNotice.savedAsDraft(bot: info.bot ?? "Hermes", detail: info.detail), scope: info.scope)
-        case .noTranscript: announce(MemoNotice.noTranscript(bot: info.bot ?? "Hermes", detail: info.detail), scope: info.scope)
+        case .savedAsDraft: announce(MemoNotice.savedAsDraft(bot: info.bot ?? "Omni Agent", detail: info.detail), scope: info.scope)
+        case .noTranscript: announce(MemoNotice.noTranscript(bot: info.bot ?? "Omni Agent", detail: info.detail), scope: info.scope)
         }
     }
 

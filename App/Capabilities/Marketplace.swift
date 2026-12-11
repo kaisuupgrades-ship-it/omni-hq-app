@@ -861,10 +861,10 @@ struct MarketplaceView: View {
                          installed: model.installedPlugin(for: entry) != nil, open: { openPlugin(entry) },
                          install: {
             // One small button a card: it asks first (a skill's Install does too), then installs on the plugin's page.
-            let from = entry.isOfficial ? "It comes from Nous. " : "It comes from \(entry.maintainer), listed in the Hermes Marketplace. "
+            let from = entry.isOfficial ? "It comes from Nous. " : "It comes from \(entry.maintainer), listed in the Omni Agent Marketplace. "
             let words = entry.fromHQ   // [hq-plugins] not Nous's to check
-                ? "It comes from Omni and is not in the Hermes Marketplace. Hermes installs the newest version from Omni’s repository."
-                : from + "Hermes installs the exact version Nous checked."
+                ? "It comes from Omni and is not in the Omni Agent Marketplace. Your Omni Agent installs the newest version from Omni’s repository."
+                : from + "Your Omni Agent installs the exact version Nous checked."
             TextPrompt.confirmPlain(title: "Install \(entry.title) for \(model.botName)?",
                                     message: words,
                                     action: "Install", from: model.presenter) { openPlugin(entry, install: true) }
@@ -984,7 +984,7 @@ struct MarketplaceView: View {
             }
             if let context = MarketplaceAnywhere.context(model.services), MorePages.factories["messaging"] != nil {
                 let more = pluginEntries.filter { $0.category == .platform }.count
-                gridSection("Talk to Hermes Anywhere",
+                gridSection("Talk to your Omni Agent Anywhere",
                             about: "Chat where you already are. Set each one up in Messaging, or add more chat apps with a plugin.",
                             seeAll: more == 0 ? nil : ("\(more.formatted()) Messaging Plugins", "marketplace.shelf.anywhere.all", {
                     narrow(to: .plugins, category: PluginCatalogCategory.platform.rawValue)
@@ -1012,13 +1012,13 @@ struct MarketplaceView: View {
                             beside(page)
                             router.push(page)
                         } label: {
-                            wordsCard("Connectors", "Connect Hermes to the apps you already use, with one sign-in each.",
+                            wordsCard("Connectors", "Connect Omni Agent to the apps you already use, with one sign-in each.",
                                       symbol: CapabilitiesTab.connectors.symbol)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("marketplace.connectors")
                     }
-                    linkCard("Make a Hermes Plugin", "Build a plugin or a skill for Hermes and send it to Nous to be listed.",
+                    linkCard("Make an Omni Agent Plugin", "Build a plugin or a skill for your Omni Agent and send it to Nous to be listed.",
                              MarketplaceMore.developerURL, id: "marketplace.developer")
                     linkCard("Open the Marketplace Website", "Everything in the Marketplace, in your browser.",
                              MarketplaceMore.websiteURL, id: "marketplace.website")
@@ -1390,8 +1390,8 @@ struct MarketplaceView: View {
         }
     }
 
-    private static let skillsFooter = "Skills from Hermes, Nous, NVIDIA, OpenAI, Hugging Face and Anthropic. Search the Skills Hub on the Skills page for community skills."
-    private static let pluginsFooter = "Nous reviews every plugin before it is listed, and Hermes installs the exact version it checked."
+    private static let skillsFooter = "Skills from your Omni Agent, Nous, NVIDIA, OpenAI, Hugging Face and Anthropic. Search the Skills Hub on the Skills page for community skills."
+    private static let pluginsFooter = "Nous reviews every plugin before it is listed, and your Omni Agent installs the exact version it checked."
 
     /// One kind's section of a mixed search, shorter at first, with its own Show More.
     private func group(_ items: [MarketplaceItem], kind: MarketplaceKind) -> some View {
@@ -1564,8 +1564,8 @@ struct SkillsMarketplaceSection: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("skills.marketplace.open")
-        } header: { HQSectionLabel { Text("Hermes Marketplace") } } footer: { HQSectionFooter {
-            Text("Skills from Hermes, Nous, NVIDIA, OpenAI, Hugging Face and Anthropic, ready to install.")
+        } header: { HQSectionLabel { Text("Omni Agent Marketplace") } } footer: { HQSectionFooter {
+            Text("Skills from your Omni Agent, Nous, NVIDIA, OpenAI, Hugging Face and Anthropic, ready to install.")
         } }
         .task { await catalog.load() }
     }
@@ -1623,7 +1623,7 @@ extension CapabilitiesModel {
     func install(_ entry: MarketSkill, done: (() -> Void)? = nil) {
         guard !running.contains(entry.installIdentifier) else { return }
         let bot = botName
-        let from = entry.isOfficial ? "It comes from Nous. " : "It comes from \(entry.sourceWord), listed in the Hermes Marketplace. "
+        let from = entry.isOfficial ? "It comes from Nous. " : "It comes from \(entry.sourceWord), listed in the Omni Agent Marketplace. "
         TextPrompt.confirmPlain(title: "Install \(entry.name) for \(bot)?",
                                 message: from + "The gateway downloads it and checks it before it is installed. \(bot) can use it in new chats.",
                                 action: "Install", from: presenter) { [weak self] in
@@ -2180,12 +2180,12 @@ struct MarketplaceAnywhere: View {
     let router: SettingsRouter
 
     static let platforms: [(name: String, blurb: String, symbol: String)] = [
-        ("Telegram", "Chat with Hermes through a Telegram bot.", "paperplane.fill"),
-        ("Discord", "Bring Hermes into servers and direct messages.", "gamecontroller.fill"),
-        ("Slack", "Connect Hermes to your Slack workspace.", "number"),
+        ("Telegram", "Chat with your Omni Agent through a Telegram bot.", "paperplane.fill"),
+        ("Discord", "Bring Omni Agent into servers and direct messages.", "gamecontroller.fill"),
+        ("Slack", "Connect Omni Agent to your Slack workspace.", "number"),
         ("WhatsApp", "Message your bot through WhatsApp.", "phone.bubble.fill"),
-        ("Signal", "Reach Hermes through private Signal chats.", "lock.circle.fill"),
-        ("Matrix", "Connect rooms and direct messages to Hermes.", "square.grid.3x3.fill"),
+        ("Signal", "Reach Omni Agent through private Signal chats.", "lock.circle.fill"),
+        ("Matrix", "Connect rooms and direct messages to your Omni Agent.", "square.grid.3x3.fill"),
     ]
 
     var body: some View {
@@ -2219,7 +2219,7 @@ struct MarketplaceAnywhere: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("marketplace.shelf.anywhere.all")
                 }
-            } header: { HQSectionLabel { Text("Talk to Hermes Anywhere") } } footer: { HQSectionFooter {
+            } header: { HQSectionLabel { Text("Talk to your Omni Agent Anywhere") } } footer: { HQSectionFooter {
                 Text("Chat where you already are. Set each one up in Messaging, or add more chat apps with a plugin.")
             } }
         }
@@ -2249,10 +2249,10 @@ struct MarketplaceMore: View {
         // [connect-find] Connectors is one of the page's kinds now (All · Plugins · Skills · Connectors): its row under
         // the last shelf here was a second way in on the same page, and the one nobody reached.
         Section {
-            link("Make a Hermes Plugin", Self.developerURL, id: "marketplace.developer")
+            link("Make an Omni Agent Plugin", Self.developerURL, id: "marketplace.developer")
             link("Open the Marketplace Website", Self.websiteURL, id: "marketplace.website")
         } header: { HQSectionLabel { Text("Developer?") } } footer: { HQSectionFooter {
-            Text("Build a plugin or a skill for Hermes and send it to Nous to be listed.")
+            Text("Build a plugin or a skill for your Omni Agent and send it to Nous to be listed.")
         } }
     }
 
@@ -2282,7 +2282,7 @@ struct MarketplaceConnectors: View {
     let router: SettingsRouter
     var query: String
 
-    static func appsHeader(_ count: Int) -> String { count == 1 ? "1 App from Hermes" : "\(count) Apps from Hermes" }
+    static func appsHeader(_ count: Int) -> String { count == 1 ? "1 App from your Omni Agent" : "\(count) Apps from your Omni Agent" }
     static let mineTitle = "Your Connectors"
 
     var body: some View {

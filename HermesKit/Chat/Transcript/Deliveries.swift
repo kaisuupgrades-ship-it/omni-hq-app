@@ -197,7 +197,7 @@ nonisolated enum CronDeliveries {
         var best: (seat: DeliveryMessages.Seat, length: Int)?
         let separators: Set<Character> = [" ", "\t", ":", "·", "–", "—", "-"]
         for seat in roster {
-            for label in [seat.name, seat.profile, seat.profile == "default" ? "Hermes" : ""] {
+            for label in [seat.name, seat.profile, seat.profile == "default" ? "Omni Agent" : ""] {
                 let value = label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 guard !value.isEmpty, text.hasPrefix(value) else { continue }
                 let next = text.dropFirst(value.count).first

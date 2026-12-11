@@ -279,7 +279,7 @@ struct Hermes0235ProtocolTests {
         #expect(failed.isFailed && failed.needsAttention && !failed.isCancelled)
         #expect(cancelled.isCancelled && !cancelled.isFailed && !cancelled.needsAttention)
         #expect(cancelled.statusLine == "Cancelled")
-        #expect(BotDeliveryRow.fallbackDisplayName(for: "default") == "Hermes")
+        #expect(BotDeliveryRow.fallbackDisplayName(for: "default") == "Omni Agent")
         #expect(BotDeliveryRow.fallbackDisplayName(for: "research-buddy") == "Research Buddy")
 
         // Failed deliveries never falsely claim "Teammate needs you".

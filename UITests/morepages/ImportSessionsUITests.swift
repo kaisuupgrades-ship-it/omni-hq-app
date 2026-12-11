@@ -90,7 +90,7 @@ final class ImportSessionsUITests: MorePagesCase {
         launchSignedIn(["-HQImportForgetBot", "YES"])
         openPage()
         XCTAssertTrue(row(0).waitForExistence(timeout: 20), "the first page")
-        XCTAssertTrue(app.staticTexts["Bring a conversation into Hermes and pick up where you left off."].exists)
+        XCTAssertTrue(app.staticTexts["Bring a conversation into Omni Agent and pick up where you left off."].exists)
         XCTAssertTrue(app.staticTexts["Reading from Robin’s Mac mini"].exists)
         XCTAssertTrue(app.segmentedControls.buttons["All"].isSelected)
         XCTAssertTrue(app.segmentedControls.buttons["Claude Code"].exists && app.segmentedControls.buttons["Codex"].exists)
@@ -160,7 +160,7 @@ final class ImportSessionsUITests: MorePagesCase {
 
         // Back on the preview it now reads Open in Hermes.
         back()
-        XCTAssertTrue(waitUntil(10) { self.app.buttons["import-sessions.import"].exists && self.app.buttons["import-sessions.import"].label == "Open in Hermes" })
+        XCTAssertTrue(waitUntil(10) { self.app.buttons["import-sessions.import"].exists && self.app.buttons["import-sessions.import"].label == "Open in your Omni Agent" })
         back()
 
         // The already-imported one opens the existing chat without a second import call.
@@ -168,9 +168,9 @@ final class ImportSessionsUITests: MorePagesCase {
         row(2).tap()
         let open = app.buttons["import-sessions.import"]
         XCTAssertTrue(open.waitForExistence(timeout: 15))
-        XCTAssertEqual(open.label, "Open in Hermes")
+        XCTAssertEqual(open.label, "Open in your Omni Agent")
         XCTAssertTrue(app.descendants(matching: .any)["import-sessions.preview.already"].exists)
-        XCTAssertTrue(app.staticTexts["This conversation is already in Hermes. Open your existing copy to continue."].exists
+        XCTAssertTrue(app.staticTexts["This conversation is already in your Omni Agent. Open your existing copy to continue."].exists
                       || app.descendants(matching: .any)["import-sessions.preview.already"].label.contains("already in Hermes"))
         shot("import-preview-already")
         open.tap()
@@ -216,7 +216,7 @@ final class ImportSessionsUITests: MorePagesCase {
         launchSignedIn(["-HQImportForgetBot", "YES"])
         openPage()
         XCTAssertTrue(app.staticTexts["No Conversations Found"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["Claude Code and Codex sessions on the computer running Hermes will appear here."].exists)
+        XCTAssertTrue(app.staticTexts["Claude Code and Codex sessions on the computer running Omni Agent will appear here."].exists)
         XCTAssertTrue(app.segmentedControls.buttons["Codex"].exists, "the source can still be changed")
         shot("import-empty")
         back()
@@ -331,7 +331,7 @@ final class ImportSessionsUITests: MorePagesCase {
         back()
         bringRow(2).tap()
         XCTAssertTrue(app.buttons["import-sessions.import"].waitForExistence(timeout: 15), "an existing copy can still be opened")
-        XCTAssertEqual(app.buttons["import-sessions.import"].label, "Open in Hermes")
+        XCTAssertEqual(app.buttons["import-sessions.import"].label, "Open in your Omni Agent")
         XCTAssertEqual(try rpc("session.foreign.import").count, 0)
     }
 }

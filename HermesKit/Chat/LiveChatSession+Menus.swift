@@ -188,7 +188,7 @@ extension LiveChatSession {
         if connection != .ready, let fallback { return fallback }
         do {
             let result = try await sessionCall("commands.catalog", timeout: .seconds(30), runtime: .optional) { _ in [:] }
-            guard result.object != nil else { throw MenusError("Hermes sent its list of commands in a shape this app doesn't read.") }
+            guard result.object != nil else { throw MenusError("Your Omni Agent sent its list of commands in a shape this app doesn't read.") }
             let catalog = CommandsCatalog(json: result)
             CommandsCatalogCache.shared.store(catalog, for: commandsCatalogKey, profile: profile)
             return catalog

@@ -151,7 +151,7 @@ nonisolated enum SettingsFile {
         let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
         let cleaned = profile.replacingOccurrences(of: #"[\\/:*?"<>|\x{00}-\x{1f}]+"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
-        return "\(cleaned.isEmpty ? "Hermes" : cleaned) settings \(day).json"
+        return "\(cleaned.isEmpty ? "Omni Agent" : cleaned) settings \(day).json"
     }
 
     /// The pretty-printed file.

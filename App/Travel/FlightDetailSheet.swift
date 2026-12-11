@@ -78,7 +78,7 @@ private struct FlightDetailView: View {
             Button("Book This Flight") { submit(.book) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("You already requested booking for another flight from this search. Ask Hermes to book \(flight.airline) \(flight.routeLabel) instead?")
+            Text("You already requested booking for another flight from this search. Ask Omni Agent to book \(flight.airline) \(flight.routeLabel) instead?")
         }
     }
 

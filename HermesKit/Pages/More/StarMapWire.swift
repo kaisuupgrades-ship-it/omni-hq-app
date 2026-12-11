@@ -240,7 +240,7 @@ nonisolated enum StarMapRules {
     static func createdByWord(_ createdBy: String?) -> String? {
         switch createdBy {
         case nil, "": nil
-        case "agent": "Hermes"
+        case "agent": "Omni Agent"
         case "learn": "Taught by You"
         case "user": "You"
         case "memory": "Memory"

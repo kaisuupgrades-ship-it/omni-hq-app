@@ -119,7 +119,7 @@ nonisolated final class LoopbackGatewayClient: GatewayClient, Sendable {
         guard let id = frame["id"]?.int, frame["method"] == nil else { return }   // server→client requests: never answered (01 §11.6.1)
         guard let continuation = state.withLock({ $0.pending.removeValue(forKey: id) }) else { return }
         if let error = frame["error"] {
-            continuation.resume(throwing: RPCError(code: error["code"]?.int ?? -32603, message: error["message"]?.string ?? "Hermes RPC failed",
+            continuation.resume(throwing: RPCError(code: error["code"]?.int ?? -32603, message: error["message"]?.string ?? "Omni Agent RPC failed",
                                                    data: error["data"]))
         } else {
             continuation.resume(returning: frame["result"] ?? .null)

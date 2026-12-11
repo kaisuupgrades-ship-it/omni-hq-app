@@ -15,7 +15,7 @@ import Testing
         #expect(sha(text) == "fb7b7a4dc80eae6c0a0ca41068874f2e22e22d494d9345c3f59009aca11c6107")
         #expect(sha(text) == ScreenSetupPrompt.sha256)
         #expect(!text.lowercased().contains("dispatch"))
-        #expect(text.hasPrefix("Set up live Mac screen sharing for me in Omni on the computer running Hermes for this chat."))
+        #expect(text.hasPrefix("Set up live Mac screen sharing for me in Omni on the computer running Omni Agent for this chat."))
         #expect(text.contains("If this Mac still has the older screen plugin or helper app from before the rename, the installer carries their settings over and removes them so only one helper runs (macOS keeps the existing permissions); if it reports it could not remove the old plugin, run the removal command it reports yourself."))
         #expect(ScreenSetupPrompt.paragraphs.count == 5)
         #expect(ScreenSetupPrompt.queueTitle == "Set up live screen sharing on my Mac and verify it.")
@@ -61,15 +61,15 @@ import Testing
     @Test func everyFailureSaysTheWebsWordsAndNoneNamesTheOldProduct() {
         let all: [(ScreenSetupError, String)] = [
             (.notConnected, "This bot’s gateway is no longer connected."),
-            (.chatDidNotOpen, "Hermes could not open this bot’s chat. Try again."),
+            (.chatDidNotOpen, "Your Omni Agent could not open this bot’s chat. Try again."),
             (.chatChanged, "The selected chat changed before setup could start."),
             (.notReady, "This bot’s chat did not become ready for setup. Try again."),
             (.changedWhilePreparing, "The chat connection changed while preparing setup. Try again."),
-            (.installer(nil), "Hermes could not receive the Mac screen installer. Try again."),
-            (.installer(""), "Hermes could not receive the Mac screen installer. Try again."),
+            (.installer(nil), "Your Omni Agent could not receive the Mac screen installer. Try again."),
+            (.installer(""), "Your Omni Agent could not receive the Mac screen installer. Try again."),
             (.installer("No space left on the gateway"), "No space left on the gateway"),
             (.changedBeforeStart, "The chat connection changed before setup could start. Try again."),
-            (.notQueued, "Hermes could not queue the setup request in this chat. Try again."),
+            (.notQueued, "Your Omni Agent could not queue the setup request in this chat. Try again."),
         ]
         for (failure, words) in all {
             #expect(failure.message == words)
@@ -81,19 +81,19 @@ import Testing
     @Test func theCardsWords() {
         #expect(ScreenSetupCopy.heading(controlOnly: false) == "Set Up Viewing and Control")
         #expect(ScreenSetupCopy.heading(controlOnly: true) == "Enable Screen Control")
-        #expect(ScreenSetupCopy.primary(requested: false, controlOnly: false, working: false) == "Set Up with Hermes")
-        #expect(ScreenSetupCopy.primary(requested: true, controlOnly: false, working: false) == "Continue with Hermes")
-        #expect(ScreenSetupCopy.primary(requested: false, controlOnly: true, working: false) == "Enable Control with Hermes")
-        #expect(ScreenSetupCopy.primary(requested: true, controlOnly: true, working: false) == "Continue with Hermes")
+        #expect(ScreenSetupCopy.primary(requested: false, controlOnly: false, working: false) == "Set Up with your Omni Agent")
+        #expect(ScreenSetupCopy.primary(requested: true, controlOnly: false, working: false) == "Continue with your Omni Agent")
+        #expect(ScreenSetupCopy.primary(requested: false, controlOnly: true, working: false) == "Enable Control with your Omni Agent")
+        #expect(ScreenSetupCopy.primary(requested: true, controlOnly: true, working: false) == "Continue with your Omni Agent")
         #expect(ScreenSetupCopy.primary(requested: true, controlOnly: true, working: true) == "Opening setup…")
         #expect(ScreenSetupCopy.check(working: false) == "Check Setup")
         #expect(ScreenSetupCopy.check(working: true) == "Checking…")
         let lines = [ScreenSetupCopy.how, ScreenSetupCopy.shares, ScreenSetupCopy.update, ScreenSetupCopy.requested, ScreenSetupCopy.windows]
         #expect(lines == [
-            "Hermes will install the helper, enable viewing and control, and check both permissions in one setup. Follow its progress in your bot’s chat.",
+            "Your Omni Agent will install the helper, enable viewing and control, and check both permissions in one setup. Follow its progress in your bot’s chat.",
             "This shares your Mac’s entire screen and enables pointer and keyboard control for people with Screen access on your gateway. Approve Screen Recording to view, and Accessibility to click and type, on the Mac when prompted.",
-            "Hermes will also check whether your gateway needs an update.",
-            "Setup was requested in your bot’s chat. Hermes will report any permissions or requirements that still need attention.",
+            "Your Omni Agent will also check whether your gateway needs an update.",
+            "Setup was requested in your bot’s chat. Your Omni Agent will report any permissions or requirements that still need attention.",
             "Live screen sharing isn’t available on Windows yet. Your bot’s latest screenshots will appear here.",
         ])
         for line in lines { #expect(!line.lowercased().contains("dispatch")) }

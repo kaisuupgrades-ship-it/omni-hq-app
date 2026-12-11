@@ -323,14 +323,14 @@ struct ArtifactFilesTests {
 
     @Test func failuresSayWhyInWords() {
         #expect(ArtifactFiles.failureText(httpError(404, "File not found"), image: false)
-                == "This file is no longer on the computer running Hermes. It may have been moved or deleted.")
-        #expect(ArtifactFiles.failureText(httpError(403, "no"), image: false) == "The computer running Hermes does not allow reading this file.")
+                == "This file is no longer on the computer running Omni Agent. It may have been moved or deleted.")
+        #expect(ArtifactFiles.failureText(httpError(403, "no"), image: false) == "The computer running Omni Agent does not allow reading this file.")
         #expect(ArtifactFiles.failureText(httpError(413, "big"), image: true) == "This image is too large to preview.")
         #expect(ArtifactFiles.failureText(GatewayFailure.responseTooLarge, image: false) == "This file is too large to open on this iPhone.")
         #expect(ArtifactFiles.failureText(httpError(400, "Session working directory is unavailable"), image: false)
                 == "From an older session whose folder is unknown.")
         #expect(ArtifactFiles.failureText(httpError(400, "bad"), image: false) == "The gateway can't open this file path.")
-        #expect(ArtifactFiles.failureText(GatewayFailure.timeout, image: false) == "The computer running Hermes took too long to answer. Try again in a moment.")
+        #expect(ArtifactFiles.failureText(GatewayFailure.timeout, image: false) == "The computer running Omni Agent took too long to answer. Try again in a moment.")
         #expect(ArtifactFiles.isMissing(httpError(404, "x")) && ArtifactFiles.isMissing(httpError(400, "x")))
         #expect(!ArtifactFiles.isMissing(httpError(403, "x")))
     }

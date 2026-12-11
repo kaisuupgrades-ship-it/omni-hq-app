@@ -239,7 +239,7 @@ struct JobWordsLabelTests {
     @Test func saysWhereAJobDeliversInWords() {
         let dm = CronOrigin(platform: "telegram", chatId: "100000001", chatName: "Alex Rivera", threadId: "None")
         let group = CronOrigin(platform: "telegram", chatId: "-1003745705383", chatName: "Hermes Projects", threadId: "13822")
-        let labels = ["local": "Keep in Hermes (no message)", "telegram": "Telegram"]
+        let labels = ["local": "Keep in your Omni Agent (no message)", "telegram": "Telegram"]
         #expect(JobWords.humanDeliver("origin", origin: dm, labels: labels) == "Where it was created · Telegram · Alex Rivera")
         #expect(JobWords.humanDeliver("origin", origin: nil, labels: labels) == "Where it was created")
         #expect(JobWords.humanDeliver("telegram:-1003745705383:28549", origin: group, labels: labels) == "Telegram · Hermes Projects (topic 28549)")
@@ -251,9 +251,9 @@ struct JobWordsLabelTests {
         #expect(JobWords.humanDeliver("telegram:-1001111111111,telegram:-1009999991111", origin: dm, labels: labels)
                 == "Telegram · group 1111111111 + Telegram · group 9999991111")
         #expect(JobWords.humanDeliver("telegram", origin: dm, labels: labels) == "Telegram")
-        #expect(JobWords.humanDeliver("local", origin: dm, labels: labels) == "Keep in Hermes (no message)")
+        #expect(JobWords.humanDeliver("local", origin: dm, labels: labels) == "Keep in your Omni Agent (no message)")
         #expect(JobWords.humanDeliver("local,telegram", origin: dm, labels: labels) == "Telegram", "local beside a place adds nothing")
-        #expect(JobWords.humanDeliver("") == "Keep in Hermes (no message)")
+        #expect(JobWords.humanDeliver("") == "Keep in your Omni Agent (no message)")
         #expect(JobWords.humanDeliverTarget("homeassistant") == "Home Assistant")
         #expect(JobWords.humanDeliverTarget("groupme") == "GroupMe")
         #expect(JobWords.humanDeliverTarget("bluebubbles") == "BlueBubbles")

@@ -308,7 +308,7 @@ nonisolated struct SessionProblem: Equatable, Sendable {
         let known = TurnErrors.copy(raw, now: now)
         let bot = botName.trimmingCharacters(in: .whitespaces)
         let title = known?.title ?? (TurnErrors.isReopenFailure(raw) ? "Couldn’t reopen this chat"
-                                     : "\(bot.isEmpty ? "Hermes" : bot) reported a problem")
+                                     : "\(bot.isEmpty ? "Omni Agent" : bot) reported a problem")
         let short = raw.count <= 240 && !raw.contains(where: \.isNewline)
         let body = known?.body ?? (short ? raw : "Something went wrong with this chat. Copy the details if it keeps happening.")
         let choose = !room && (known?.kind == .usageLimit || known?.kind == .modelStart)
@@ -320,7 +320,7 @@ nonisolated struct SessionProblem: Equatable, Sendable {
     static let chatLockedTitle = "This chat can’t take messages"
     static func chatLocked(detail: String) -> SessionProblem {
         SessionProblem(title: chatLockedTitle,
-                       body: "Hermes won’t open this chat any more, so messages sent here can’t reach it. Your message is still in the box below. Continue in a new chat with the same bot.",
+                       body: "Your Omni Agent won’t open this chat any more, so messages sent here can’t reach it. Your message is still in the box below. Continue in a new chat with the same bot.",
                        detail: detail, primary: .newChat)
     }
 
@@ -346,11 +346,11 @@ nonisolated struct SendFailure: Equatable, Sendable {
         // 4090 SESSION_NOT_OWNED: the gateway's "another Hermes window/terminal" is often this phone's own earlier
         // connection (it opens chats as "desktop"), so the card says it plainly; the Details line is behind Copy.
         if TurnErrors.owned.test(reason) {
-            return "Your message is still in the box below. Hermes has this chat open somewhere else, like the Hermes desktop app. Close it there and try again, or start a new chat."
+            return "Your message is still in the box below. Your Omni Agent has this chat open somewhere else, like the agent’s desktop app. Close it there and try again, or start a new chat."
         }
         // 4090 SESSION_OWNER_BUSY: the gateway's own words name "the gateway" twice and an internal queue (build 337).
         if TurnErrors.ownerBusy.test(reason) {
-            return "Your message is still in the box below. Hermes is still running a reply in this chat. Send it again when that reply is done."
+            return "Your message is still in the box below. Your Omni Agent is still running a reply in this chat. Send it again when that reply is done."
         }
         let words = SendFailure.oneSentence(reason)
         return words.isEmpty ? "Your message is still in the box below." : "Your message is still in the box below. \(words)"

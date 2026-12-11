@@ -408,7 +408,7 @@ struct MessagingPlatformView: View {
                         .accessibilityIdentifier("messaging.telegram.setup")
                     }
                 } footer: { HQSectionFooter {
-                    Text("Hermes creates the bot and finds your Telegram user ID for you. You confirm it in Telegram.")
+                    Text("Your Omni Agent creates the bot and finds your Telegram user ID for you. You confirm it in Telegram.")
                 } }
             }
             if let hint = model.credentialsHint(for: platform.id), !model.readOnly {

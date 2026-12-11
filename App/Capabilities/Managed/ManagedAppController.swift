@@ -224,7 +224,7 @@ final class ManagedAppController: UIHostingController<HQScaledRoot<ManagedAppVie
     func confirmDisconnect() {
         guard let managed = page.managed else { return }
         let slug = page.slug
-        TextPrompt.confirm(title: "Disconnect \(page.name)?", message: "Hermes stops acting as this account. You can connect again at any time.",
+        TextPrompt.confirm(title: "Disconnect \(page.name)?", message: "Your Omni Agent stops acting as this account. You can connect again at any time.",
                            action: "Disconnect", from: self) { managed.disconnect(slug) }
     }
 
@@ -449,7 +449,7 @@ struct ManagedAppView: View {
             Section {
                 Toggle(isOn: Binding(get: { managed.pendingEnabled[app.slug] ?? (app.state != .off) },
                                      set: { managed.setEnabled(app.slug, $0) })) {
-                    Text("Hermes can use \(app.name)").foregroundStyle(Color.hqLabel)
+                    Text("Your Omni Agent can use \(app.name)").foregroundStyle(Color.hqLabel)
                 }
                 .disabled(app.orgLocked || managed.busy.contains(app.slug) || !managed.rulesWritable)
                 .accessibilityIdentifier("managed-access-switch")
@@ -579,7 +579,7 @@ struct ManagedAppView: View {
             case .gone:
                 VStack(alignment: .leading, spacing: dp(4)) {
                     Text("\(app.name) left the catalog.").foregroundStyle(Color.hqLabel)
-                    Text("Hermes cannot call it any more.").font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
+                    Text("Your Omni Agent cannot call it any more.").font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
                 }
                 .padding(.vertical, dp(4))
             case .unavailable(let reason):
@@ -592,7 +592,7 @@ struct ManagedAppView: View {
                 toolRows(app, managed)
             }
         } header: { HQSectionLabel {
-            Text(app.connected ? "What Hermes May Do with \(app.name)" : "What Hermes Could Do Once You Connect")
+            Text(app.connected ? "What Omni Agent May Do with \(app.name)" : "What Omni Agent Could Do Once You Connect")
         } } footer: { HQSectionFooter {
             if page.toolsState == .loaded {
                 if app.state == .off, app.connected { Text("Turn \(app.name) on to change its tools.") }

@@ -359,9 +359,9 @@ struct CustomProviderEditor: View {
     }
 
     private var modelsFooter: String {
-        let discover = draft.discoverModels ? "Hermes asks the service which models it has." : "Only the models saved for it are offered."
+        let discover = draft.discoverModels ? "Your Omni Agent asks the service which models it has." : "Only the models saved for it are offered."
         let context = original.contextLength.isEmpty
-            ? "Context Window is the most a chat can hold, in tokens; empty lets Hermes work it out."
+            ? "Context Window is the most a chat can hold, in tokens; empty lets Omni Agent work it out."
             : "Context Window is the most a chat can hold, in tokens."
         return "\(discover) \(context)"
     }

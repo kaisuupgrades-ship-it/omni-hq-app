@@ -320,7 +320,7 @@ nonisolated enum PluginUpdateWords {
     }
 
     static func why(_ names: [String]) -> String {
-        names.count == 1 ? "A newer version of \(names[0]) is out for Hermes." : "Newer versions of \(names.count) plugins are out for Hermes."
+        names.count == 1 ? "A newer version of \(names[0]) is out for your Omni Agent." : "Newer versions of \(names.count) plugins are out for your Omni Agent."
     }
 
     static func headline(_ end: AddOnUpdate.End, _ names: [String]) -> String {
@@ -334,10 +334,10 @@ nonisolated enum PluginUpdateWords {
     /// The line under the headline; nil where the add-on's own words fit (couldn't reach Hermes, a slow restart).
     static func line(_ end: AddOnUpdate.End, _ names: [String]) -> String? {
         switch end {
-        case .on: names.count == 1 ? "Hermes has the newest \(names[0])." : "Hermes has the newest version of each."
-        case .upToDate: "Every plugin on Hermes is at its newest version. Nothing to do."
+        case .on: names.count == 1 ? "Your Omni Agent has the newest \(names[0])." : "Your Omni Agent has the newest version of each."
+        case .upToDate: "Every plugin on your Omni Agent is at its newest version. Nothing to do."
         case .yours:
-            "\(names.count == 1 ? "The update is" : "The updates are") installed. Now restart Hermes on its computer (hermes dashboard or hermes serve, and the gateway if it runs on its own). The app finishes once it’s back."
+            "\(names.count == 1 ? "The update is" : "The updates are") installed. Now restart Omni Agent on its computer (hermes dashboard or hermes serve, and the gateway if it runs on its own). The app finishes once it’s back."
         case .notOut, .unreachable, .slow, .failed, .more: nil
         }
     }
@@ -352,11 +352,11 @@ nonisolated enum PluginUpdateWords {
 
     /// [update-consent-match] The add-on found the plugin's new version asking for more than the owner approved.
     static let changedSince = "The plugin changed after you approved it, so nothing changed. Try again to see what the new version asks for."
-    static let scanBlocked = "Hermes’s security scan stopped the update, and nothing changed. Look at what it found on Hermes’s computer (hermes plugins update)."
+    static let scanBlocked = "Omni Agent’s security scan stopped the update, and nothing changed. Look at what it found on Omni Agent’s computer (hermes plugins update)."
     static let checking = "Checking the plugins"
     /// [plugin-update-run] The install step's line while the gateway is out of reach (the app was in the background).
-    static let paused = "Paused. Carries on when Hermes is back in reach."
-    static let awayTooLong = "Hermes stayed out of reach. Try again."
+    static let paused = "Paused. Carries on when your Omni Agent is back in reach."
+    static let awayTooLong = "Your Omni Agent stayed out of reach. Try again."
 
     /// Hermes's refusal for an update that adds Python packages: only `hermes plugins update` on its computer shows
     /// them for review, so nothing the app sends can apply it.
@@ -383,7 +383,7 @@ nonisolated enum PluginUpdateWords {
         let one = names.count == 1
         let added = packageNames(packages)
         let what = added.isEmpty ? "Python packages" : "Python packages (\(AddOnReminder.names(added)))"
-        return "\(AddOnReminder.names(names)) \(one ? "adds" : "add") \(what), which Hermes only installs when asked on its own computer. \(bot) can do that from its chat."
+        return "\(AddOnReminder.names(names)) \(one ? "adds" : "add") \(what), which Omni Agent only installs when asked on its own computer. \(bot) can do that from its chat."
     }
 
     static func askBot(_ bot: String, count: Int) -> String { "Ask \(bot) to Update \(count == 1 ? "It" : "Them")" }
@@ -399,7 +399,7 @@ nonisolated enum PluginUpdateWords {
             "- \(row.name)\(row.packages.isEmpty ? "" : " (adds: \(row.packages))"), for \(row.profiles.count == 1 ? "the profile" : "the profiles") \(row.profiles.joined(separator: ", "))"
         }.joined(separator: "\n")
         return """
-        This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Hermes's web dashboard. I asked it to update my Hermes plugins. Hermes refused \(rows.count == 1 ? "this one" : "these") from the app, because the new \(rows.count == 1 ? "version adds" : "versions add") Python packages, which it only installs when asked in a terminal:
+        This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Omni Agent's web dashboard. I asked it to update my Omni Agent plugins. Your Omni Agent refused \(rows.count == 1 ? "this one" : "these") from the app, because the new \(rows.count == 1 ? "version adds" : "versions add") Python packages, which it only installs when asked in a terminal:
 
         \(list)
 
@@ -410,12 +410,12 @@ nonisolated enum PluginUpdateWords {
     }
 
     static func botUpdateTitle(_ names: [String]) -> String {
-        "Update \(AddOnReminder.names(names)) on this Hermes."
+        "Update \(AddOnReminder.names(names)) on this Omni Agent."
     }
 
     static func needsComputer(_ names: [String]) -> String {
         let one = names.count == 1
-        return "\(AddOnReminder.names(names)) \(one ? "adds" : "add") Python packages, which Hermes only lets you approve on its computer. Run hermes plugins update \(names[0]) there\(one ? "" : ", and the same for the \(names.count == 2 ? "other" : "others")")."
+        return "\(AddOnReminder.names(names)) \(one ? "adds" : "add") Python packages, which Omni Agent only lets you approve on its computer. Run hermes plugins update \(names[0]) there\(one ? "" : ", and the same for the \(names.count == 2 ? "other" : "others")")."
     }
     static let othersWentIn = "The other updates went in."
 
@@ -425,7 +425,7 @@ nonisolated enum PluginUpdateWords {
         let what = names.count == 1 ? "the plugin \(names[0])" : "these plugins: \(AddOnReminder.names(names))"
         let whose = profiles.contains { $0 != "default" } ? " (for the profiles \(profiles.joined(separator: ", ")))" : ""
         return """
-        This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Hermes's web dashboard. \(app) has just updated \(what)\(whose) through Hermes's own plugin manager (plugins.manage), the same update hermes plugins update makes, so nothing is left to install.
+        This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Omni Agent's web dashboard. \(app) has just updated \(what)\(whose) through Omni Agent's own plugin manager (plugins.manage), the same update hermes plugins update makes, so nothing is left to install.
 
         \(PushSetupOffer.restartStep)
 
@@ -434,7 +434,7 @@ nonisolated enum PluginUpdateWords {
     }
 
     static func restartTitle(_ names: [String]) -> String {
-        "Restart Hermes so the updated \(names.count == 1 ? "plugin loads" : "plugins load")."
+        "Restart Omni Agent so the updated \(names.count == 1 ? "plugin loads" : "plugins load")."
     }
 }
 
@@ -475,7 +475,7 @@ nonisolated enum PluginUpdateWords {
     private var handOff: HandOff?
 
     var handOffButton: String {
-        PluginUpdateWords.askBot(handOff?.bot.name ?? "Hermes", count: handOff?.rows.count ?? 2)
+        PluginUpdateWords.askBot(handOff?.bot.name ?? "Omni Agent", count: handOff?.rows.count ?? 2)
     }
 
     /// The ending's button: the sheet closes, the main bot's chat opens with the request (sent at once when it's free).
@@ -653,7 +653,7 @@ nonisolated enum PluginUpdateWords {
         // If the gateway is momentarily connecting/reconnecting (e.g. just woke from background), wait briefly so
         // tapping Update Plugins doesn't immediately flash "Couldn't Reach Hermes".
         if Self.isConnecting(model.connection) {
-            update.detail(.check, "Waiting for Hermes to connect…")
+            update.detail(.check, "Waiting for your Omni Agent to connect…")
             update.show(from: presenter)
             await Self.waitForInitialConnection(model)
         }
@@ -702,8 +702,8 @@ nonisolated enum PluginUpdateWords {
                 update.detail(.check, "Checking \(done) of \(total) bots…")
             }
             if read.unknownMethod {
-                update.end(.failed(title: "Update Hermes First",
-                                   reason: "This Hermes is too old to update plugins from your \(DeviceWord.name). Update Hermes on \(HostWord.updateTarget), then try again."))
+                update.end(.failed(title: "Update Omni Agent First",
+                                   reason: "This Omni Agent is too old to update plugins from your \(DeviceWord.name). Update Omni Agent on \(HostWord.updateTarget), then try again."))
                 return
             }
             lists.merge(read.lists) { _, fresh in fresh }
@@ -962,10 +962,10 @@ nonisolated enum PluginUpdateWords {
             guard !Task.isCancelled else { return }
             self?.pending = nil
             AppLog.note("plugins", "update: no restart seen in time")
-            let title = "Hermes Hasn’t Restarted Yet"
+            let title = "Omni Agent Hasn’t Restarted Yet"
             let reason = byHand || botName == nil
-                ? "The update is installed, and loads once Hermes restarts. Restart it on its computer."
-                : "The update is installed, and loads once Hermes restarts. Check \(botName ?? "")’s chat, or restart it on its computer."
+                ? "The update is installed, and loads once Omni Agent restarts. Restart it on its computer."
+                : "The update is installed, and loads once Omni Agent restarts. Check \(botName ?? "")’s chat, or restart it on its computer."
             let shown = update.shownSheet != nil
             update.end(.failed(title: title, reason: reason))
             if !shown { FailureAlert.present(title: title, reason: reason, from: MainTabController.current, whole: true) }
@@ -1065,7 +1065,7 @@ nonisolated enum PluginUpdateWords {
             AppLog.note("plugins", "update: \(behind.count) cop\(behind.count == 1 ? "y" : "ies") still behind")
             let ask = bot.map { ", or ask \($0) in its chat" } ?? ""
             update.end(.failed(title: PluginUpdateWords.stillBehind(Self.distinct(behind.map(\.plugin.name))),
-                               reason: "Hermes still lists an update for \(behind.count == 1 ? "it" : "them"). Try again\(ask)."))
+                               reason: "Your Omni Agent still lists an update for \(behind.count == 1 ? "it" : "them"). Try again\(ask)."))
             return
         }
         if let failure {
@@ -1266,12 +1266,12 @@ nonisolated enum PluginUpdateWords {
                 let result = try await store.plugin(.update(name: name, accept: accept, force: force), profile: item.profile)
                 if result.consentRequired {
                     if !accept { return Outcome(item: item, result: .consent(result.deltaLines)) }
-                    return Outcome(item: item, result: .failed("Hermes didn’t apply the update."))
+                    return Outcome(item: item, result: .failed("Your Omni Agent didn’t apply the update."))
                 }
                 if result.scanBlocked {
                     return Outcome(item: item, result: result.scanVerdict == "caution" && !force ? .caution(result.scanFindings, found: result.scanFound) : .failed(PluginUpdateWords.scanBlocked))
                 }
-                guard result.ok else { return Outcome(item: item, result: .failed("Hermes didn’t apply the update.")) }
+                guard result.ok else { return Outcome(item: item, result: .failed("Your Omni Agent didn’t apply the update.")) }
                 return Outcome(item: item, result: result.needsRestart ? .doneNeedsRestart : .done, unchanged: result.unchanged)
             } catch {
                 if !Self.isRetryableUpdateError(error) {
@@ -1535,7 +1535,7 @@ nonisolated enum PluginUpdateWords {
                 return .held(parseHeld(held))
             }
             let said = (job?["output"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return .failed(said.isEmpty ? "Hermes didn’t apply the update." : said)
+            return .failed(said.isEmpty ? "Your Omni Agent didn’t apply the update." : said)
         default:
             return nil
         }
@@ -1549,7 +1549,7 @@ nonisolated enum PluginUpdateWords {
         case .held(.packages(let now, changed: false)): return .computer(packages: now)
         case .held: return .failed(PluginUpdateWords.changedSince)
         case .failed(let reason): return .failed(reason)
-        case .restarted: return .failed("Hermes restarted before the update finished. Try again.")
+        case .restarted: return .failed("Your Omni Agent restarted before the update finished. Try again.")
         }
     }
 
@@ -1573,7 +1573,7 @@ nonisolated enum PluginUpdateWords {
         }
         guard let job else {
             AppLog.note("plugins", "update: add-on didn't start \(name) (\(lastStart.status))")
-            return .failed((lastStart.body?["detail"] as? String) ?? "Hermes’s add-on couldn’t start the update.")
+            return .failed((lastStart.body?["detail"] as? String) ?? "Omni Agent’s add-on couldn’t start the update.")
         }
         var looks = 0, misses = 0
         while looks < maxLooks, misses < 150, !Task.isCancelled {
@@ -1590,7 +1590,7 @@ nonisolated enum PluginUpdateWords {
             }
         }
         if misses >= 150 { return .failed(PluginUpdateWords.awayTooLong) }
-        return .failed("The update is taking too long. Look at it on Hermes’s computer.")
+        return .failed("The update is taking too long. Look at it on Omni Agent’s computer.")
     }
 
     /// Applies an update via the add-on, automatically resolving any `held` prompts (capabilities, caution findings,
@@ -1599,7 +1599,7 @@ nonisolated enum PluginUpdateWords {
                           cachedFindings: inout [PluginScanFinding]?,
                           cachedCapabilities: inout [String]?,
                           waitReady: () async -> Bool = { true }) async -> (result: PluginUpdateFlow.CopyResult, unchanged: Bool) {
-        guard let call = PushRegistrar.shared.call else { return (.failed("Hermes’s add-on didn’t answer."), false) }
+        guard let call = PushRegistrar.shared.call else { return (.failed("Omni Agent’s add-on didn’t answer."), false) }
         let trimmed = packages.trimmingCharacters(in: .whitespacesAndNewlines)
         let initial = Approved(packages: trimmed.isEmpty ? nil : trimmed,
                                findings: cachedFindings,
@@ -1662,7 +1662,7 @@ nonisolated enum PluginUpdateWords {
                     try? await Task.sleep(for: retryDelay)
                     continue
                 }
-                return (.failed("Hermes restarted before the update finished. Try again."), false, approved)
+                return (.failed("Your Omni Agent restarted before the update finished. Try again."), false, approved)
             case .failed(let reason):
                 if PluginUpdateFlow.isTransientServerError(reason), transientRetries < 3, !Task.isCancelled {
                     transientRetries += 1
@@ -1680,7 +1680,7 @@ nonisolated enum PluginUpdateWords {
     /// Starts the update and looks every two seconds until it's over (six minutes of looking; transient start/poll
     /// hiccups are retried since the add-on deduplicates running `(profile, name)` jobs).
     static func apply(profile: String, name: String, approved: Approved) async -> PluginUpdateFlow.CopyResult {
-        guard let call = PushRegistrar.shared.call else { return .failed("Hermes’s add-on didn’t answer.") }
+        guard let call = PushRegistrar.shared.call else { return .failed("Omni Agent’s add-on didn’t answer.") }
         return await applyWithAutoResolve(profile: profile, name: name, approved: approved, call: call).result
     }
 }

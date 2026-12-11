@@ -418,7 +418,7 @@ final class IntentsEndToEndTests: XCTestCase {
         launch()
         trigger("voice-note-foreign:ivy")
         expectNotice(title: "Couldn’t Start the Voice Memo",
-                     message: "This shortcut belongs to another account or to another computer running Hermes. Choose your bot again in Shortcuts.", buttons: ["OK"])
+                     message: "This shortcut belongs to another account or to another computer running Omni Agent. Choose your bot again in Shortcuts.", buttons: ["OK"])
         shots("A18-another-gateway-account")
         app.alerts.firstMatch.buttons["OK"].tap()
         XCTAssertFalse(app.tables["chat.table"].exists, "no chat opened")
@@ -431,7 +431,7 @@ final class IntentsEndToEndTests: XCTestCase {
                       "Ivy left the Bots list")
         let before = count("profiles.list")
         trigger("voice-note-request:ivy")
-        expectNotice(title: "Couldn’t Start the Voice Memo", message: "“Ivy” is unavailable. Reconnect to the computer running Hermes and try again.", buttons: ["OK"])
+        expectNotice(title: "Couldn’t Start the Voice Memo", message: "“Ivy” is unavailable. Reconnect to the computer running Omni Agent and try again.", buttons: ["OK"])
         XCTAssertGreaterThan(count("profiles.list"), before, "the roster was read once more before refusing")
         shots("A19-bot-unavailable")
         app.alerts.firstMatch.buttons["OK"].tap()
@@ -583,7 +583,7 @@ final class IntentsEndToEndTests: XCTestCase {
         launch()
         leave()
         launch(["-HQDebugVoiceNote", "seed-pending-foreign:ivy"], reset: false, waitForBots: false)
-        expectNotice(title: "Saved Voice Memo", message: "A saved voice memo belongs to another account or to another computer running Hermes. Sign back in to recover it.",
+        expectNotice(title: "Saved Voice Memo", message: "A saved voice memo belongs to another account or to another computer running Omni Agent. Sign back in to recover it.",
                      buttons: ["OK"], timeout: 40)
         shots("A33-note-of-another-account")
         app.alerts.firstMatch.buttons["OK"].tap()

@@ -95,7 +95,7 @@ final class JobActions {
 
     /// The bot that owns the job, by its name ("Hermes" for default), else the profile as written.
     private func botName(_ job: CronJob) -> String {
-        services?.bots.first { $0.id == job.owner }?.name ?? (job.owner == "default" ? "Hermes" : job.owner)
+        services?.bots.first { $0.id == job.owner }?.name ?? (job.owner == "default" ? "Omni Agent" : job.owner)
     }
 
     // MARK: Pause / Resume

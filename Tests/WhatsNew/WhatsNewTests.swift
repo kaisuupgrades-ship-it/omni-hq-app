@@ -166,7 +166,7 @@ import Testing
         }
 
         let reviews = AppStoreReviewQuote.featured
-        #expect(reviews.count == 3)
+        #expect(reviews.count == 1)   // [omni] upstream reviews that name another app aren't shown
         for quote in reviews {
             #expect(quote.rating == 5)
             #expect(!quote.title.isEmpty)

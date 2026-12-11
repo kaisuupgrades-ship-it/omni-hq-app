@@ -84,12 +84,12 @@ import UIKit
         unmoved = 0
         let body: [String: Any] = password.map { ["password": $0] } ?? [:]
         run = Task { [weak self] in
-            guard let self, let call = self.call else { self?.phase = .failed("Hermes’s add-on didn’t answer.", code: "failed"); return }
+            guard let self, let call = self.call else { self?.phase = .failed("Omni Agent’s add-on didn’t answer.", code: "failed"); return }
             let started = await call(OnePasswordAllowWire.route + "/allow", "POST", body)
             guard !Task.isCancelled else { return }
             guard started.status == 200, let first = OnePasswordAllowWire.job(started.body) else {
                 AppLog.note("vault", "1Password allow didn't start (\(started.status))")
-                self.phase = .failed(started.status == 0 ? "Hermes didn’t answer. Check your connection and try again."
+                self.phase = .failed(started.status == 0 ? "Your Omni Agent didn’t answer. Check your connection and try again."
                                                          : OnePasswordAllowWire.failure(started.body),
                                      code: started.body?["code"] as? String ?? "failed")
                 return
@@ -113,7 +113,7 @@ import UIKit
             let sent = await call(OnePasswordAllowWire.route + "/allow/" + job, "POST", body)
             guard !Task.isCancelled else { return }
             guard sent.status == 200 else {
-                self.phase = .failed(sent.status == 0 ? "Hermes didn’t answer. Check your connection and try again."
+                self.phase = .failed(sent.status == 0 ? "Your Omni Agent didn’t answer. Check your connection and try again."
                                                       : OnePasswordAllowWire.failure(sent.body),
                                      code: sent.body?["code"] as? String ?? "failed")
                 return
@@ -165,7 +165,7 @@ import UIKit
             let answer = await call(OnePasswordAllowWire.route + "/allow/" + job, "GET", nil)
             guard !Task.isCancelled else { return }
             if answer.status == 404 {
-                phase = .failed("Hermes restarted before this finished. Try again.", code: "gone")
+                phase = .failed("Your Omni Agent restarted before this finished. Try again.", code: "gone")
                 return
             }
             looks += 1

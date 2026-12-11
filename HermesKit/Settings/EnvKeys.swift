@@ -287,7 +287,7 @@ nonisolated enum EnvKeys {
     }
 
     static let providerGroups: [ProviderGroup] = [
-        .init(prefix: "NOUS_", name: "Nous Portal", detail: "Hosted Hermes and Nous-trained models", docs: "https://portal.nousresearch.com", priority: 0),
+        .init(prefix: "NOUS_", name: "Nous Portal", detail: "Nous Research’s hosted models", docs: "https://portal.nousresearch.com", priority: 0),
         .init(prefix: "FIREWORKS_", name: "Fireworks AI", detail: "OpenAI-compatible direct model API", docs: "https://app.fireworks.ai/settings/users/api-keys", priority: 1),
         .init(prefix: "OPENROUTER_", name: "OpenRouter", detail: "Aggregator for hundreds of frontier models", docs: "https://openrouter.ai/keys", priority: 1),
         .init(prefix: "ANTHROPIC_", name: "Anthropic", detail: "Claude API access (Sonnet, Opus, Haiku)", docs: "https://console.anthropic.com/settings/keys", priority: 2),

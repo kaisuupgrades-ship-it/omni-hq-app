@@ -404,7 +404,7 @@ struct GatewayActionRunTests {
         run.start { "hermes-update" }
         await wait { !run.isBusy }
         #expect(run.phase == .finished(ok: true, lastLine: "✓ Hermes updated to 0.22.0"))
-        #expect(ActionWords.update(run.phase)?.text == "Hermes Updated")
+        #expect(ActionWords.update(run.phase)?.text == "Omni Agent Updated")
     }
 
     @Test func aStartThatFailsNeverPolls() async {

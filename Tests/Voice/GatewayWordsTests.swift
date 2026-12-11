@@ -137,13 +137,13 @@ nonisolated func feedWords(_ listener: any LiveWordsListening, samples count: In
     @Test func theSettingsWordsSayWhatHappens() {
         #expect(VoiceSettingsCatalog.wordsFromTitle == "Words From")
         #expect(VoiceSettingsCatalog.wordsFromChoice(.device) == "This \(DeviceWord.name)")
-        #expect(VoiceSettingsCatalog.wordsFromChoice(.hermes) == "Hermes")
+        #expect(VoiceSettingsCatalog.wordsFromChoice(.hermes) == "Omni Agent")
         let on = VoiceSettingsCatalog.wordsFromHermesNote(offered: true)
         #expect(on.hasPrefix("Hermes writes your words as you record a memo or dictate") && on.hasSuffix(DeviceWord.onlyHere))
         #expect(VoiceSettingsCatalog.wordsFromHermesNote(offered: nil) == on)
         let off = VoiceSettingsCatalog.wordsFromHermesNote(offered: false)
         #expect(on.contains("If it can’t, or in Talk, your speech is transcribed when you stop.") && !on.contains("this \(DeviceWord.name) does"))
-        #expect(off.hasPrefix("Live Transcription is off on Hermes") && off.contains("Turn it on in Speech to Text."))
+        #expect(off.hasPrefix("Live Transcription is off on your Omni Agent") && off.contains("Turn it on in Speech to Text."))
         #expect(VoiceSettingsCatalog.labels["stt.streaming"] == "Live Transcription")
         #expect(VoiceSettingsCatalog.speechToTextKeys.contains("stt.streaming"))
     }
@@ -344,7 +344,7 @@ struct LiveWordsSourceTests {
             try? await Task.sleep(for: .milliseconds(50))
             #expect(socket.sent.isEmpty)
             #expect(GatewayWordsMemory.last == .device(.notOffered))
-            #expect(LiveWords.diagnosticsLine.hasPrefix("on this device, not from Hermes: Live Transcription is off on Hermes; "))
+            #expect(LiveWords.diagnosticsLine.hasPrefix("on this device, not from your Omni Agent: Live Transcription is off on your Omni Agent; "))
         }
     }
 
@@ -379,13 +379,13 @@ struct LiveWordsSourceTests {
 
     @Test func diagnosticsSayWhoWritesTheWordsAndWhy() async {
         await with(.hermes, script: nil) {
-            #expect(LiveWords.diagnosticsLine == "from Hermes (no memo or dictation yet)")
+            #expect(LiveWords.diagnosticsLine == "from your Omni Agent (no memo or dictation yet)")
             GatewayWordsMemory.note(.hermes(provider: ""))
-            #expect(LiveWords.diagnosticsLine == "from Hermes")
+            #expect(LiveWords.diagnosticsLine == "from your Omni Agent")
             GatewayWordsMemory.note(.afterStop(.dropped))
-            #expect(LiveWords.diagnosticsLine == "from Hermes after Stop, not as you speak: the connection to Hermes dropped")
+            #expect(LiveWords.diagnosticsLine == "from your Omni Agent after Stop, not as you speak: the connection to your Omni Agent dropped")
             GatewayWordsMemory.note(.afterStop(.refused("quota exceeded")))
-            #expect(LiveWords.diagnosticsLine == "from Hermes after Stop, not as you speak: Hermes said: quota exceeded")
+            #expect(LiveWords.diagnosticsLine == "from your Omni Agent after Stop, not as you speak: Hermes said: quota exceeded")
             // With no device listener and Live Transcription off, nothing listens: transcribed after Stop.
             #expect(LiveWords.listen(hermes: GatewayWordsLink(key: "a|b", offered: false) { ScriptedWordsSocket() }) { _ in } == nil)
             #expect(GatewayWordsMemory.last == .afterStop(.notOffered))

@@ -122,7 +122,7 @@ struct TranscriptSessionFinishTests {
         #expect(h.client.calls("session.resume").count == 2, "one quiet retry, then words")
         let problem = try #require(s.sessionProblem)
         #expect(problem.title == "Couldn’t reopen this chat")
-        #expect(problem.body == "This chat is still starting on the computer running Hermes.")
+        #expect(problem.body == "This chat is still starting on the computer running Omni Agent.")
         #expect(problem.primary == .tryAgain)
         #expect(!s.messages.isEmpty, "the transcript read over REST stays on screen")
 
@@ -196,7 +196,7 @@ struct TranscriptSessionFinishTests {
 
     @Test func aSendThatGetsNoAnswerInTimeSaysSo() {
         let failure = SendFailure.make(reason: "request timed out after 30s: prompt.submit")
-        #expect(failure.body == "The computer running Hermes didn’t answer in time. Your message is still in the box below.")
+        #expect(failure.body == "The computer running Omni Agent didn’t answer in time. Your message is still in the box below.")
         #expect(SendFailure.make(reason: "The Internet connection appears to be offline.").body
                 == "You’re offline. Your message is still in the box below.")
         #expect(SendFailure.make(reason: "").body == "Your message is still in the box below.")
@@ -220,7 +220,7 @@ struct TranscriptSessionFinishTests {
         let reason = "The gateway is running a turn in this chat and the gateway refused it. Nothing was sent. "
             + "Send it again when the current turn ends."
         #expect(SendFailure.make(reason: reason).body
-                == "Your message is still in the box below. Hermes is still running a reply in this chat. Send it again when that reply is done.")
+                == "Your message is still in the box below. Your Omni Agent is still running a reply in this chat. Send it again when that reply is done.")
         #expect(!OwnerWait.runningReply.cardBody.contains("gateway"))
         #expect(!OwnerWait.runningReply.status.contains("gateway"))
     }
@@ -332,7 +332,7 @@ struct TranscriptViewFinishTests {
         for url in ["http://127.1:8080/", "http://2130706433/", "http://[::ffff:127.0.0.1]:3000/x", "http://[::ffff:7f00:1]/"] {
             #expect(LinkTargets.target(URL(string: url)!) == .loopback, "\(url)")
         }
-        #expect(LinkTargets.loopbackNotice(device: "iPad") == "This page runs on the computer running Hermes, so it can’t open on your iPad.")
+        #expect(LinkTargets.loopbackNotice(device: "iPad") == "This page runs on the computer running Omni Agent, so it can’t open on your iPad.")
     }
 
     // MARK: L307 a flag in inline code stays whole (review: measured, and what Find sees)

@@ -140,11 +140,11 @@ struct SkillCatalogEntryView: View {
                 detail("Comes from", entry.sourceWord)
                 detail("Kind", entry.categoryLabel)
                 if !entry.tags.isEmpty { detail("Tags", entry.tags.prefix(12).joined(separator: ", ")) }
-                if let site = entry.pageURL { link("See in the Hermes Marketplace", site, id: "skill-catalog.website") }
+                if let site = entry.pageURL { link("See in the Omni Agent Marketplace", site, id: "skill-catalog.website") }
             } header: { HQSectionLabel { Text("Details") } } footer: { HQSectionFooter {
                 Text(entry.isOfficial
                      ? "An official skill from Nous. The gateway checks it before it is installed."
-                     : "Published by \(entry.sourceWord) and listed in the Hermes Marketplace. The gateway checks it before it is installed.")
+                     : "Published by \(entry.sourceWord) and listed in the Omni Agent Marketplace. The gateway checks it before it is installed.")
             } }
             let related = page.related
             if !related.isEmpty {
@@ -202,7 +202,7 @@ struct SkillCatalogEntryView: View {
         if page.parent.readOnly { return "This gateway is read-only. Install from a gateway you can change." }
         if !page.parent.isConnected { return "Waiting for the gateway…" }
         if page.installing { return "The gateway is downloading and checking it." }
-        if entry.isBuiltIn { return "It comes with Hermes. Install it again if it was removed from \(page.parent.botName)." }
+        if entry.isBuiltIn { return "It comes with your Omni Agent. Install it again if it was removed from \(page.parent.botName)." }
         return nil
     }
 

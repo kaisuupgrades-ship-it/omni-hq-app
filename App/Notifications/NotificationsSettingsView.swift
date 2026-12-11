@@ -33,7 +33,7 @@ final class NotificationsSettingsModel {
 
     var canPush: Bool { PushRegistrar.available }
     var denied: Bool { status == .denied }
-    var mainBotName: String { app.flatMap { PushSetupOffer.setupBot($0.bots)?.name } ?? "Hermes" }
+    var mainBotName: String { app.flatMap { PushSetupOffer.setupBot($0.bots)?.name } ?? "Omni Agent" }
     /// [manual-restart] Offered where the owner can get to Hermes's computer (not on Hermes Cloud).
     var canChooseRestart: Bool { canPush && app?.account != nil && !CloudGatewayFlow.isCloud(app?.account?.baseURL) }
     func setRestartsByHand(_ on: Bool) {
@@ -166,9 +166,9 @@ final class NotificationsSettingsModel {
         switch plugin {
         case .ready: return registered ? "Your gateway sends alerts here while the app is closed. They are sealed: only this \(DeviceWord.name) can read them."
             : "Your gateway can send alerts while the app is closed. Turn on notifications to get them."
-        case .missing: return "To alert you while the app is closed, Hermes needs a small notification add-on. \(who) can set it up for you. \(restart)"
+        case .missing: return "To alert you while the app is closed, Omni Agent needs a small notification add-on. \(who) can set it up for you. \(restart)"
         // [addon-progress] One sentence on why, as in the update sheet (the long list was too much to read).
-        case .outdated: return "This version of the app needs a newer add-on in Hermes, or some alerts and features won’t work. \(who) can update it for you. \(restart)"
+        case .outdated: return "This version of the app needs a newer add-on in your Omni Agent, or some alerts and features won’t work. \(who) can update it for you. \(restart)"
         case .unknown: return "Couldn’t reach your gateway’s notification add-on. Alerts still come while the app runs."
         }
     }

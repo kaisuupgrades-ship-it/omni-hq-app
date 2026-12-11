@@ -33,7 +33,7 @@ struct AddProviderChooser: View {
             } header: { HQSectionLabel {
                 Text("On Your Network")
             } } footer: { HQSectionFooter {
-                Text(sentence("127.0.0.1 is the computer Hermes runs on. If the model server is on another computer, change the address to that computer’s"))
+                Text(sentence("127.0.0.1 is the computer Omni Agent runs on. If the model server is on another computer, change the address to that computer’s"))
             } }
             Section {
                 choiceRow(title: "Other Service…", detail: "Any OpenAI-compatible address", added: false, id: "add-provider.other") {
@@ -60,7 +60,7 @@ struct AddProviderChooser: View {
 
     @ViewBuilder private var builtInSection: some View {
         if let error = env.loadError, !env.loaded {
-            LoadFailureSection(title: "Couldn’t Load Hermes’s Providers", text: error) { Task { await env.load() } }
+            LoadFailureSection(title: "Couldn’t Load Omni Agent’s Providers", text: error) { Task { await env.load() } }
         } else if !env.loaded {
             LoadingSection()
         } else {
@@ -73,9 +73,9 @@ struct AddProviderChooser: View {
                         }
                     }
                 } header: { HQSectionLabel {
-                    Text("Built Into Hermes")
+                    Text("Built Into Omni Agent")
                 } } footer: { HQSectionFooter {
-                    Text(sentence("Hermes knows these services’ models already. Paste the key from your account with them"))
+                    Text(sentence("Your Omni Agent knows these services’ models already. Paste the key from your account with them"))
                 } }
             }
         }

@@ -1138,7 +1138,7 @@ final class ChatMenus: NSObject, ModelSwitchUI {
         }
         let you = message.role == .user && delivery == nil
         let bot = ((session as? ChatSessionDetails)?.botName ?? session.title).trimmingCharacters(in: .whitespaces)
-        let sender = delivery?.name ?? (you ? "You" : (bot.isEmpty ? "Hermes" : bot))
+        let sender = delivery?.name ?? (you ? "You" : (bot.isEmpty ? "Omni Agent" : bot))
         let markdown = delivery?.body ?? Self.copyText(message)
         let actions = session as? ChatSessionMoreActions
         var ctx = MessageMenuContext()
@@ -1250,7 +1250,7 @@ final class ChatMenus: NSObject, ModelSwitchUI {
             do {
                 try await live.react(to: messageId, emoji: emoji)
             } catch LiveChatSession.ReactError.unsupported {
-                FailureAlert.present(title: "Reactions Aren’t Available", reason: "This Hermes doesn’t support reactions yet.",
+                FailureAlert.present(title: "Reactions Aren’t Available", reason: "This Omni Agent doesn’t support reactions yet.",
                                      from: self?.screen)
             } catch LiveChatSession.ReactError.failed(let reason) {
                 FailureAlert.present(title: "Couldn’t React", reason: reason, from: self?.screen)

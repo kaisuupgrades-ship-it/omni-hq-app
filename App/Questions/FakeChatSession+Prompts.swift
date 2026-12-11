@@ -103,7 +103,7 @@ extension FakeChatSession: ChatPrompting {
     }
 
     private static let ownerPair = [
-        ClarifyQuestion(qid: "q0", question: "Two open failures need Hermes core changes. Can I fix and test both now?",
+        ClarifyQuestion(qid: "q0", question: "Two open failures need Omni Agent core changes. Can I fix and test both now?",
                         choices: ["Yes, fix and test both now (Recommended)", "Only the stuck recovery loop", "Hold both for now"],
                         multiSelect: false),
         ClarifyQuestion(qid: "q1", question: "Weekly reports on the server: should I pause the failing workers now, then repair the GitHub and "

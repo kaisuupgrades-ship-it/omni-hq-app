@@ -277,6 +277,9 @@ struct ArrivalHelloView: View {
     let kit: ArrivalKit
     let entrance: ArrivalEntrance
     let go: (OnboardingStep) -> Void
+    /// [omni-sign-in] The welcome's one way in: Sign in with Omni, at once (the address form and the guide are under
+    /// the form's Other Ways to Connect, and in Settings › Add Gateway).
+    let signIn: () -> Void
     @ScaledMetric(relativeTo: .footnote) private var brandSize: CGFloat = 13
     @ScaledMetric(relativeTo: .subheadline) private var trustSize: CGFloat = 14.5
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -299,15 +302,14 @@ struct ArrivalHelloView: View {
             .accessibilityElement(children: .combine)
             .padding(.bottom, dp(6))
             .rise(entrance, 2.1)
-            GuideActionButton(title: copy.start, id: "onboarding.welcome.start") { kit.tap(); go(.start) }
+            GuideActionButton(title: copy.signIn, id: "onboarding.welcome.omni") { kit.tap(); signIn() }
+                .contextMenu { WelcomeOtherWays(go: go) }   // [omni-sign-in] out of the way: a long press
                 .rise(entrance, 2.25)
-            GuideActionButton(title: copy.haveAddress, id: "onboarding.welcome.address", prominent: false) { kit.tap(); go(.connect) }
-                .rise(entrance, 2.33)
         }
         .overlay(alignment: .top) {
             if !kit.layout.standsDown, !typeSize.isAccessibilitySize {
                 HStack(spacing: dp(8)) {
-                    WornAppIcon(side: dp(22))
+                    OmniLogoMark(side: dp(22))
                     Text(OnboardingCopy.Arrival.brand.uppercased())
                         .font(Font.hqSystem(size: brandSize, weight: .semibold))
                         .tracking(brandSize * 0.12)
@@ -320,15 +322,17 @@ struct ArrivalHelloView: View {
         }
     }
 
-    /// "Your Hermes, wherever you are.", each word rising in after the last (the mock's `.hello-h span`).
+    /// "Your Omni Agent, wherever you are.", each word rising in after the last (the mock's `.hello-h span`).
     @ViewBuilder private var heading: some View {
         let copy = OnboardingCopy.Welcome.self
         let lines = [copy.headingLine1, copy.headingLine2].map { $0.split(separator: " ").map(String.init) }
-        let delays = [[1.2, 1.28], [1.46, 1.54, 1.62]]
+        let delays = [[1.2, 1.28, 1.36], [1.5, 1.58, 1.66]]
         Group {
             if typeSize.isAccessibilitySize {
                 ArrivalHeading(text: copy.headingLine1 + "\n" + copy.headingLine2, big: true).rise(entrance, 1.2, blur: true)
             } else {
+                // [omni] On a narrow phone "Your Omni Agent," doesn't fit on one line word by word: the whole heading wraps.
+                ViewThatFits(in: .horizontal) {
                 VStack(spacing: 0) {
                     ForEach(lines.indices, id: \.self) { line in
                         // The gap is a space's width at this size: a trailing space in a Text isn't measured.
@@ -339,6 +343,8 @@ struct ArrivalHelloView: View {
                             }
                         }
                     }
+                }
+                ArrivalHeading(text: copy.headingLine1 + "\n" + copy.headingLine2, big: true).rise(entrance, 1.2, blur: true)
                 }
             }
         }

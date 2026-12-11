@@ -85,7 +85,7 @@ struct PluginsSections: View {
             }
         } else if model.pluginsUnavailable {
             Section {
-                Text("This gateway’s Hermes is too old to manage plugins here. Update Hermes on \(HostWord.updateTarget).")
+                Text("This gateway’s Omni Agent is too old to manage plugins here. Update Omni Agent on \(HostWord.updateTarget).")
                     .foregroundStyle(Color.hqLabel2).padding(.vertical, dp(12))
                     .accessibilityIdentifier("plugins.too-old")
                 HermesUpdateButton()
@@ -200,7 +200,7 @@ struct PluginRow: View {
                         }
                         if updateAvailable ?? plugin.updateAvailable { Text("Update Available").font(Font.hq(.caption)).foregroundStyle(Color.hqTint) }
                         if plugin.key == nil {
-                            Text("Update Hermes on \(HostWord.updateTarget) to turn this plugin on or off here.").font(Font.hq(.caption)).foregroundStyle(Color.hqLabel2)
+                            Text("Update Omni Agent on \(HostWord.updateTarget) to turn this plugin on or off here.").font(Font.hq(.caption)).foregroundStyle(Color.hqLabel2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         ForEach(warnings.prefix(3), id: \.self) { Text($0).font(Font.hq(.caption)).foregroundStyle(Color.hqOrange).fixedSize(horizontal: false, vertical: true) }
@@ -480,7 +480,7 @@ struct PluginPageView: View {
                             .accessibilityIdentifier("plugin-page-switch-\(key)")
                     }
                 } footer: { HQSectionFooter {
-                    if plugin.hasDesktopHalf, !plugin.isKanban { Text("Part of this plugin shows only in Hermes on a computer.") }
+                    if plugin.hasDesktopHalf, !plugin.isKanban { Text("Part of this plugin shows only in your Omni Agent on a computer.") }
                 } }
                 if let shown = page.parent.dashboardPage(for: plugin), let router = page.router {
                     Section {
@@ -491,7 +491,7 @@ struct PluginPageView: View {
                         .hqGlassProminentButtonStyle()
                         .accessibilityIdentifier("plugin.open-page")
                     } footer: { HQSectionFooter {
-                        Text("\(plugin.title) adds a page. It opens here, as it does in the Hermes dashboard.")
+                        Text("\(plugin.title) adds a page. It opens here, as it does in the Omni Agent dashboard.")
                     } }
                     .listRowBackground(Color.clear)
                 }
@@ -544,7 +544,7 @@ struct PluginPageView: View {
         } header: { HQSectionLabel {
             Text("Settings")
         } } footer: { HQSectionFooter {
-            if plugin.key == nil { Text("Update Hermes on \(HostWord.updateTarget) to change these here.") }
+            if plugin.key == nil { Text("Update Omni Agent on \(HostWord.updateTarget) to change these here.") }
         } }
     }
 
@@ -572,7 +572,7 @@ struct PluginPageView: View {
                     SecureField(field.hasValue ? "•••••••• (set)" : "", text: Binding(get: { page.secrets[field.key] ?? "" }, set: { page.secrets[field.key] = $0 }))
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .disabled(!editable).accessibilityIdentifier(id)
-                        .accessibilityHint("Saved as \(field.env ?? "") on the computer running Hermes")
+                        .accessibilityHint("Saved as \(field.env ?? "") on the computer running Omni Agent")
                 }
             case "json":
                 label(field)
@@ -593,7 +593,7 @@ struct PluginPageView: View {
             }
             let caption = [field.description,
                            field.type == "secret" && field.env != nil
-                               ? "Saved as a secret on the computer running Hermes. Leave blank to keep the current value." : ""]   // the env name: the field's hint (UX study #180)
+                               ? "Saved as a secret on the computer running Omni Agent. Leave blank to keep the current value." : ""]   // the env name: the field's hint (UX study #180)
                 .filter { !$0.isEmpty }.joined(separator: " ")
             if !caption.isEmpty { Text(caption).font(Font.hq(.caption)).foregroundStyle(Color.hqLabel2).fixedSize(horizontal: false, vertical: true) }
         }
@@ -682,7 +682,7 @@ final class PluginInstallState {
     }
 
     private func presentConfirm(identifier: String, inspectedSha: String?, disclosure: PluginCapabilityDisclosure?, consent: PluginCapabilityConsent?) {
-        var message = "Hermes will download \(identifier) and run its code on \(HostWord.phrase) for \(model.botName)."
+        var message = "Your Omni Agent will download \(identifier) and run its code on \(HostWord.phrase) for \(model.botName)."
         if let disclosure, !disclosure.isEmpty {
             let lines = disclosure.summaryLines().map { "• \($0)" }.joined(separator: "\n")
             message += "\n\nDeclared host capabilities:\n\(lines)"
@@ -800,7 +800,7 @@ struct PluginInstallView: View {
             } }
             if state.uncertain {
                 Section {
-                    NoticeRow(text: "Hermes stopped waiting for the install result, but the plugin may still be installing. Go back and \(DeviceWord.refresh) Plugins before trying Install again.",
+                    NoticeRow(text: "Your Omni Agent stopped waiting for the install result, but the plugin may still be installing. Go back and \(DeviceWord.refresh) Plugins before trying Install again.",
                               symbol: "exclamationmark.triangle.fill", tint: .orange)
                         .accessibilityIdentifier("plugins.install.uncertain")
                 }

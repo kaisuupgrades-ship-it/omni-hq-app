@@ -20,7 +20,7 @@ nonisolated enum IntentsText {
 
     static let voiceNoteTitle = "Couldn’t Start the Voice Memo"
     static let ok = "OK"
-    static let otherAccount = "This shortcut belongs to another account or to another computer running Hermes. Choose your bot again in Shortcuts."
+    static let otherAccount = "This shortcut belongs to another account or to another computer running Omni Agent. Choose your bot again in Shortcuts."
     static func botUnavailable(_ bot: String) -> String { "“\(bot)” is unavailable. Reconnect to \(HostWord.phrase) and try again." }
     static let botChatDidNotOpen = "Couldn’t open the selected bot’s chat. Reconnect and try again."
     static let botChatChanged = "The selected bot’s chat changed before recording could start."
@@ -39,7 +39,7 @@ nonisolated enum IntentsText {
     static let cancel = "Cancel"
     static let recoverRecording = "Recover Recording"
     static let discardRecording = "Discard Recording"
-    static let noteOtherAccount = "A saved voice memo belongs to another account or to another computer running Hermes. Sign back in to recover it."
+    static let noteOtherAccount = "A saved voice memo belongs to another account or to another computer running Omni Agent. Sign back in to recover it."
     static let noteStillSaved = "Your earlier recording is saved. Open its bot chat and \(DeviceWord.tap) Recover Recording to attach it."
     static let noteNotSaved = "Your earlier recording could not be saved to the draft. \(DeviceWord.Tap) Recover Recording to retry."
 

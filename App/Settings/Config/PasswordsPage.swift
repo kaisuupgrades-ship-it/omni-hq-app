@@ -164,7 +164,7 @@ struct PasswordsPageView: View {
     // MARK: 1. What the bots fill
 
     private var savedFooter: String {
-        "Your bots fill these in Hermes’s browser without ever seeing them. They’re kept encrypted on \(HostWord.phrase)."
+        "Your bots fill these in Omni Agent’s browser without ever seeing them. They’re kept encrypted on \(HostWord.phrase)."
     }
 
     @ViewBuilder private var saved: some View {
@@ -330,7 +330,7 @@ struct PasswordsPageView: View {
         } header: { HQSectionLabel {
             Text("Keys")
         } } footer: { HQSectionFooter {
-            Text("Kept in Hermes’s settings on \(HostWord.phrase). Omni shows them hidden.")
+            Text("Kept in Omni Agent’s settings on \(HostWord.phrase). Omni shows them hidden.")
         } }
     }
 

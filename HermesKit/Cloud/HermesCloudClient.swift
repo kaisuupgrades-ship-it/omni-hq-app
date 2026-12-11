@@ -554,7 +554,7 @@ actor HermesCloudClient {
         case 401 where !retried: return try await post(message, retried: true, refused: token, timeout: timeout)
         case 401: await login.signOutIfMatching(token); throw PortalError.signedOut
         case 404 where sessionId != nil: throw CloudSessionLost()
-        case 403: throw PortalError(kind: .refused, message: "Your Nous account can’t manage Hermes Cloud agents.")
+        case 403: throw PortalError(kind: .refused, message: "Your Nous account can’t manage Nous Portal agents.")
         case 429: throw PortalError(kind: .server, message: "Nous Portal is busy. Try again in a minute.")
         default:
             AppLog.note("auth", "hermes cloud mcp HTTP \(http.statusCode)")

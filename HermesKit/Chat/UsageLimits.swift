@@ -623,7 +623,7 @@ nonisolated enum UsageLimitsModel {
 
     static let balanceElsewhereNote = "Shows in a chat that uses it"
     static let balanceNotStartedNote = "Shows once this chat has started"
-    static let balanceFooter = "Balances as Hermes reports them. A provider paid by API key may not report one."
+    static let balanceFooter = "Balances as Omni Agent reports them. A provider paid by API key may not report one."
 
     /// A /usage answer's figures (`reportedBalances`) joined to those the page has. Hermes leaves a provider out of
     /// /usage when its check fails (H:tui_gateway/methods_slash.py `_usage_account_blocks` is fail-open), so an answer

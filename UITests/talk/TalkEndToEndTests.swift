@@ -831,7 +831,7 @@ final class TalkEndToEndTests: XCTestCase {
         openOptions(app)
         XCTAssertTrue(app.staticTexts["Voice with Ivy"].exists, "the menu's title")
         let ids = ["voice.options.start", "voice.options.read-replies", "voice.options.dictate", "voice.options.how", "voice.options.settings"]
-        let titles = ["Start Voice Conversation", "Read Replies Aloud", "Dictate with Hermes", "How Voice Works", "Voice Settings…"]
+        let titles = ["Start Voice Conversation", "Read Replies Aloud", "Dictate with Omni", "How Voice Works", "Voice Settings…"]
         for (id, title) in zip(ids, titles) {
             XCTAssertTrue(app.buttons[id].exists, id)
             XCTAssertTrue(app.buttons[id].label.hasPrefix(title), "\(id) reads \(app.buttons[id].label)")
@@ -879,7 +879,7 @@ final class TalkEndToEndTests: XCTestCase {
         openOptions(app)
         let dictate = app.buttons["voice.options.dictate"]
         XCTAssertTrue(dictate.exists)
-        XCTAssertFalse(dictate.isEnabled, "Dictate with Hermes waits")
+        XCTAssertFalse(dictate.isEnabled, "Dictate with Omni waits")
         shot(app, "E13-dictate-off")
     }
 }

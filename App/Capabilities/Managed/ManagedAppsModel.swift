@@ -453,7 +453,7 @@ final class ManagedAppsModel {
 
     func disconnect(_ slug: String, done: @escaping () -> Void = {}) {
         guard !readOnly, let account = ManagedJoin.account(accounts, slug) else {
-            notices[slug] = "Hermes has no account to disconnect here. Refresh the page and try again."
+            notices[slug] = "Your Omni Agent has no account to disconnect here. Refresh the page and try again."
             return
         }
         let name = app(slug)?.name ?? ManagedWire.title(slug), profile = self.profile

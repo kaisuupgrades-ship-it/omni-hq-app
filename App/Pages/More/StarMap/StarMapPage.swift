@@ -129,7 +129,7 @@ struct StarMapPage: View {
         case .loaded:
             if model.isEmpty {
                 MoreEmptyState(symbol: "sparkles", title: "Nothing Learned Yet",   // [Mac AAA 2026-11-16] Title Case, as every empty title
-                               text: "As Hermes builds skills and memories for your work, they appear here.")
+                               text: "As Omni Agent builds skills and memories for your work, they appear here.")
             } else if model.filterMiss {
                 MoreEmptyState(symbol: "line.3.horizontal.decrease", title: "No \(model.filter.title) Skills",
                                text: "Nothing here matches this filter yet.") {

@@ -128,8 +128,8 @@ import Testing
         #expect(PluginUpdateWords.headline(.on(version: nil), one) == "web-clipper Is Updated")
         #expect(PluginUpdateWords.headline(.on(version: nil), three) == "3 Plugins Are Updated")
         #expect(PluginUpdateWords.headline(.upToDate, []) == "Plugins Are Up to Date")
-        #expect(PluginUpdateWords.headline(.unreachable, one) == "Couldn’t Reach Hermes", "the add-on's own words where they fit")
-        #expect(PluginUpdateWords.headline(.yours, one) == "Restart Hermes to Finish")
+        #expect(PluginUpdateWords.headline(.unreachable, one) == "Couldn’t Reach Omni Agent", "the add-on's own words where they fit")
+        #expect(PluginUpdateWords.headline(.yours, one) == "Restart Omni Agent to Finish")
         #expect(PluginUpdateWords.headline(.failed(title: "T", reason: "R"), one) == "T")
         #expect(PluginUpdateWords.line(.yours, one)?.hasPrefix("The update is installed. Now restart Hermes") == true)
         #expect(PluginUpdateWords.line(.yours, three)?.hasPrefix("The updates are installed.") == true)
@@ -146,8 +146,8 @@ import Testing
         #expect(one.contains(PushSetupOffer.restartStep), "the same once-only restart the add-on asks for")
         let more = PluginUpdateWords.restartPrompt(["web-clipper", "spotify"], profiles: ["default", "finance"])
         #expect(more.contains("these plugins: web-clipper and spotify (for the profiles default, finance)"))
-        #expect(PluginUpdateWords.restartTitle(["a"]) == "Restart Hermes so the updated plugin loads.")
-        #expect(PluginUpdateWords.restartTitle(["a", "b"]) == "Restart Hermes so the updated plugins load.")
+        #expect(PluginUpdateWords.restartTitle(["a"]) == "Restart Omni Agent so the updated plugin loads.")
+        #expect(PluginUpdateWords.restartTitle(["a", "b"]) == "Restart Omni Agent so the updated plugins load.")
     }
 
     // MARK: A run's ending ([plugin-update-run])
@@ -172,7 +172,7 @@ import Testing
         #expect(tally.updated == ["claude-sdk", "honcho", "memory-wiki"])
         #expect(tally.computer == ["homeassistant", "phone-harness"])
         #expect(tally.title == "Updated 3 of 5 Plugins")
-        #expect(tally.reason == "homeassistant and phone-harness add Python packages, which Hermes only lets you approve on its computer. Run hermes plugins update homeassistant there, and the same for the other.")
+        #expect(tally.reason == "homeassistant and phone-harness add Python packages, which Omni Agent only lets you approve on its computer. Run hermes plugins update homeassistant there, and the same for the other.")
 
         // [plugin-ask-bot] The ending hands those to the main bot: what they add, in plain names, and one button.
         #expect(PluginUpdateWords.packages(in: refusal) == "tzdata; platform_system == 'Windows'")
@@ -180,7 +180,7 @@ import Testing
         #expect(PluginUpdateWords.packageNames(["tzdata; platform_system == 'Windows'", "phone-harness==0.3.3, requests>=2", "tzdata"]) == ["tzdata", "phone-harness", "requests"])
         #expect(tally.packages["homeassistant"] == "tzdata; platform_system == 'Windows'")
         #expect(PluginUpdateWords.needsBot(tally.computer, packages: ["tzdata; platform_system == 'Windows'", "phone-harness==0.3.3"], bot: "Hermes")
-                == "homeassistant and phone-harness add Python packages (tzdata and phone-harness), which Hermes only installs when asked on its own computer. Hermes can do that from its chat.")
+                == "homeassistant and phone-harness add Python packages (tzdata and phone-harness), which Omni Agent only installs when asked on its own computer. Hermes can do that from its chat.")
         #expect(PluginUpdateWords.askBot("Hermes", count: 2) == "Ask Hermes to Update Them" && PluginUpdateWords.askBot("Otto", count: 1) == "Ask Otto to Update It")
         #expect(PluginUpdateWords.addsPackages(["a"]) == "A Adds Python Packages")
         let prompt = PluginUpdateWords.botUpdatePrompt([("homeassistant", "tzdata; platform_system == 'Windows'", ["default", "finance"]),
@@ -188,7 +188,7 @@ import Testing
         #expect(prompt.contains("- homeassistant (adds: tzdata; platform_system == 'Windows'), for the profiles default, finance"))
         #expect(prompt.contains("- phone-harness (adds: phone-harness==0.3.3), for the profile default"))
         #expect(prompt.contains("I approve them") && prompt.contains("don't get around it another way"))
-        #expect(PluginUpdateWords.botUpdateTitle(["homeassistant", "phone-harness"]) == "Update homeassistant and phone-harness on this Hermes.")
+        #expect(PluginUpdateWords.botUpdateTitle(["homeassistant", "phone-harness"]) == "Update homeassistant and phone-harness on this Omni Agent.")
         #expect(AddOnUpdate.headline(.more(title: "Updated 3 of 5 Plugins", reason: "R"), setUp: false) == "Updated 3 of 5 Plugins")
         #expect(AddOnUpdate.line(.more(title: "T", reason: "R"), bot: "Hermes") == "R")
 
@@ -198,7 +198,7 @@ import Testing
         #expect(part.updated.isEmpty && part.failed == ["a"], "a plugin with a copy left behind isn't updated")
         #expect(part.title == "Couldn’t Update A" && part.reason == "No room.")
         let one = PluginUpdateFlow.Tally([Self.outcome("a", "default", .computer(packages: "tzdata; platform_system == 'Windows'"))], plugins: ["a"])
-        #expect(one.reason == "a adds Python packages, which Hermes only lets you approve on its computer. Run hermes plugins update a there.")
+        #expect(one.reason == "a adds Python packages, which Omni Agent only lets you approve on its computer. Run hermes plugins update a there.")
         let no = PluginUpdateFlow.Tally([Self.outcome("a", "default", .declined), Self.outcome("b", "default", .done)], plugins: ["a", "b"])
         #expect(no.declined == ["a"] && no.reason == nil, "turned down at its question: not a failure")
         let mixed = PluginUpdateFlow.Tally([Self.outcome("a", "default", .done), Self.outcome("b", "default", .failed("No room.")),
@@ -235,7 +235,7 @@ import Testing
         #expect(PluginUpdateConsent.result(["state": "done", "unchanged": false]) == .doneNeedsRestart, "new code on disk: Hermes restarts to load it")
         #expect(PluginUpdateConsent.result(["state": "done", "unchanged": true]) == .done)
         #expect(PluginUpdateConsent.result(["state": "failed", "output": "Error: no room\n"]) == .failed("Error: no room"))
-        #expect(PluginUpdateConsent.result(["state": "failed", "output": ""]) == .failed("Hermes didn’t apply the update."))
+        #expect(PluginUpdateConsent.result(["state": "failed", "output": ""]) == .failed("Your Omni Agent didn’t apply the update."))
     }
 
     /// The app asks for the add-on that can (0.9.52): one that doesn't say `pluginUpdates` is offered its update; one
@@ -301,8 +301,8 @@ import Testing
         #expect(update.demo("plugin-asking", bot: "Hermes", model: nil))
         #expect(update.pluginRun && update.plugins == ["web-clipper"])
         #expect(update.headline == "Update web-clipper?")
-        #expect(update.line == "A newer version of web-clipper is out for Hermes.")
-        #expect(update.steps.map(\.title) == ["Check Hermes", "Install the update", "Restart Hermes", "Check it’s on"])
+        #expect(update.line == "A newer version of web-clipper is out for your Omni Agent.")
+        #expect(update.steps.map(\.title) == ["Check Omni Agent", "Install the update", "Restart Omni Agent", "Check it’s on"])
         #expect(update.changes.map(\.title) == ["web-clipper"] && update.changes.first?.from == "1.4.2" && update.changes.first?.to == "1.5.0")
         #expect(update.showsChanges && update.fillsHeight, "as tall as the add-on's, so the steps never sit under Update")
         #expect(update.hasAction && update.offersRestartChoice)
@@ -314,11 +314,11 @@ import Testing
         #expect(update.steps.last?.title == "Check they’re on")
 
         #expect(update.demo("plugin-on", bot: "Hermes", model: nil))
-        #expect(update.headline == "web-clipper Is Updated" && update.line == "Hermes has the newest web-clipper.")
+        #expect(update.headline == "web-clipper Is Updated" && update.line == "Your Omni Agent has the newest web-clipper.")
         #expect(!update.busy)
 
         #expect(update.demo("plugins-yours", bot: "Hermes", model: nil))
-        #expect(update.headline == "Restart Hermes to Finish" && update.busy, "watched until Hermes is back")
+        #expect(update.headline == "Restart Omni Agent to Finish" && update.busy, "watched until Hermes is back")
         #expect(update.line?.hasPrefix("The updates are installed.") == true)
 
         #expect(update.demo("plugin-uptodate", bot: "Hermes", model: nil))

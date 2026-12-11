@@ -154,7 +154,7 @@ struct SignInTests {
         #expect(SignInCopy.code(for: URLError(.serverCertificateUntrusted)) == "tls")
         #expect(SignInCopy.code(for: HTTPError(status: 429, body: nil)) == "rate-limited")
         #expect(SignInCopy.message(for: SignInError("nous-cancelled")) == "")
-        #expect(SignInCopy.message(for: SignInError("auth-rejected")) == "Hermes didn’t accept that username or password.")
+        #expect(SignInCopy.message(for: SignInError("auth-rejected")) == "Your Omni Agent didn’t accept that username or password.")
         #expect(SignInCopy.marksAddress("unreachable") && !SignInCopy.marksAddress("tailscale-off"))
     }
 }

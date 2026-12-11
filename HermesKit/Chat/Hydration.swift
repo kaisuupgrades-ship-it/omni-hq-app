@@ -30,7 +30,7 @@ nonisolated enum Hydration {
 
     // MARK: - Row normalisation (fe-convo-r3 normalizeHistoryRows)
 
-    static let photoRowLabel = "Photo · described by Hermes"
+    static let photoRowLabel = "Photo · described by your Omni Agent"
 
     static func normalizeRows(_ rows: [JSONValue]) -> [JSONValue] {
         var out: [JSONValue] = []

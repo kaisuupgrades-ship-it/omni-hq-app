@@ -166,7 +166,7 @@ enum MorePages {
         }
         if missing {
             row.dimmed = true
-            row.status = { MoreRowStatus(text: "Update Hermes", isIssue: false, spoken: MoreWire.notAvailableBody(page.title)) }
+            row.status = { MoreRowStatus(text: "Update Omni Agent", isIssue: false, spoken: MoreWire.notAvailableBody(page.title)) }
             return row
         }
         // [update-flow] Status & Maintenance says "Update" when the gateway in use has one (and "Updating…" while it runs).

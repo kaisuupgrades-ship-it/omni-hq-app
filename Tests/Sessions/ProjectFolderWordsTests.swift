@@ -36,7 +36,7 @@ import Testing
     }
 
     @Test func reasons() {
-        #expect(ProjectFolderWords.reason("permission-denied") == "Hermes isn’t allowed to open this folder.")
+        #expect(ProjectFolderWords.reason("permission-denied") == "Your Omni Agent isn’t allowed to open this folder.")
         #expect(ProjectFolderWords.reason("whatever") == "This folder couldn’t be opened.")
     }
 }

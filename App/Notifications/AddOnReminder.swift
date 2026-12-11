@@ -157,20 +157,20 @@ import UIKit
         let app = AppIdentity.current.displayName
         switch need {
         case .missing:
-            return "Hermes needs a small add-on so \(app) can alert you while it’s closed and bots can ask you things on a card."
+            return "Your Omni Agent needs a small add-on so \(app) can alert you while it’s closed and bots can ask you things on a card."
         case .outdated:
-            return "Hermes’s add-on for \(app) is out of date, so some alerts and features don’t work."
+            return "Omni Agent’s add-on for \(app) is out of date, so some alerts and features don’t work."
         case .bots(let names):
             let one = names.count == 1
-            return "\(Self.names(names)) \(one ? "doesn’t" : "don’t") have Hermes’s add-on for \(app) yet, so \(one ? "its" : "their") approvals and questions can’t reach you."
+            return "\(Self.names(names)) \(one ? "doesn’t" : "don’t") have Omni Agent’s add-on for \(app) yet, so \(one ? "its" : "their") approvals and questions can’t reach you."
         }
     }
 
     /// [browser-update] The browser add-on's sentence, alone or after the notification add-on's.
     nonisolated static func footer(need: Need?, browser: BrowserAddOn.Need) -> String {
         let alone = browser == .off
-            ? "Hermes’s browser add-on switched itself off after Hermes updated, so you can’t watch a bot’s browser. Add-on \(BrowserAddOn.wantedVersion) turns it back on."
-            : "Hermes’s browser add-on is out of date, so watching a bot’s browser may not work."
+            ? "Omni Agent’s browser add-on switched itself off after Omni Agent updated, so you can’t watch a bot’s browser. Add-on \(BrowserAddOn.wantedVersion) turns it back on."
+            : "Omni Agent’s browser add-on is out of date, so watching a bot’s browser may not work."
         guard let need else { return alone }
         let also = browser == .off ? "The browser add-on is off until it’s updated too." : "The browser add-on needs an update too."
         return "\(footer(need)) \(also)"

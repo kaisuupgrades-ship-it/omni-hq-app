@@ -237,7 +237,7 @@ struct StatusDashboard: View {
             MacDashTile(title: "Messaging", value: status.gatewayWords,
                         dot: status.gatewayRunning.map { $0 ? .green : Color.hqRed }, note: "The gateway’s chat-app service")
                 .accessibilityIdentifier("command-center.gateway")
-            MacDashTile(title: "Hermes", value: status.version ?? "—", note: updateNote.0, noteColor: updateNote.1)
+            MacDashTile(title: "Omni Agent", value: status.version ?? "—", note: updateNote.0, noteColor: updateNote.1)
                 .accessibilityIdentifier("command-center.version")
             MacDashTile(title: "Active Sessions", value: status.sessionsWords, note: "Chats running right now")
                 .accessibilityIdentifier("command-center.sessions")
@@ -378,7 +378,7 @@ struct StatusDashboard: View {
         let check = model.update
         let canUpdate = !model.readOnly && check?.updateAvailable == true
         let recheck = (check == nil || check?.couldNotCheck == true) && model.updateChecked
-        return MacDashCard(title: "Hermes Update") {
+        return MacDashCard(title: "Omni Agent Update") {
             VStack(alignment: .leading, spacing: dp(8)) {
                 if let run = model.updateRun {
                     HermesUpdateRow(run: run).buttonStyle(.plain)
@@ -393,7 +393,7 @@ struct StatusDashboard: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("command-center.update")
                         if canUpdate, OmniEdition.allowsGatewayMaintenance {   // [omni] client edition: no update
-                            Button("Update Hermes…") { model.askUpdate() }
+                            Button("Update Omni Agent…") { model.askUpdate() }
                                 .hqMacBordered().fixedSize()
                                 .disabled(!model.canStartAction)
                                 .accessibilityIdentifier("command-center.update.start")

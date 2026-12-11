@@ -78,7 +78,7 @@ struct BrowserCloudTests {
         #expect(hosted.hosted && !hosted.cloud)
         #expect(BrowserChoiceModel.explanation(hosted, name: "Wren") == nil, "no notice: the page offers its two browsers")
         #expect(BrowserChoiceModel.takeOverTitle(hosted, name: "Wren") == nil, "there is no Chrome to run for it there")
-        #expect(BrowserChoiceModel.summary(hosted) == "Hermes Cloud")
+        #expect(BrowserChoiceModel.summary(hosted) == "Nous Portal")
         let cloud = try choice(["mode": "cloud", "changeable": false, "blocked": "cloud", "can_take_over": true, "hosted": true])
         #expect(cloud.hosted && cloud.cloud && BrowserChoiceModel.summary(cloud) == "Browser Use Cloud")
         #expect(!(try choice(["changeable": true])).hosted, "3.10 and older, and a computer of your own")

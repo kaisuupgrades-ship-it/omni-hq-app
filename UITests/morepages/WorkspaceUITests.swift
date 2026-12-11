@@ -83,7 +83,7 @@ final class WorkspaceUITests: MorePagesCase {
         XCTAssertTrue(app.navigationBars["Files"].waitForExistence(timeout: 10))
         waitForRoot(site)
         XCTAssertEqual(app.staticTexts["workspace.root.name"].label, "site")
-        XCTAssertEqual(app.staticTexts["workspace.root.source"].label, "The default folder on the computer running Hermes")
+        XCTAssertEqual(app.staticTexts["workspace.root.source"].label, "The default folder on the computer running Omni Agent")
         // The root's entries, folders first.
         for name in ["assets", "src", "README.md", "package.json", "build.log"] {
             XCTAssertTrue(entry(name).waitForExistence(timeout: 10), "Files lists \(name)")
@@ -225,7 +225,7 @@ final class WorkspaceUITests: MorePagesCase {
         bring(entry("private"))
         entry("private").tap()
         XCTAssertTrue(app.staticTexts["Can’t Open This Folder"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["The computer running Hermes doesn’t allow HQ to read this folder."].exists)
+        XCTAssertTrue(app.staticTexts["The computer running Omni Agent doesn’t allow HQ to read this folder."].exists)
         XCTAssertTrue(app.cells["workspace.state"].buttons["Try Again"].exists)
         shot("files-folder-error")
         back()
@@ -273,7 +273,7 @@ final class WorkspaceUITests: MorePagesCase {
         openMore("files")
         waitForRoot(notes)
         XCTAssertTrue(app.staticTexts["Folder Not Found"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["This folder no longer exists on the computer running Hermes."].exists)
+        XCTAssertTrue(app.staticTexts["This folder no longer exists on the computer running Omni Agent."].exists)
         XCTAssertTrue(app.cells["workspace.state"].buttons["Try Again"].exists)
         XCTAssertTrue(app.cells["workspace.state"].buttons["Choose Folder…"].exists)
         shot("files-folder-gone")
@@ -428,7 +428,7 @@ final class WorkspaceUITests: MorePagesCase {
         shot("files-bot-menu")
         inbox.tap()
         waitForRoot(site)
-        XCTAssertEqual(app.staticTexts["workspace.root.source"].label, "The default folder on the computer running Hermes")
+        XCTAssertEqual(app.staticTexts["workspace.root.source"].label, "The default folder on the computer running Omni Agent")
         XCTAssertEqual((try rest("GET", "/api/fs/default-cwd").last?["query"] as? [String: String])?["profile"], "inbox")
         XCTAssertEqual((try rest("GET", "/api/fs/list").last?["query"] as? [String: String]), ["path": site, "profile": "inbox"])
         // Back to the first bot: its chosen folder is still its own.

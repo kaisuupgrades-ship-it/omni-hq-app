@@ -577,8 +577,8 @@ nonisolated enum ProactivityBeta {
 
     /// "This Hermes can’t run scheduled jobs" or "Hermes refused the morning timer".
     static func scheduleTroubleWords(_ problem: ScheduleProblem) -> String {
-        if !problem.canRetry { return "This Hermes can’t run scheduled jobs" }
-        return "Hermes refused the \(jobWord(problem.job)) timer"
+        if !problem.canRetry { return "This Omni Agent can’t run scheduled jobs" }
+        return "Your Omni Agent refused the \(jobWord(problem.job)) timer"
     }
 
     /// The timer's name in "Hermes refused the … timer".
@@ -615,8 +615,8 @@ nonisolated enum ProactivityBeta {
         default: what = "The morning check-in"
         }
         switch missed.reason {
-        case "host_offline": return "\(what) didn’t run because Hermes was offline."
-        case "schedule_refused": return "\(what) didn’t run because Hermes refused its timer."
+        case "host_offline": return "\(what) didn’t run because your Omni Agent was offline."
+        case "schedule_refused": return "\(what) didn’t run because your Omni Agent refused its timer."
         default: return "\(what) didn’t run."
         }
     }
@@ -1270,7 +1270,7 @@ nonisolated enum ProactivityBetaAPI {
         return (error as? LocalizedError)?.errorDescription ?? ProactivityBeta.checkInFailureWords(nil)
     }
 
-    static func errorWords(_ error: Error, fallback: String = "Couldn’t reach Hermes.") -> String {
+    static func errorWords(_ error: Error, fallback: String = "Couldn’t reach Omni Agent.") -> String {
         if let http = error as? HTTPError {
             if let body = http.body, let data = body.data(using: .utf8), let parsed = try? JSONValue.parse(data),
                let detail = RosterText.trimmed(parsed["detail"]) ?? RosterText.trimmed(parsed["error"]) ?? RosterText.trimmed(parsed["message"]),
@@ -1278,7 +1278,7 @@ nonisolated enum ProactivityBetaAPI {
                 return detail
             }
             if http.status == 409 { return "The chat is busy right now. Try again in a moment." }
-            return "Hermes answered HTTP \(http.status)."
+            return "Your Omni Agent answered HTTP \(http.status)."
         }
         return (error as? LocalizedError)?.errorDescription ?? fallback
     }

@@ -8,16 +8,16 @@ extension OnboardingCopy {
     nonisolated enum Arrival {
         // MARK: Hello
 
-        static let brand = "HQ"
+        static let brand = "Omni"
         /// The heading is today's two lines (`Welcome.headingLine1`/`2`).
         static let helloLead = "Ask from anywhere. Get a ping the moment it’s done."
-        static let trust = "It stays on your computer. Only you get in."
+        static let trust = "Private to you. Only your team gets in."
 
         // MARK: Where
 
         static let whereEyebrow = "Step 1 of 3"
         /// The heading is today's (`Start.heading`).
-        static let whereLead = "Omni connects to the Hermes you already use."
+        static let whereLead = "Omni connects to the Omni Agent you already use."
         static let computerTitle = "On my computer"
         static let computerText = "A Mac, Linux, Windows or a server."
         /// The Hermes Cloud row is today's words (`Cloud.title`, `Cloud.text`).
@@ -28,16 +28,16 @@ extension OnboardingCopy {
         // MARK: The note
 
         static let noteEyebrow = "Step 2 of 3"
-        static let noteHeading = "Send your Hermes this note."
-        static let noteLead = "Send it wherever you already chat with it. Hermes sets up its own computer."
-        static let noteTo = "To my Hermes"
+        static let noteHeading = "Send your Omni Agent this note."
+        static let noteLead = "Send it wherever you already chat with it. Your Omni Agent sets up its own computer."
+        static let noteTo = "To my Omni Agent"
         static let readAll = "Read it all"
-        static let send = "Send to My Hermes"
+        static let send = "Send to My Omni Agent"
         static let copy = "Copy It Instead"
-        static let sentHeading = "Sent. Hermes is on it."
+        static let sentHeading = "Sent. Your Omni Agent is on it."
         static let sentLead = "You can leave. The link brings you right back."
         static var next: [(title: String, text: String)] {
-            [("Hermes sets itself up", "About five minutes. Nothing for you to do."),
+            [("Your Omni Agent sets itself up", "About five minutes. Nothing for you to do."),
              ("It sends you a link", "In the same chat you sent the note to."),
              ("\(DeviceWord.Tap) the link", "It opens Omni, ready to sign in.")]
         }
@@ -59,7 +59,7 @@ extension OnboardingCopy {
         // MARK: Found
 
         static let foundEyebrow = "Step 3 of 3"
-        static let foundHeading = "Found your Hermes."
+        static let foundHeading = "Found your Omni Agent."
         static let foundLead = "Sign in, so only you can get in."
         static let reachable = "Reachable"
         /// Today's Nous button words (SignInView's).
@@ -69,8 +69,8 @@ extension OnboardingCopy {
 
         // MARK: Hermes is here
 
-        static let hereHeading = "Hermes is here."
-        static let hereLead = "The same one that runs on your computer. Now it goes where you go."
+        static let hereHeading = "Your Omni Agent is here."
+        static let hereLead = "The same agent you already work with. Now it goes where you go."
         /// Only when the list of bots is in, with the real count: never a guess.
         static func others(_ count: Int) -> String {
             count == 1 ? "and 1 more agent came with it" : "and \(count) more agents came with it"
@@ -82,13 +82,13 @@ extension OnboardingCopy {
         /// For the person's own Hermes, sent with no bubble once the chat has opened: it writes the first message
         /// itself. Text for an agent: straight apostrophes, as the setup message's.
         static var greetingPrompt: String {
-            "I've just connected you to Omni, the \(device) app for Hermes, for the first time, and I'm looking at this chat on my \(device) right now. "
+            "I've just connected you to Omni, the \(device) app for your Omni Agent, for the first time, and I'm looking at this chat on my \(device) right now. "
                 + "Say hello in one or two short sentences, in your own voice, and use my name if you know it. "
                 + "Tell me I can ask you anything from here and that you'll let me know when it's done. "
                 + "Don't use any tools, don't list what you can do, and don't mention this message."
         }
         static let pingTitle = "Get a Ping When It’s Done"
-        static var pingBody: String { "Omni can tell you the moment Hermes finishes or needs you. \(DeviceWord.system) asks next." }
+        static var pingBody: String { "Omni can tell you the moment your Omni Agent finishes or needs you. \(DeviceWord.system) asks next." }
         static let pingOn = "Turn On"
         static let pingsOn = "Pings are on."
         /// Each goes out as a typed message would.

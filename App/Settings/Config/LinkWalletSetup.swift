@@ -62,15 +62,15 @@ import UIKit
         job = nil
         run = Task { [weak self] in
             guard let self, let call = self.call else {
-                self?.phase = .failed("Hermes’s add-on didn’t answer.", code: "failed")
+                self?.phase = .failed("Omni Agent’s add-on didn’t answer.", code: "failed")
                 return
             }
-            let started = await call(LinkWalletWire.route + "/connect", "POST", ["client_name": "Hermes Agent"])
+            let started = await call(LinkWalletWire.route + "/connect", "POST", ["client_name": "Omni Agent"])
             guard !Task.isCancelled else { return }
             guard started.status == 200, let first = LinkWalletWire.job(started.body) else {
                 AppLog.note("vault", "Link connect didn't start (\(started.status))")
                 let why = started.status == 0
-                    ? "Hermes didn’t answer. Check your connection and try again."
+                    ? "Your Omni Agent didn’t answer. Check your connection and try again."
                     : LinkWalletWire.failure(started.body)
                 self.phase = .failed(why, code: started.body?["code"] as? String ?? "failed")
                 return
@@ -116,7 +116,7 @@ import UIKit
             let answer = await call(LinkWalletWire.route + "/connect/" + job, "GET", nil)
             guard !Task.isCancelled else { return }
             if answer.status == 404 {
-                phase = .failed("Hermes restarted before setup finished. Try again.", code: "gone")
+                phase = .failed("Your Omni Agent restarted before setup finished. Try again.", code: "gone")
                 return
             }
             guard answer.status == 200, let now = LinkWalletWire.job(answer.body) else { continue }

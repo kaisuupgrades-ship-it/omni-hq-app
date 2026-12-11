@@ -369,7 +369,7 @@ nonisolated enum SessionRules {
     static func ownerName(profile: String, displayNames: [String: String]) -> String {
         let id = profile.trimmingCharacters(in: .whitespacesAndNewlines)
         if let shown = RosterText.nonBlank(displayNames[id]) { return shown }
-        if id.isEmpty || id == "default" { return "Hermes" }
+        if id.isEmpty || id == "default" { return "Omni Agent" }
         return readableProfileName(id)
     }
 }

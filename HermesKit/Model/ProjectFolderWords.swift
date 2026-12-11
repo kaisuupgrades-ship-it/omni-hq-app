@@ -56,7 +56,7 @@ nonisolated enum ProjectFolderWords {
     static func reason(_ code: String) -> String {
         switch code.lowercased() {
         case "not-found", "enoent": return "This folder isn’t there anymore."
-        case "permission-denied", "eacces", "eperm": return "Hermes isn’t allowed to open this folder."
+        case "permission-denied", "eacces", "eperm": return "Your Omni Agent isn’t allowed to open this folder."
         case "not-a-directory", "enotdir": return "This isn’t a folder."
         default: return "This folder couldn’t be opened."
         }

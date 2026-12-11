@@ -10,7 +10,7 @@ import Testing
     @Test("A missing text-to-speech provider reads as not set up, with the gateway's words in the details")
     func missingSpeechProvider() {
         let plain = VoicePlainWords.plain(VoiceFailure(reason: Self.edge, detail: "HTTP 503"), .speech)
-        #expect(plain.reason == "Read Aloud isn’t set up on this Hermes. Hermes needs a text-to-speech provider.")
+        #expect(plain.reason == "Read Aloud isn’t set up on this Omni Agent. Your Omni Agent needs a text-to-speech provider.")
         #expect(plain.detail == Self.edge + "\n\nHTTP 503")
         #expect(!plain.reason.contains("hermes pm") && !plain.reason.contains("TTS"))
     }
@@ -35,7 +35,7 @@ import Testing
 
     @Test("The app's own sentences pass through unchanged")
     func ownSentencesUnchanged() {
-        for own in ["The computer running Hermes isn’t reachable right now. Try again when it reconnects.", "Your gateway sent no audio.",
+        for own in ["The computer running Omni Agent isn’t reachable right now. Try again when it reconnects.", "Your gateway sent no audio.",
                     "This gateway can’t transcribe.", "Couldn’t transcribe. Your gateway ran into a problem (error 500). Try again.", "Cancelled.",
                     "Your gateway’s voice uses a format iPhone can’t play (audio/ogg). Pick another Text to Speech provider in Settings › Voice."] {
             let failure = VoiceFailure(reason: own, detail: "HTTP 500")

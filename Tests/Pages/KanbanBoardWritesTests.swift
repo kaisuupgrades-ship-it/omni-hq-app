@@ -139,7 +139,7 @@ struct KanbanBoardWritesTests {
 
     @Test func theDeleteConfirmationSaysWhatGoesAndThatACopyIsKept() {
         #expect(KanbanModel.deleteBoardMessage(title: "Home", total: 3)
-                == "“Home” leaves Kanban on every device. Its 3 tasks go with it. Hermes keeps an archived copy on your gateway computer.")
+                == "“Home” leaves Kanban on every device. Its 3 tasks go with it. Omni Agent keeps an archived copy on your gateway computer.")
         #expect(KanbanModel.deleteBoardMessage(title: "Home", total: 1).contains("Its 1 task goes with it."))
         #expect(KanbanModel.deleteBoardMessage(title: "Home", total: 0).contains("It has no tasks."))
     }

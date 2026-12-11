@@ -868,7 +868,7 @@ final class JobEditorTests: JobEditorCase {
         openJobs()
         editFromMenu("deploys|j-script", title: "Disk space check")
         XCTAssertTrue(el("job.editor.script-note").waitForExistence(timeout: 3))
-        XCTAssertEqual(el("job.editor.script-note").label, "This job runs a script on the computer running Hermes. It has no AI prompt.")
+        XCTAssertEqual(el("job.editor.script-note").label, "This job runs a script on the computer running Omni Agent. It has no AI prompt.")
         XCTAssertFalse(el("job.editor.prompt").exists, "no prompt field")
         XCTAssertTrue(el("job.editor.frequency.every-15-minutes").isSelected)
         shot("script-only")

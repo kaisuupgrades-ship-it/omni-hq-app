@@ -210,7 +210,7 @@ nonisolated enum NotificationText {
                      "context_overflow": "this conversation is too long", "payload_too_large": "this message is too large", "timeout": "the reply timed out",
                      "stream_drop": "the reply was cut off", "overloaded": "the AI service is overloaded", "server_error": "the AI service had a problem",
                      "model_not_found": "this model isn’t available", "content_policy_blocked": "the AI service declined this request",
-                     "disk_full": "the disk on \(HostWord.phrase) is full", "loop_error": "Hermes got stuck in a loop"]
+                     "disk_full": "the disk on \(HostWord.phrase) is full", "loop_error": "Your Omni Agent got stuck in a loop"]
         if let code, let words = known[code] { return words }
         let plain = preview(error, max: 150)
         return errorSentence(first(plain, "^(.{12,}?[.!?])\\s") ?? plain)

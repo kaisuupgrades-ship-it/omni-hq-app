@@ -366,7 +366,7 @@ final class ModelSheetViewController: UIViewController, UITableViewDataSource, U
                     contentUnavailableConfiguration = PageStates.sheetState(
                         symbol: GlassSheetKit.designed ? "cpu" : nil, title: "No Models Available",
                         // Check Again, as the Commands sheet's empty list: nothing failed here to try again.
-                        text: GlassSheetKit.designed ? "Hermes sent no models for this chat. Check Again asks it once more." : nil,
+                        text: GlassSheetKit.designed ? "Your Omni Agent sent no models for this chat. Check Again asks it once more." : nil,
                         actions: GlassSheetKit.designed ? [UIAction(title: "Check Again") { [weak self] _ in self?.load(refresh: true) },
                                                            addProviderAction] : [])
                 } else {

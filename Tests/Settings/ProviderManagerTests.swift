@@ -43,7 +43,7 @@ nonisolated private func account(_ id: String, _ name: String, connected: Bool, 
                 "A to Z by name, signed-out accounts left out, what the menus list kept")
         let anthropic = rows[0]
         #expect(anthropic.keys.map(\.key) == ["ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"], "every key of its card, for its page")
-        #expect(anthropic.sourceLine == "Built into Hermes · Key saved")
+        #expect(anthropic.sourceLine == "Built into Omni Agent · Key saved")
         #expect(anthropic.removal == .removeKeys(["ANTHROPIC_API_KEY"]))
         let nous = rows[3]
         #expect(nous.account != nil && nous.hasKey, "a key and a sign-in for the same provider are one row")
@@ -165,7 +165,7 @@ nonisolated private func account(_ id: String, _ name: String, connected: Bool, 
         #expect(rows.map(\.id) == ["anthropic", "claude-subscription-directsdk-experimental", "custom:home-server", "nous", "openrouter"],
                 "the plug-in's provider has a row; one not signed in or with no models is in no menu, so it has none")
         let claude = rows[1]
-        #expect(claude.listedOnly && claude.sourceLine == "Set up in Hermes")
+        #expect(claude.listedOnly && claude.sourceLine == "Set up in your Omni Agent")
         if case .cannot(let why) = claude.removal { #expect(why.contains("Turn it off")) } else { Issue.record("nothing of it to remove") }
         #expect(!rows[0].listedOnly && rows[0].listed && rows[0].removal == .removeKeys(["ANTHROPIC_API_KEY"]), "a key's row is still its key's")
         #expect(rows[2].endpoint != nil && rows[2].listed)
@@ -191,9 +191,9 @@ nonisolated private func account(_ id: String, _ name: String, connected: Bool, 
         let rows = ProviderList.merge(custom: [home], vars: [key("ANTHROPIC_API_KEY", set: true)], accounts: [], catalog: catalog + [plugin])
         #expect(ProviderList.onOffLine(rows, prefs: prefs) == nil, "nothing off: nothing to say")
         let anthropic = rows[0]
-        #expect(ProviderList.rowLine(anthropic, catalog: catalog, prefs: prefs) == ("2 models", "Built into Hermes · Key saved", false, false))
+        #expect(ProviderList.rowLine(anthropic, catalog: catalog, prefs: prefs) == ("2 models", "Built into Omni Agent · Key saved", false, false))
         prefs.setOff(true, providers: ["anthropic", "openrouter"])
-        #expect(ProviderList.rowLine(anthropic, catalog: catalog, prefs: prefs) == ("Off", "Built into Hermes · Key saved", true, false))
+        #expect(ProviderList.rowLine(anthropic, catalog: catalog, prefs: prefs) == ("Off", "Built into Omni Agent · Key saved", true, false))
         #expect(ProviderList.onOffLine(rows, prefs: prefs) == "3 on · 2 off")
     }
 
@@ -204,7 +204,7 @@ nonisolated private func account(_ id: String, _ name: String, connected: Bool, 
         #expect(ProviderList.removable(rows).map(\.id) == ["anthropic", "custom:home-server", "nous", "openrouter"])
         let all = ProviderList.removeMessage(rows, prefs: ProviderPrefs())
         #expect(all.hasPrefix("2 keys are removed from "), "\(all)")
-        #expect(all.contains("Hermes signs out of 1 account") && all.contains("1 of your own providers is deleted"), "\(all)")
+        #expect(all.contains("Your Omni Agent signs out of 1 account") && all.contains("1 of your own providers is deleted"), "\(all)")
         #expect(all.hasSuffix("1 can’t be removed here and is turned off instead."), "\(all)")
         let one = ProviderList.removeMessage([rows[0], rows[4]], prefs: ProviderPrefs())
         #expect(one.hasPrefix("2 keys are removed from ") && !one.contains("turned off"), "\(one)")

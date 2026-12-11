@@ -7,13 +7,13 @@ import Testing
 @Suite struct OfflineCopyTests {
     @Test func everyReasonHasItsWords() {
         let rows: [(String, String, String)] = [
-            ("tailscale-off", "Turn On Tailscale", "Turn on Tailscale to reach the computer running Hermes. Omni reconnects as soon as it’s on."),
-            ("timeout", "Hermes Isn’t Answering", "The computer running Hermes may be asleep or on another network. Omni keeps trying."),
-            ("tls", "Can’t Verify Hermes", "iPhone doesn’t trust the HTTPS certificate of the computer running Hermes. Omni keeps trying; if this continues, sign in with a trusted address."),
-            ("gateway-outdated", "Update Hermes", "The computer running Hermes has a version of Hermes that’s too old for Omni. Update Hermes there; Omni keeps trying."),
-            ("rate-limited", "Hermes Is Busy", "It is limiting sign-ins right now. Omni will try again shortly."),
-            ("host-rejected", "Hermes Isn’t Accepting This Address", "Hermes no longer accepts connections at the saved address. On the computer running Hermes, check HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env; Omni keeps trying."),
-            ("not-hermes", "Can’t Reach Hermes", "The saved address answered, but not as Hermes. Omni keeps trying; check the computer running Hermes, or sign in with its current address."),
+            ("tailscale-off", "Turn On Tailscale", "Turn on Tailscale to reach the computer running Omni Agent. Omni reconnects as soon as it’s on."),
+            ("timeout", "Omni Agent Isn’t Answering", "The computer running Omni Agent may be asleep or on another network. Omni keeps trying."),
+            ("tls", "Can’t Verify Omni Agent", "iPhone doesn’t trust the HTTPS certificate of the computer running Omni Agent. Omni keeps trying; if this continues, sign in with a trusted address."),
+            ("gateway-outdated", "Update Omni Agent", "The computer running Omni Agent has a version of Omni Agent that’s too old for Omni. Update Omni Agent there; Omni keeps trying."),
+            ("rate-limited", "Omni Agent Is Busy", "It is limiting sign-ins right now. Omni will try again shortly."),
+            ("host-rejected", "Omni Agent Isn’t Accepting This Address", "Your Omni Agent no longer accepts connections at the saved address. On the computer running Omni Agent, check HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env; Omni keeps trying."),
+            ("not-hermes", "Can’t Reach Omni Agent", "The saved address answered, but not as Omni Agent. Omni keeps trying; check the computer running Omni Agent, or sign in with its current address."),
             ("keychain-locked", "Unlock Your iPhone", "Your saved sign-in is protected until iPhone is unlocked. Omni reconnects as soon as it is."),
             ("keychain-unavailable", "Can’t Open Your Saved Sign-In", "iPhone couldn’t open it just now. Omni keeps trying. Your local drafts are being kept."),
             ("keychain-unreadable", "Can’t Read Your Saved Sign-In", "Sign in again to continue. Drafts on this iPhone are kept aside, not moved to the account you sign in with."),
@@ -35,20 +35,20 @@ import Testing
         #expect(GatewayAuth.missingSessionCheck(status: 200, body: Data(#"{"ok":true}"#.utf8)) == .notHermes)
         #expect(GatewayAuth.missingSessionCheck(status: 404, body: Data(#"{"version":"0.9.0"}"#.utf8)) == .notHermes)
         #expect(GatewayAuth.missingSessionCheck(status: nil, body: nil) == .notHermes)
-        #expect(OfflineCopy.screen(reason: GatewayFailure.gatewayOutdated.code, hasAddress: true).title == "Update Hermes")
+        #expect(OfflineCopy.screen(reason: GatewayFailure.gatewayOutdated.code, hasAddress: true).title == "Update Omni Agent")
         #expect(OfflineCopy.screen(reason: GatewayFailure.notHermes.code, hasAddress: true).recovery.contains("not as Hermes."))
     }
 
     @Test func anythingElseGetsTheDefaultPair() {
         for reason in ["unreachable", "unavailable", "gateway-error", "something-new", ""] {
             let known = OfflineCopy.screen(reason: reason, hasAddress: true)
-            #expect(known.title == "Can’t Reach Hermes")
-            #expect(known.recovery == "The computer running Hermes may be asleep or on another network. Omni keeps trying.")
+            #expect(known.title == "Can’t Reach Omni Agent")
+            #expect(known.recovery == "The computer running Omni Agent may be asleep or on another network. Omni keeps trying.")
             let unknown = OfflineCopy.screen(reason: reason, hasAddress: false)
-            #expect(unknown.title == "Can’t Reach Hermes")
+            #expect(unknown.title == "Can’t Reach Omni Agent")
             #expect(unknown.recovery == "Tap Try Again to recover your saved connection before changing sign-in. Your local drafts are being kept.")
         }
-        #expect(OfflineCopy.screen(reason: nil, hasAddress: true).title == "Can’t Reach Hermes")
+        #expect(OfflineCopy.screen(reason: nil, hasAddress: true).title == "Can’t Reach Omni Agent")
     }
 
     /// Audit 06-10: no network on the phone is said as that, not as the computer being asleep, and the status line
@@ -79,7 +79,7 @@ import Testing
             #expect(screen.recovery == OfflineCopy.nousRecovery, "\(reason)")
             #expect(!screen.recovery.contains("computer"))
         }
-        #expect(OfflineCopy.screen(reason: "timeout", hasAddress: true, nous: true).title == "Hermes Isn’t Answering")
+        #expect(OfflineCopy.screen(reason: "timeout", hasAddress: true, nous: true).title == "Omni Agent Isn’t Answering")
         #expect(OfflineCopy.screen(reason: "tls", hasAddress: true, nous: true) == OfflineCopy.screen(reason: "tls", hasAddress: true),
                 "a reason with its own words keeps them")
         #expect(OfflineCopy.screen(reason: "unreachable", hasAddress: false, nous: true).recovery == OfflineCopy.noAddressRecovery)
@@ -112,7 +112,7 @@ import Testing
     @Test func cardLines() {
         let ip = URL(string: "http://127.0.0.1:9980")!
         #expect(OfflineCopy.card(reason: "unreachable", url: ip, label: nil, accountName: "ivy")
-                == .init(name: "The computer running Hermes", detail: "127.0.0.1:9980 · ivy"))
+                == .init(name: "The computer running Omni Agent", detail: "127.0.0.1:9980 · ivy"))
         let mac = URL(string: "https://alexs-Mac-Studio.local:8443")!
         #expect(OfflineCopy.card(reason: "timeout", url: mac, label: nil, accountName: GatewayNaming.nousAccountName)
                 == .init(name: "Alex’s Mac Studio", detail: "alexs-mac-studio.local:8443 · Nous account"))
@@ -123,13 +123,13 @@ import Testing
                 == .init(name: "Hermes", detail: "hermes.example.com · ivy"))
         // An IPv6 address keeps its brackets beside the port and shows no percent-encoding.
         let six = OfflineCopy.card(reason: nil, url: URL(string: "http://[fd7a:115c:a1e0::1]:9119")!, label: nil, accountName: "ivy")
-        #expect(six == .init(name: "The computer running Hermes", detail: "[fd7a:115c:a1e0::1]:9119 · ivy"))
+        #expect(six == .init(name: "The computer running Omni Agent", detail: "[fd7a:115c:a1e0::1]:9119 · ivy"))
         #expect(six?.detail.contains("%") == false)
     }
 
     @Test func cardWithoutAnAddress() {
         #expect(OfflineCopy.card(reason: "timeout", url: nil, label: nil, accountName: nil)
-                == .init(name: "The computer running Hermes", detail: "Your saved sign-in could not be read."))
+                == .init(name: "The computer running Omni Agent", detail: "Your saved sign-in could not be read."))
         // A Keychain reason has its own title and words: no card that contradicts them (UX study #126).
         #expect(OfflineCopy.card(reason: "keychain-locked", url: nil, label: nil, accountName: nil) == nil)
         #expect(OfflineCopy.card(reason: "keychain-unavailable", url: nil, label: nil, accountName: nil) == nil)

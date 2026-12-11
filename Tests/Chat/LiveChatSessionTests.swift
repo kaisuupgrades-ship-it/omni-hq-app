@@ -316,7 +316,7 @@ struct LiveChatSessionTests {
         #expect(await waitUntil { !s.turn.interrupted })
         await h.emit([h.event("message.complete", ["text": "Here is the whole reply.", "status": "complete"])])
         #expect(texts(h.assistant).joined() == "Here is the whole reply.")
-        #expect(h.notices.contains("Couldn't stop — Hermes finished the reply."))
+        #expect(h.notices.contains("Couldn't stop — Omni Agent finished the reply."))
     }
 
     @Test func cancelledBeforeReadyIsAStopNotAnError() async throws {

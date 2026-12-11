@@ -45,7 +45,7 @@ final class ShareEndToEndTests: XCTestCase {
         static let otherAccount = "HQ switched gateways. Open HQ so your bots appear here, then share again."
         static let locked = "Unlock your iPhone to share."
         static let keychain = "HQ couldn’t read your sign-in. Open HQ, then share again."
-        static let tailscaleOff = "Turn on Tailscale to reach the computer running Hermes."
+        static let tailscaleOff = "Turn on Tailscale to reach the computer running Omni Agent."
         static let busy = "Your gateway is busy. Try again in a minute."
         static let unconfirmed = "HQ couldn’t confirm the share arrived. Check the chat before sending again."
         static let privacy = "Sent without location or camera details"

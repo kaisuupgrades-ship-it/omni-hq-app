@@ -457,7 +457,7 @@ struct UsageLimitsView: View {
                 }
                 .accessibilityIdentifier("usage.report")
             } footer: { HQSectionFooter {
-                Text("Hermes’s full usage report for this chat, asked live from its provider.")
+                Text("Omni Agent’s full usage report for this chat, asked live from its provider.")
                     .font(Font.hq(.footnote)).foregroundStyle(Color.hqLabel2)
             } }
         }

@@ -96,7 +96,7 @@ nonisolated struct ModelFallbackRow: Equatable, Hashable, Sendable {
         let primaryCommand = commands.first ?? (isInvalidClaudeBearer ? "claude auth login" : nil)
         let primaryEnvVar = fallback.mentionedEnvVars.first ?? (isInvalidClaudeBearer ? "CLAUDE_CODE_OAUTH_TOKEN" : nil)
         let secondaryHint: String? = if isInvalidClaudeBearer {
-            "If `CLAUDE_CODE_OAUTH_TOKEN` is set to a bad or expired value (such as a one-time login code), remove it so Hermes uses your `claude auth login` session."
+            "If `CLAUDE_CODE_OAUTH_TOKEN` is set to a bad or expired value (such as a one-time login code), remove it so your Omni Agent uses your `claude auth login` session."
         } else {
             buildSecondaryHint(commands: commands, envVars: fallback.mentionedEnvVars, reason: fallback.reason)
         }
@@ -179,7 +179,7 @@ nonisolated struct ModelFallbackRow: Equatable, Hashable, Sendable {
                 return "Claude Code’s saved token was rejected by Anthropic, so \(active) answered this message instead."
             }
             if lower.contains("claude code") && lower.contains("login") {
-                return "Claude Code doesn’t have an active login in Hermes’s environment, so \(active) answered this message instead."
+                return "Claude Code doesn’t have an active login in Omni Agent’s environment, so \(active) answered this message instead."
             }
             return "\(primary) couldn’t authenticate with its provider, so \(active) answered this message instead."
         case .billing:
@@ -188,12 +188,12 @@ nonisolated struct ModelFallbackRow: Equatable, Hashable, Sendable {
             return "\(primary) wasn’t found on its configured provider, so \(active) answered this message instead."
         case .rateLimit:
             if let seconds = fallback.retryAfterSeconds, seconds > 0 {
-                return "\(primary) hit a rate limit, so \(active) answered for now. Hermes can retry \(primary) in about \(seconds) seconds."
+                return "\(primary) hit a rate limit, so \(active) answered for now. Your Omni Agent can retry \(primary) in about \(seconds) seconds."
             }
             return "\(primary) hit a rate limit, so \(active) answered this message for now."
         case .busy:
             if let seconds = fallback.retryAfterSeconds, seconds > 0 {
-                return "\(primary) is temporarily busy, so \(active) answered for now. Hermes can retry \(primary) in about \(seconds) seconds."
+                return "\(primary) is temporarily busy, so \(active) answered for now. Your Omni Agent can retry \(primary) in about \(seconds) seconds."
             }
             return "\(primary) is temporarily overloaded, so \(active) answered this message for now."
         case .timeout:
@@ -206,16 +206,16 @@ nonisolated struct ModelFallbackRow: Equatable, Hashable, Sendable {
     private static func buildSecondaryHint(commands: [String], envVars: [String], reason: String?) -> String? {
         let extraCommands = Array(commands.dropFirst())
         if let second = extraCommands.first, let env = envVars.first {
-            return "Or instead, run `\(second)` and set `\(env)` in Hermes’s environment."
+            return "Or instead, run `\(second)` and set `\(env)` in Omni Agent’s environment."
         }
         if let env = envVars.first {
             if env == "CLAUDE_CODE_OAUTH_TOKEN" {
                 return "Alternative (don’t do both): paste a long-lived `sk-ant-…` token from `claude setup-token` into `CLAUDE_CODE_OAUTH_TOKEN`. Leave it unset if you use `claude auth login`."
             }
             if let reason, reason.contains("setup-to") {
-                return "Or instead, set `\(env)` (from `claude setup-token`) in Hermes’s environment."
+                return "Or instead, set `\(env)` (from `claude setup-token`) in Omni Agent’s environment."
             }
-            return "Or instead, set `\(env)` in Hermes’s environment."
+            return "Or instead, set `\(env)` in Omni Agent’s environment."
         }
         if let second = extraCommands.first {
             return "Or run `\(second)` on \(HostWord.phrase)."
@@ -742,7 +742,7 @@ private struct ModelFallbackSheetView: View {
     }
 
     private var fixCard: some View {
-        let hintText: String? = detail.secondaryHint ?? (detail.primaryCommand == nil ? detail.primaryEnvVar.map { "Set `\($0)` in Hermes’s environment." } : nil)
+        let hintText: String? = detail.secondaryHint ?? (detail.primaryCommand == nil ? detail.primaryEnvVar.map { "Set `\($0)` in Omni Agent’s environment." } : nil)
         let envIsPrimary = detail.primaryCommand == nil || onRunInTerminal == nil
         return VStack(alignment: .leading, spacing: dp(10)) {
             Text("Fix on \(HostWord.phrase)")

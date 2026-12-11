@@ -108,12 +108,12 @@ nonisolated enum GatewayWordsStop: Equatable, Sendable {
 
     var words: String {
         switch self {
-        case .notOffered: "Live Transcription is off on Hermes"
-        case .noLiveProvider: "Hermes’ speech to text provider has no live transcription"
-        case .didNotOpen: "the connection to Hermes didn’t open"
-        case .dropped: "the connection to Hermes dropped"
-        case .slow: "Hermes took too long to settle the words"
-        case .refused(let said): said.isEmpty ? "Hermes couldn’t transcribe live" : "Hermes said: \(VoiceReport.scrub(String(said.prefix(160))))"
+        case .notOffered: "Live Transcription is off on your Omni Agent"
+        case .noLiveProvider: "Omni Agent’s speech to text provider has no live transcription"
+        case .didNotOpen: "the connection to your Omni Agent didn’t open"
+        case .dropped: "the connection to your Omni Agent dropped"
+        case .slow: "Your Omni Agent took too long to settle the words"
+        case .refused(let said): said.isEmpty ? "Your Omni Agent couldn’t transcribe live" : "Your Omni Agent said: \(VoiceReport.scrub(String(said.prefix(160))))"
         }
     }
 
@@ -351,7 +351,7 @@ nonisolated final class GatewayLiveWords: LiveWordsListening, @unchecked Sendabl
         outgoing.finish()
         socket?.close()
         if why == .noLiveProvider { GatewayWordsMemory.noteRefusal(link.key) }
-        VoiceEvents.noteLater("words from Hermes stopped: \(why.words)")
+        VoiceEvents.noteLater("words from your Omni Agent stopped: \(why.words)")
         AppLog.note("voice", "words from Hermes stopped: \(AppLog.scrub(why.words))")
         waiter?.resume()
         if !ended {
@@ -403,7 +403,7 @@ nonisolated final class GatewayLiveWords: LiveWordsListening, @unchecked Sendabl
         let (final, provider, stop) = state.withLock { ($0.final, $0.provider, $0.stop) }
         if let final {
             GatewayWordsMemory.note(.hermes(provider: provider))
-            VoiceEvents.noteLater("words from Hermes settled")
+            VoiceEvents.noteLater("words from your Omni Agent settled")
             return final
         }
         // No words: the recording is transcribed after Stop.

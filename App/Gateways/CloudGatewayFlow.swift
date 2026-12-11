@@ -150,13 +150,13 @@ final class CloudPage<Content: View>: UIHostingController<Content>, KeyRefreshin
 
 /// The screens' words.
 enum CloudCopy {
-    static let title = "Hermes Cloud"
-    static let menuTitle = "Hermes Cloud…"
+    static let title = "Nous Portal"
+    static let menuTitle = "Nous Portal…"
     static let manageAgent = "Manage Agent…"
     static let moreLabel = "More"
 
-    static let heading = "Hermes, in the cloud"
-    static let lead = "Nous runs a Hermes for you, around the clock. Make one here and Omni signs you in."
+    static let heading = "Omni Agent, in the cloud"
+    static let lead = "Nous runs an Omni Agent for you, around the clock. Make one here and Omni signs you in."
     static var points: [(symbol: String, title: String, text: String)] {
         #if APP_STORE
         // [app-store-review] Guideline 3.1.1: no price or "paid from your credit" wording in the App Store build.
@@ -174,7 +174,7 @@ enum CloudCopy {
     }
     /// The App Store build's one neutral line, everywhere `startsAt` and the cost card's price would otherwise show
     /// a dollar figure or a link to Nous Portal's pricing (Guideline 3.1.1).
-    static let costNote = "Hermes Cloud runs on your Nous account. Its cost is shown in your Nous account."
+    static let costNote = "Nous Portal runs on your Nous account. Its cost is shown in your Nous account."
     static let signIn = "Continue with Nous"
     static let signInNote = "Use the account you sign in to Nous Portal with."
     static let loading = "Looking for your agents…"
@@ -245,7 +245,7 @@ enum CloudCopy {
     static let stepCheck = "Check it’s answering"
     static let stepSignIn = "Sign you in"
     static func asking(region: String?) -> String { region.map { "In \($0)" } ?? "Waiting for Nous to answer" }
-    static let leaveNote = "You can close this. Nous keeps building, and Hermes Cloud picks up where it left off."
+    static let leaveNote = "You can close this. Nous keeps building, and Nous Portal picks up where it left off."
     /// "4:05", and past an hour "1:15:03" (a bot wait and an install can run that long; "75:03" read as a time of day).
     static func elapsed(_ seconds: Int) -> String {
         let seconds = max(0, seconds)
@@ -273,8 +273,8 @@ enum CloudCopy {
         if agent.isReady { return "It’s up. Opening the door…" }
         if agent.isFailed { return "Nous says it failed" }
         if ["provision", "creat", "pending", "queue", "schedul", "alloc"].contains(where: status.contains) { return "Nous is getting a machine ready" }
-        if ["deploy", "build", "image", "install", "pull"].contains(where: status.contains) { return "Installing Hermes" }
-        if ["start", "boot", "launch", "initial"].contains(where: status.contains) { return "Starting Hermes" }
+        if ["deploy", "build", "image", "install", "pull"].contains(where: status.contains) { return "Installing Omni Agent" }
+        if ["start", "boot", "launch", "initial"].contains(where: status.contains) { return "Starting Omni Agent" }
         if agent.isRunning, agent.dashboardURL == nil { return "Running. Waiting for its address" }
         if agent.isRunning { return "Running. Waiting for it to answer" }
         if agent.isStopped { return "Stopped. Starting it" }
@@ -846,10 +846,10 @@ enum CloudCopy {
         demo = true
         guard state != "panel-signin" else { phase = .start; return }
         let stopped = state == "panel-stopped"
-        var mine = CloudAgent(id: "a1", name: "Hermes", status: stopped ? "stopped" : "running", dashboardURL: host,
+        var mine = CloudAgent(id: "a1", name: "Omni Agent", status: stopped ? "stopped" : "running", dashboardURL: host,
                               gatewayState: stopped ? "down" : "active", size: "standard", region: "iad")
         mine.diskGB = 10; mine.version = "v0.22.5"; mine.envNames = ["OPENAI_API_KEY", "TZ"]; mine.memoryMB = 2048; mine.cpus = 2
-        var theirs = CloudAgent(id: "a2", name: "Hermes Cloud", status: "running",
+        var theirs = CloudAgent(id: "a2", name: "Nous Portal", status: "running",
                                 dashboardURL: other ?? URL(string: "https://hermes-cloud-1234.agents.nousresearch.com"),
                                 gatewayState: "active", size: "pro", region: "iad")
         theirs.memoryMB = 4096; theirs.cpus = 4
@@ -858,7 +858,7 @@ enum CloudCopy {
         teamGateways = ["a1": CloudTeamGateway(enabled: false)]
         signedIn = true
         phase = .home
-        if state == "panel-busy" { busy["a1"] = CloudBusy(action: .restart, words: "Starting Hermes…", started: Date().addingTimeInterval(-38)) }
+        if state == "panel-busy" { busy["a1"] = CloudBusy(action: .restart, words: "Starting Omni Agent…", started: Date().addingTimeInterval(-38)) }
     }
 
     func debugShow(_ state: String) {
@@ -906,7 +906,7 @@ enum CloudCopy {
             agents[1].diskGB = 10
             teamGateways = ["a1": CloudTeamGateway(enabled: false), "a2": CloudTeamGateway(enabled: false)]
             let id = state == "agent-stopped" ? "a2" : "a1"
-            if state == "agent-busy" { busy["a1"] = CloudBusy(action: .restart, words: "Starting Hermes…", started: Date().addingTimeInterval(-38)) }
+            if state == "agent-busy" { busy["a1"] = CloudBusy(action: .restart, words: "Starting Omni Agent…", started: Date().addingTimeInterval(-38)) }
             DispatchQueue.main.async {
                 self.onRoute?(.agent(id))
                 switch state {

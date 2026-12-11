@@ -133,7 +133,7 @@ struct UpdateHermesView: View {
                 if model.canUpdateHere {
                     // [update-flow] The same sheet as Command Center's: names the gateway, waits for its bots, confirms.
                     Button(action: model.updateHermes) {
-                        Text("Update Hermes").font(Font.hq(.headline)).frame(maxWidth: .infinity, minHeight: height)
+                        Text("Update Omni Agent").font(Font.hq(.headline)).frame(maxWidth: .infinity, minHeight: height)
                     }
                     .hqGlassProminentButtonStyle()
                     .tint(Color.hqTint)

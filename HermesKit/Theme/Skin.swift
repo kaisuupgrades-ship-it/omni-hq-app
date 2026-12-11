@@ -68,8 +68,8 @@ nonisolated struct Skin: Sendable, Hashable, Identifiable {
         guard ThemeResolver.paintsPortal(skinID: id, desktopLook: state.desktopLook, side: state.side) else { return description }
         return id == SkinCatalog.defaultID ? Skin.portalLookLine : Skin.portalTwinLine
     }
-    static let portalLookLine = "The Hermes desktop app’s look: navy, soft white, electric blue"
-    static let portalTwinLine = "The same as Nous in the Hermes Look. A navy theme of its own in the Native Look"
+    static let portalLookLine = "The agent desktop app’s look: navy, soft white, electric blue"
+    static let portalTwinLine = "The same as Nous in the Omni Agent Look. A navy theme of its own in the Native Look"
 
     /// [paper-links] The accent can't be told from the text in either palette (ΔE76 under 15): Paper's ink and
     /// Cyberpunk's green. A link in a reply is drawn in the accent, so in these skins it is underlined as well.
@@ -92,7 +92,7 @@ nonisolated enum SkinCatalog {
         ("nous", "Nous", "Neutral greys with Nous blue", nil),   // UX study #70: was "GitHub chrome, Nous blue accent"
         // [portal] The redesigned desktop app's own skin. In the Hermes Look, Nous (that look's default) draws as it does.
         // Its typeface comes with Portal (`ThemeState.effectiveSansFamily`), so in the Native Look it is the system's.
-        ("portal", "Hermes Portal", "Hermes Desktop’s midnight navy and soft white with electric blue", nil),
+        ("portal", "Omni Agent Portal", "Omni Agent Desktop’s midnight navy and soft white with electric blue", nil),
         // Not a desktop skin (owner 2026-11-16): Claude's warm ivory page; its palettes are desktop-tokens.py's APP_ONLY.
         ("paper", "Paper", "Warm ivory and ink, easy on the eyes", nil),
         ("github", "GitHub", "GitHub Light Default and Dark Default", nil),
@@ -172,7 +172,7 @@ nonisolated enum ThemeSide: String, Sendable, Hashable, CaseIterable {
     init(openClaw: Bool) { self = openClaw ? .openClaw : .hermes }
 
     /// The look's short name: the Look switch's card and the Text Box segment.
-    var lookShortName: String { self == .openClaw ? "OpenClaw" : "Hermes" }
+    var lookShortName: String { self == .openClaw ? "OpenClaw" : "Omni Agent" }
     /// The look's name in sentences, search and labels.
     var lookName: String { "\(lookShortName) Look" }
     var skins: [Skin] { SkinCatalog.list(for: self) }

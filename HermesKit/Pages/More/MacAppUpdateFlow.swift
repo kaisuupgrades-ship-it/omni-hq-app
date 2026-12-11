@@ -168,8 +168,8 @@ enum MacAppUpdateWords {
     static func upToDate(reason: Int?, current: String, latest: String?) -> String {
         switch reason {
         case 2: "This copy (\(current)) is newer than the website’s\(latest.map { " (\($0))" } ?? "")."
-        case 3: "\(latest.map { "HQ \($0)" } ?? "The newest HQ") needs a newer version of macOS."
-        case 4: "\(latest.map { "HQ \($0)" } ?? "The newest HQ") doesn’t run on this version of macOS yet."
+        case 3: "\(latest.map { "Omni \($0)" } ?? "The newest Omni") needs a newer version of macOS."
+        case 4: "\(latest.map { "Omni \($0)" } ?? "The newest Omni") doesn’t run on this version of macOS yet."
         case 5: "The newest Omni needs a Mac with Apple silicon."
         default: "\(current) is the newest version."
         }

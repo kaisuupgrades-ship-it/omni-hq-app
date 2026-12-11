@@ -236,7 +236,7 @@ final class MessagingModel {
         var lines: [String] = []
         if !item.summary.isEmpty { lines.append(item.summary) }
         if !item.disclosure.isEmpty { lines.append(item.disclosure) }
-        lines.append("Hermes will install and enable this plugin for \(botName). This can take a minute.")
+        lines.append("Your Omni Agent will install and enable this plugin for \(botName). This can take a minute.")
         TextPrompt.confirmPlain(title: "Install \(item.title)?",
                                 message: lines.joined(separator: "\n\n"),
                                 action: "Install", from: front ?? host) { [weak self] in

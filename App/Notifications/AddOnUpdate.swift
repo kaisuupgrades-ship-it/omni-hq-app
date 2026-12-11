@@ -511,13 +511,13 @@ import UIKit
         }
     }
 
-    nonisolated static let checkTitle = "Check Hermes"
+    nonisolated static let checkTitle = "Check Omni Agent"
     nonisolated static func installTitle(setUp: Bool, both: Bool, addOns: AddOns = .push) -> String {
         if addOns == .browser { return setUp ? "Install the browser add\u{2011}on" : "Install the browser update" }   // [browser-update]
         if both { return setUp ? "Install the add-ons" : "Install both updates" }
         return setUp ? "Install the add-on" : "Install the update"
     }
-    nonisolated static let restartTitle = "Restart Hermes"
+    nonisolated static let restartTitle = "Restart Omni Agent"
     nonisolated static let verifyTitle = "Check it’s on"
     /// [browser-update] Two add-ons are checked at the end.
     nonisolated static func verifyTitle(both: Bool) -> String { both ? "Check they’re on" : verifyTitle }
@@ -537,17 +537,17 @@ import UIKit
     /// [addon-progress] Before the tap: the restart opens the bot's chat, which surprised the owner when it just happened.
     nonisolated static func restartPlan(_ bot: String) -> String { "Opens \(bot)’s chat to do it. Replies pause a few seconds." }
     /// [manual-restart] The same line when the owner does it, and the step's line while the app waits for them.
-    nonisolated static let restartPlanMine = "You do it on Hermes’s computer. The app waits for it."
+    nonisolated static let restartPlanMine = "You do it on Omni Agent’s computer. The app waits for it."
     nonisolated static let youRestart = "Waiting for you to restart it on its computer."
     nonisolated static func askInstead(_ bot: String) -> String { "Ask \(bot) Instead" }
     /// The switch under Update, and in Settings › Notifications.
-    nonisolated static let byHandToggle = "I’ll Restart Hermes Myself"
+    nonisolated static let byHandToggle = "I’ll Restart Omni Agent Myself"
     /// Settings' line under the switch.
     nonisolated static func byHandNote(_ bot: String, on: Bool) -> String {
         on ? "After an add-on update, you restart it on its computer." : "After an add-on update, \(bot) restarts it from its chat."
     }
     /// The watch ran out with no restart seen.
-    nonisolated static let notRestartedReason = "Hermes hasn’t restarted with the add-on. Restart it on its computer, then update again from Settings › Notifications."
+    nonisolated static let notRestartedReason = "Your Omni Agent hasn’t restarted with the add-on. Restart it on its computer, then update again from Settings › Notifications."
     /// [browser-update] `browser`: the browser add-on's update goes in too (for every bot: it adds itself to the others).
     nonisolated static func installPlan(bots: [String], all: Int, browser: Bool = false) -> String? {
         if !bots.isEmpty { return "For " + AddOnReminder.names(bots) + (browser ? ", and the browser add-on for all" : "") }
@@ -561,11 +561,11 @@ import UIKit
         let app = AppIdentity.current.displayName
         switch need {
         case .missing where both:
-            return "\(app) works through two small add-ons in Hermes: one alerts you while the app is closed, one lets you watch a bot’s browser."
+            return "\(app) works through two small add-ons in your Omni Agent: one alerts you while the app is closed, one lets you watch a bot’s browser."
         case .missing:
-            return "\(app) works through a small add-on in Hermes. It alerts you while the app is closed and lets bots ask you things on a card."
+            return "\(app) works through a small add-on in your Omni Agent. It alerts you while the app is closed and lets bots ask you things on a card."
         case .outdated:
-            return "\(app) works through a small add-on in Hermes. This version of the app needs a newer one, or some alerts and features won’t work."
+            return "\(app) works through a small add-on in your Omni Agent. This version of the app needs a newer one, or some alerts and features won’t work."
         case .bots(let names):
             let one = names.count == 1
             return "\(AddOnReminder.names(names)) \(one ? "doesn’t" : "don’t") have the add-on yet, so \(one ? "its" : "their") alerts and questions can’t reach you."
@@ -577,14 +577,14 @@ import UIKit
         let app = AppIdentity.current.displayName
         guard let need else {
             return browser == .off
-                ? "The browser add-on in Hermes switched itself off after Hermes updated, so you can’t watch a bot’s browser. Add-on \(BrowserAddOn.wantedVersion) turns it back on."
-                : "\(app) shows a bot’s browser through a small add-on in Hermes. This version of the app needs a newer one, or watching may not work."
+                ? "The browser add-on in your Omni Agent switched itself off after Omni Agent updated, so you can’t watch a bot’s browser. Add-on \(BrowserAddOn.wantedVersion) turns it back on."
+                : "\(app) shows a bot’s browser through a small add-on in your Omni Agent. This version of the app needs a newer one, or watching may not work."
         }
         switch need {
         case .missing:
-            return "\(app) needs a small add-on in Hermes to alert you while the app is closed, and its browser add-on needs an update."
+            return "\(app) needs a small add-on in your Omni Agent to alert you while the app is closed, and its browser add-on needs an update."
         case .outdated:
-            return "\(app) works through two small add-ons in Hermes, and both need updating: one alerts you while the app is closed, one lets you watch a bot’s browser."
+            return "\(app) works through two small add-ons in your Omni Agent, and both need updating: one alerts you while the app is closed, one lets you watch a bot’s browser."
         case .bots(let names):
             let one = names.count == 1
             return "\(AddOnReminder.names(names)) \(one ? "doesn’t" : "don’t") have the add-on yet, so \(one ? "its" : "their") alerts can’t reach you, and the browser add-on needs an update."
@@ -592,16 +592,16 @@ import UIKit
     }
     /// [cloud-hosted] The browser add-on isn't there and was asked for (Settings › Browser Use Cloud).
     static var whyBrowserSetUp: String {
-        "\(AppIdentity.current.displayName) runs Browser Use Cloud through its small browser add\u{2011}on in Hermes, which isn’t on \(HostWord.phrase) yet."
+        "\(AppIdentity.current.displayName) runs Browser Use Cloud through its small browser add\u{2011}on in your Omni Agent, which isn’t on \(HostWord.phrase) yet."
     }
     /// [browser-update] Hermes restarted, but the browser add-on isn't on at the version this build needs.
     nonisolated static let browserStillOff = "Browser Add-on Is Still Off"
     nonisolated static func browserStillOffReason(_ health: JSONValue?, bot: String) -> String {
         let version = health.map(BrowserAddOn.version) ?? ""
         let got: String
-        if let health, let words = BrowserHealth.driftWords(health) { got = "Hermes restarted, but the browser add-on says: \(words)." }
-        else if !version.isEmpty, !BrowserAddOn.restarted(health ?? .null) { got = "Hermes restarted, but its browser add-on is still \(version)." }
-        else { got = "Hermes restarted, but its browser add-on didn’t come up." }
+        if let health, let words = BrowserHealth.driftWords(health) { got = "Your Omni Agent restarted, but the browser add-on says: \(words)." }
+        else if !version.isEmpty, !BrowserAddOn.restarted(health ?? .null) { got = "Your Omni Agent restarted, but its browser add-on is still \(version)." }
+        else { got = "Your Omni Agent restarted, but its browser add-on didn’t come up." }
         return "\(got) Try again, or ask \(bot) in its chat."
     }
 
@@ -610,7 +610,7 @@ import UIKit
         "\(AddOnReminder.names(names)) Still \(names.count == 1 ? "Needs" : "Need") It"
     }
     nonisolated static func stillNeedReason(count: Int, bot: String) -> String {
-        "Hermes restarted with the add-on, but \(count == 1 ? "that bot’s own copy" : "those bots’ own copies") didn’t go in. Try again, or ask \(bot) in its chat."
+        "Your Omni Agent restarted with the add-on, but \(count == 1 ? "that bot’s own copy" : "those bots’ own copies") didn’t go in. Try again, or ask \(bot) in its chat."
     }
     nonisolated static let eachBot = "Checking each bot’s copy"
 
@@ -637,14 +637,14 @@ import UIKit
     /// The big words over the steps.
     var headline: String {
         switch phase {
-        case .idle, .checking: return "Checking Hermes…"
+        case .idle, .checking: return "Checking Omni Agent…"
         case .asking:
             if pluginRun { return PluginUpdateWords.asking(plugins) }   // [plugin-updates]
             if addOns == .browser { return "Update the Browser Add-on?" }   // [browser-update]
             return setUp ? (both ? "Set Up the Add-ons?" : "Set Up the Add-on?") : (both ? "Update the Add-ons?" : "Update the Add-on?")
         case .working:
             switch steps.first(where: { $0.state == .active })?.id {
-            case .restart?: return "Restarting Hermes…"
+            case .restart?: return "Restarting Omni Agent…"
             case .verify?: return "Almost Done…"
             default: return setUp ? "Setting Up…" : "Updating…"
             }
@@ -667,9 +667,9 @@ import UIKit
             }
         case .upToDate: addOns == .push ? "Add-on Is Up to Date" : "Add-ons Are Up to Date"
         case .notOut(_, let want, let browser): browser ? "Browser Add-on \(want) Isn’t Out Yet" : "Add-on \(want) Isn’t Out Yet"
-        case .unreachable: "Couldn’t Reach Hermes"
-        case .slow: "Hermes Hasn’t Restarted Yet"
-        case .yours: "Restart Hermes to Finish"
+        case .unreachable: "Couldn’t Reach Omni Agent"
+        case .slow: "Omni Agent Hasn’t Restarted Yet"
+        case .yours: "Restart Omni Agent to Finish"
         case .failed(let title, _), .more(let title, _): title
         }
     }
@@ -695,29 +695,29 @@ import UIKit
         switch end {
         case .on:
             switch addOns {   // [browser-update]
-            case .push: return "Hermes has the newest add-on for \(app), and every bot has its own copy."
-            case .browser: return "Hermes has the browser add-on \(app) needs, so you can watch your bots’ browsers."
+            case .push: return "Your Omni Agent has the newest add-on for \(app), and every bot has its own copy."
+            case .browser: return "Your Omni Agent has the browser add-on \(app) needs, so you can watch your bots’ browsers."
             case .both:
-                guard let push, let browser else { return "Hermes has the newest add-ons for \(app), and every bot has its own copy." }
-                return "Hermes has notification add-on \(push) and browser add-on \(browser), and every bot has its own copy."
+                guard let push, let browser else { return "Your Omni Agent has the newest add-ons for \(app), and every bot has its own copy." }
+                return "Your Omni Agent has notification add-on \(push) and browser add-on \(browser), and every bot has its own copy."
             }
         case .upToDate:
-            return addOns == .push ? "Hermes and every bot have the add-on \(app) needs. Nothing to do."
-                : "Hermes and every bot have the add-ons \(app) needs. Nothing to do."
+            return addOns == .push ? "Your Omni Agent and every bot have the add-on \(app) needs. Nothing to do."
+                : "Your Omni Agent and every bot have the add-ons \(app) needs. Nothing to do."
         case .notOut(let have, let want, true):
-            return "This version of \(app) needs browser add-on \(want), but the newest one out is \(have), and Hermes has it now. Nothing needs restarting. Watching a bot’s browser may not work until \(want) is out."
+            return "This version of \(app) needs browser add-on \(want), but the newest one out is \(have), and your Omni Agent has it now. Nothing needs restarting. Watching a bot’s browser may not work until \(want) is out."
         case .notOut(let have, let want, false):
-            return "This version of \(app) needs add-on \(want), but the newest one out is \(have), and Hermes has it now. Nothing needs restarting. Some new features won’t work until \(want) is out."
-        case .unreachable: return "Hermes didn’t answer. It may be restarting. Try again in a moment."
+            return "This version of \(app) needs add-on \(want), but the newest one out is \(have), and your Omni Agent has it now. Nothing needs restarting. Some new features won’t work until \(want) is out."
+        case .unreachable: return "Your Omni Agent didn’t answer. It may be restarting. Try again in a moment."
         case .slow:
-            return "\(bot) may still be working on it, or waiting for an answer from you in its chat. The app keeps watching for 15 minutes and finishes the update once Hermes is back."
+            return "\(bot) may still be working on it, or waiting for an answer from you in its chat. The app keeps watching for 15 minutes and finishes the update once Omni Agent is back."
         case .yours:
             let what = switch addOns {
             case .push: "The add-on is installed."
             case .browser: "The browser add-on is installed."
             case .both: "Both add-ons are installed."
             }
-            return "\(what) Now restart Hermes on its computer (hermes dashboard or hermes serve, and the gateway if it runs on its own). The app finishes once it’s back."
+            return "\(what) Now restart Omni Agent on its computer (hermes dashboard or hermes serve, and the gateway if it runs on its own). The app finishes once it’s back."
         case .failed(_, let reason), .more(_, let reason): return reason
         }
     }

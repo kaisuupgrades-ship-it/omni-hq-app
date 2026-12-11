@@ -13,7 +13,7 @@ nonisolated enum ScreenSetupPrompt {
         "The attached hermes-hq-screen-setup source bundle came with Hermes HQ. Verify its SHA-256 against the value below before extracting it to a fresh directory with /usr/bin/ditto -x -k so executable permissions are preserved. Read hermes-hq-screen-setup/SETUP.md and scripts/setup-screen-helper.py, then run the installer by its absolute path with python3 and --control --wait-permissions 60 --json. Run it on the Mac hosting this gateway using an available host execution route; if your terminal runs in Docker or over SSH, verify the host route first and report a missing route as a blocker. If the bundle includes a signed Hermes HQ Screen.app, prefer that app and pass its absolute extracted path with --app so no compiler or signing identity is required on this Mac. The working directory is not assumed to contain the Hermes HQ repository. Use the attached bundle; do not invent a download URL or require a preexisting checkout. If the source attachment is unavailable, explain that exact blocker.",
         "Set up both viewing and remote control. This click authorizes installing the helper and plugin and enabling screen sharing and remote input with --control. Preserve the existing profile access and signing-team restrictions. The Mac's whole console will be visible to gateway users who have access to Screen. Keep its visible Stop sharing control. Ask me only for actions macOS requires me to take locally, such as approving Screen Recording, Accessibility, or an administrator password. Explain both permissions up front in one short checklist: Screen Recording lets me see the Mac; Accessibility lets me move its pointer, click, and type. Do not bypass macOS permissions, weaken signing checks, use ad hoc signing for the installed helper. If this Mac still has the older screen plugin or helper app from before the rename, the installer carries their settings over and removes them so only one helper runs (macOS keeps the existing permissions); if it reports it could not remove the old plugin, run the removal command it reports yourself. If Xcode, a suitable signing identity, or permission is missing, report the precise remaining requirement without claiming success.",
         "While I approve permissions, keep checking with the installer rather than asking me to send a new message after each approval. If macOS requires Quit & Reopen, relaunch only this helper using its existing launcher and check again. After a bounded wait, report the exact outstanding permission with a single next action; never claim it is ready early.",
-        "Use the installer's check mode (--check --json --control) and hermes hq-screen doctor to verify the helper signature, plugin compatibility and Screen Recording. If Hermes must restart to load the plugin, use its existing managed service or launcher, preserve its arguments and profile, and make the restart survive this chat's connection closing. Do not kill unmanaged processes or restart unrelated services. After any restart, reconnect and verify the actual gateway answering Hermes HQ: /api/plugins/hermes-hq-screen/health must report installed and enabled, no drift or blocker, and a live helper with ok and tcc.screen true; this bot's display.status must report supported, installed, no missing dependencies or blocker, and This Mac. Start the display normally if the helper is idle. Verify health.control is true and helper.tcc.events is true for Accessibility. Viewing alone does not complete this request. Local setup is verified only after these live checks succeed. A successful build or installer exit alone is insufficient; report a pending restart or permission honestly. Then tell me to open this bot's Screen. Confirm live sharing only after an actual screen frame appears; the health checks alone do not prove the stream works.",
+        "Use the installer's check mode (--check --json --control) and hermes hq-screen doctor to verify the helper signature, plugin compatibility and Screen Recording. If Omni Agent must restart to load the plugin, use its existing managed service or launcher, preserve its arguments and profile, and make the restart survive this chat's connection closing. Do not kill unmanaged processes or restart unrelated services. After any restart, reconnect and verify the actual gateway answering Omni: /api/plugins/hermes-hq-screen/health must report installed and enabled, no drift or blocker, and a live helper with ok and tcc.screen true; this bot's display.status must report supported, installed, no missing dependencies or blocker, and This Mac. Start the display normally if the helper is idle. Verify health.control is true and helper.tcc.events is true for Accessibility. Viewing alone does not complete this request. Local setup is verified only after these live checks succeed. A successful build or installer exit alone is insufficient; report a pending restart or permission honestly. Then tell me to open this bot's Screen. Confirm live sharing only after an actual screen frame appears; the health checks alone do not prove the stream works.",
     ]
 
     static let text = paragraphs.joined(separator: "\n\n")
@@ -46,13 +46,13 @@ nonisolated enum ScreenSetupError: Error, Equatable, Sendable {
     var message: String {
         switch self {
         case .notConnected: "This bot’s gateway is no longer connected."
-        case .chatDidNotOpen: "Hermes could not open this bot’s chat. Try again."
+        case .chatDidNotOpen: "Your Omni Agent could not open this bot’s chat. Try again."
         case .chatChanged: "The selected chat changed before setup could start."
         case .notReady: "This bot’s chat did not become ready for setup. Try again."
         case .changedWhilePreparing: "The chat connection changed while preparing setup. Try again."
-        case .installer(let said): said.flatMap { $0.isEmpty ? nil : $0 } ?? "Hermes could not receive the Mac screen installer. Try again."
+        case .installer(let said): said.flatMap { $0.isEmpty ? nil : $0 } ?? "Your Omni Agent could not receive the Mac screen installer. Try again."
         case .changedBeforeStart: "The chat connection changed before setup could start. Try again."
-        case .notQueued: "Hermes could not queue the setup request in this chat. Try again."
+        case .notQueued: "Your Omni Agent could not queue the setup request in this chat. Try again."
         }
     }
 }
@@ -101,26 +101,26 @@ nonisolated enum ScreenSetupAttach {
 /// The setup card's words (§5.13), exact.
 nonisolated enum ScreenSetupCopy {
     static func heading(controlOnly: Bool) -> String { controlOnly ? "Enable Screen Control" : "Set Up Viewing and Control" }
-    static let how = "Hermes will install the helper, enable viewing and control, and check both permissions in one setup. Follow its progress in your bot’s chat."
+    static let how = "Your Omni Agent will install the helper, enable viewing and control, and check both permissions in one setup. Follow its progress in your bot’s chat."
     static let shares = "This shares your Mac’s entire screen and enables pointer and keyboard control for people with Screen access on your gateway. Approve Screen Recording to view, and Accessibility to click and type, on the Mac when prompted."
     /// [screen-points] Owner 2026-11-10 (design pick 14): `how` and `shares` as three short points, each led by its
     /// first words: what happens, what the Mac asks, and (the warning) what is shared and with whom.
     struct Point: Sendable, Equatable { var symbol: String; var lead: String; var rest: String; var warning = false }
     static let points = [
-        Point(symbol: "arrow.down.circle", lead: "Hermes installs a small helper", rest: " on your Mac and reports its progress in your bot’s chat."),
+        Point(symbol: "arrow.down.circle", lead: "Your Omni Agent installs a small helper", rest: " on your Mac and reports its progress in your bot’s chat."),
         Point(symbol: "checkmark.circle", lead: "Your Mac asks you to approve", rest: " Screen Recording to view, and Accessibility to click and type."),
         Point(symbol: "exclamationmark.triangle.fill", lead: "Your whole screen is shared,",
               rest: " with pointer and keyboard control, with people who have Screen access on your gateway.", warning: true),
     ]
-    static let update = "Hermes will also check whether your gateway needs an update."
-    static let requested = "Setup was requested in your bot’s chat. Hermes will report any permissions or requirements that still need attention."
+    static let update = "Your Omni Agent will also check whether your gateway needs an update."
+    static let requested = "Setup was requested in your bot’s chat. Your Omni Agent will report any permissions or requirements that still need attention."
     static let windows = "Live screen sharing isn’t available on Windows yet. Your bot’s latest screenshots will appear here."
     static let opening = "Opening setup…"
 
     static func primary(requested: Bool, controlOnly: Bool, working: Bool) -> String {
         if working { return opening }
-        if requested { return "Continue with Hermes" }
-        return controlOnly ? "Enable Control with Hermes" : "Set Up with Hermes"
+        if requested { return "Continue with your Omni Agent" }
+        return controlOnly ? "Enable Control with your Omni Agent" : "Set Up with your Omni Agent"
     }
 
     static func check(working: Bool) -> String { working ? "Checking…" : "Check Setup" }

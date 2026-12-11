@@ -152,7 +152,7 @@ nonisolated struct TasksAddedRow {
     /// [tasks] No task added: the bot took a part of yours ("<Bot> Is Helping", no Undo — it would delete your task).
     var helping = false
     /// The reply's bot ("Hermes"): its steps' name, and "Ask Hermes to Help".
-    var botName = "Hermes"
+    var botName = "Omni Agent"
     /// [calm-chat] Once the chat moves past this reply, fold to one quiet line that expands on tap.
     var folded = false
     var opened = false
@@ -488,7 +488,7 @@ nonisolated enum ActivityRows {
         let name: (String?) -> String = { profile in
             let id = profile ?? own
             if id == own || id.isEmpty { return input.speakerName }
-            return input.bots.first { $0.profile == id }?.name ?? (id == "default" ? "Hermes" : id.capitalized)
+            return input.bots.first { $0.profile == id }?.name ?? (id == "default" ? "Omni Agent" : id.capitalized)
         }
         let lines = tasks.map { TodoCardWords.line($0, now: input.now, botName: name) }
         let undone = !helping && tasks.allSatisfy { TodoUndone.contains($0.id) }
@@ -616,7 +616,7 @@ nonisolated enum ActivityRows {
         let name: (String?) -> String = { profile in
             let id = profile ?? own
             if id == own || id.isEmpty { return input.speakerName }
-            return input.bots.first { $0.profile == id }?.name ?? (id == "default" ? "Hermes" : id.capitalized)
+            return input.bots.first { $0.profile == id }?.name ?? (id == "default" ? "Omni Agent" : id.capitalized)
         }
         let later = hasLaterConversation(after: m, in: input.messages)
         return found.compactMap { task -> ChatRow? in
@@ -695,7 +695,7 @@ nonisolated enum ActivityRows {
         func name(_ id: String?) -> String {
             guard let id, !id.isEmpty else { return input.botName }
             if let seat = input.bots.first(where: { $0.profile == id }) { return seat.name }
-            if id == "default" { return "Hermes" }
+            if id == "default" { return "Omni Agent" }
             return id.replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: "_", with: " ").capitalized
         }
         func head(_ id: String?) -> JSONValue? { id.flatMap { id in input.bots.first { $0.profile == id }?.head } }
@@ -951,7 +951,7 @@ nonisolated struct TasksAddedLayout: @unchecked Sendable {
     var footerFrame: CGRect
     /// "<Bot> Is Helping" (no Undo).
     var helping = false
-    var botName = "Hermes"
+    var botName = "Omni Agent"
     /// "✦ Ask Hermes to Help" above the footer, for one task of yours alone.
     var helpFrame: CGRect?
     /// [calm-chat] Folded older tasks card: a quiet one-line disclosure row that expands the card on tap.

@@ -85,13 +85,13 @@ struct PluginFindSection: View {
                 } header: { HQSectionLabel {
                     Text("Find Plugins")
                 } } footer: { HQSectionFooter {
-                    Text("Popular plugins from the Hermes Marketplace. Nous reviews every one before it is listed.")
+                    Text("Popular plugins from the Omni Agent Marketplace. Nous reviews every one before it is listed.")
                 } }
             } else {
                 let matches = PluginCatalogEntry.search(entries, query)
                 Section {
                     if matches.isEmpty {
-                        Text("No plugin in the Hermes catalog matches “\(query)”.").foregroundStyle(Color.hqLabel2).padding(.vertical, dp(4))
+                        Text("No plugin in the Omni Agent catalog matches “\(query)”.").foregroundStyle(Color.hqLabel2).padding(.vertical, dp(4))
                             .accessibilityIdentifier("plugins.find.none")
                     }
                     ForEach(matches.prefix(8)) { entry in
@@ -104,7 +104,7 @@ struct PluginFindSection: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("plugins.find.more")
                     }
-                } header: { HQSectionLabel { Text("Hermes Marketplace") } }
+                } header: { HQSectionLabel { Text("Omni Agent Marketplace") } }
             }
         } else if let error = catalog.error {
             Section {
@@ -594,18 +594,18 @@ struct PluginCatalogEntryView: View {
     private var installNote: (words: String, color: Color)? {
         if let error = page.error { return (error, .red) }
         if page.uncertain {
-            return ("Hermes is still working on it, or the install stopped. The Plugins list will show it once it’s done.", .orange)
+            return ("Your Omni Agent is still working on it, or the install stopped. The Plugins list will show it once it’s done.", .orange)
         }
-        if page.parent.pluginsUnavailable { return ("This gateway’s Hermes is too old to install plugins here. Update Hermes on \(HostWord.updateTarget).", Color.hqLabel2) }
+        if page.parent.pluginsUnavailable { return ("This gateway’s Omni Agent is too old to install plugins here. Update Omni Agent on \(HostWord.updateTarget).", Color.hqLabel2) }
         if page.parent.readOnly { return ("This gateway is read-only. Install from a gateway you can change.", Color.hqLabel2) }
         if page.installing {
-            return (entry.fromHQ ? "Hermes is downloading it from Omni’s repository. This can take a minute."
-                                 : "Hermes is downloading the version Nous reviewed. This can take a minute.", Color.hqLabel2)
+            return (entry.fromHQ ? "Your Omni Agent is downloading it from Omni’s repository. This can take a minute."
+                                 : "Your Omni Agent is downloading the version Nous reviewed. This can take a minute.", Color.hqLabel2)
         }
         if let note = entry.setupNote { return (note, Color.hqLabel2) }   // [hq-plugins] where its switch is
         // [plugin-pages] A page for the dashboard opens in Hermes HQ too.
         if entry.addsDashboardPage { return ("It adds a page you can open in Omni.", Color.hqLabel2) }
-        if entry.category == .desktop { return ("This one adds to the Hermes desktop app on \(HostWord.phrase). It won’t show in Omni.", Color.hqLabel2) }
+        if entry.category == .desktop { return ("This one adds to the agent’s desktop app on \(HostWord.phrase). It won’t show in Omni.", Color.hqLabel2) }
         if !entry.requiresEnv.isEmpty {
             let keys = entry.requiresEnv.prefix(3).joined(separator: ", ")
             return ("It needs \(entry.requiresEnv.count == 1 ? "a key" : "keys") once it’s installed: \(keys).", Color.hqLabel2)
@@ -622,8 +622,8 @@ struct PluginCatalogEntryView: View {
                 detail("Version", [entry.version, entry.sha.isEmpty ? "" : "commit \(entry.sha.prefix(7))"].filter { !$0.isEmpty }.joined(separator: " · "))
             }
             if let stars = entry.stars { detail("GitHub stars", stars.formatted()) }
-            detail("Works on", entry.platformWords ?? "Every system Hermes runs on")
-            if let hermes = entry.hermesWords { detail("Needs Hermes", hermes) }
+            detail("Works on", entry.platformWords ?? "Every system Omni Agent runs on")
+            if let hermes = entry.hermesWords { detail("Needs Omni Agent", hermes) }
             if !entry.requiresEnv.isEmpty { detail(entry.requiresEnv.count == 1 ? "Key it needs" : "Keys it needs", entry.requiresEnv.joined(separator: ", ")) }
             if !entry.providesTools.isEmpty {
                 let tools = entry.providesTools.prefix(10).joined(separator: ", ")
@@ -633,7 +633,7 @@ struct PluginCatalogEntryView: View {
                 detail(entry.updatedAt != nil && entry.updatedAt != entry.addedAt ? "Updated" : "Listed", updated.formatted(date: .abbreviated, time: .omitted))
             }
             if let docs = entry.docsURL { link(entry.fromHQ ? "See It on GitHub" : "Learn More", docs, id: "plugin-catalog.learn-more") }
-            if let site = entry.pageURL { link("See in the Hermes Marketplace", site, id: "plugin-catalog.website") }
+            if let site = entry.pageURL { link("See in the Omni Agent Marketplace", site, id: "plugin-catalog.website") }
         } header: { HQSectionLabel { Text("Details") } } footer: { HQSectionFooter {
             Text(trustWords)
         } }
@@ -641,11 +641,11 @@ struct PluginCatalogEntryView: View {
 
     private var trustWords: String {
         if entry.fromHQ {
-            return "Made by Omni. It is not in the Hermes Marketplace, so Nous has not reviewed it. Hermes installs the newest version from Omni’s public repository."
+            return "Made by Omni. It is not in the Omni Agent Marketplace, so Nous has not reviewed it. Your Omni Agent installs the newest version from Omni’s public repository."
         }
-        if entry.isOfficial { return "An official plugin, made by Nous. Hermes installs the exact version listed here." }
-        if entry.isVerified { return "Certified: made by the company behind the service, checked by Nous. Hermes installs the exact version Nous reviewed." }
-        return "Made by the Hermes community. Nous reviewed this exact version before listing it, and Hermes installs only that version."
+        if entry.isOfficial { return "An official plugin, made by Nous. Your Omni Agent installs the exact version listed here." }
+        if entry.isVerified { return "Certified: made by the company behind the service, checked by Nous. Your Omni Agent installs the exact version Nous reviewed." }
+        return "Made by the Omni Agent community. Nous reviewed this exact version before listing it, and your Omni Agent installs only that version."
     }
 
     private func detail(_ label: String, _ value: String) -> some View {

@@ -513,7 +513,7 @@ enum HeadNote: Equatable {
         }
     }
 
-    static let sameEverywhereText = "Your other devices and desktop Hermes show the same picture."
+    static let sameEverywhereText = "Your other devices and desktop Omni Agent show the same picture."
     /// [photoheads] While the face is a photo: said before the tap, because saving a head replaces the photo.
     static let photoText = "This bot shows a photo. Saving a head replaces it."
 }

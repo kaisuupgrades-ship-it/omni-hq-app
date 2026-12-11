@@ -91,21 +91,5 @@ nonisolated struct AppStoreReviewQuote: Equatable, Hashable, Identifiable, Senda
             author: "Omarmoori",
             source: "App Store"
         ),
-        AppStoreReviewQuote(
-            id: "ca-chris",
-            rating: 5,
-            title: "Fantastic native app",
-            body: "This app is my new favourite Hermes app. Great native iOS UX. Has a similar feel to Grok Bot but more customizable.",
-            author: "Chris (X_X)",
-            source: "App Store · CA"
-        ),
-        AppStoreReviewQuote(
-            id: "jp-cecil24",
-            rating: 5,
-            title: "Easy to use",
-            body: "Used this while waiting for the official Hermes app. Once I tried it, this one had a better UI and was way easier to use. I’m sticking with it.",
-            author: "cecil_24",
-            source: "App Store · JP"
-        ),
     ]
 }

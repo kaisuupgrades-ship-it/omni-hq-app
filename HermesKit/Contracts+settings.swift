@@ -21,7 +21,7 @@ nonisolated struct BotWriteError: Error, LocalizedError, Sendable, Equatable {
 
     static let readOnlyReason = "Changes are turned off for this gateway in this build."
     static let notSavedReason = "Your gateway didn’t save the change."
-    static var unsupportedReason: String { "This gateway can’t save bot settings yet. Update Hermes on \(HostWord.updateTarget), then try again." }
+    static var unsupportedReason: String { "This gateway can’t save bot settings yet. Update Omni Agent on \(HostWord.updateTarget), then try again." }
 }
 
 /// Edit Bot's two parts (§6.3): each is nil when it wasn't sent, else whether the gateway applied it.
@@ -254,7 +254,7 @@ nonisolated struct HubSkill: Identifiable, Sendable, Hashable {
     var sourceWord: String {
         switch source {
         case "official": "Official (Nous)"
-        case "hermes-index": "Hermes Index"
+        case "hermes-index": "Omni Agent Index"
         case "skills-sh": "skills.sh"
         case "well-known": "Well-Known"
         case "url": "Direct URL"

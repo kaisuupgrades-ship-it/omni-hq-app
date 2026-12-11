@@ -485,7 +485,7 @@ final class CapabilitiesEndToEndTests: XCTestCase {
         // Smooth update: clicking Update applies capability additions directly without an extra "Apply Update" modal.
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "no extra Apply Update confirmation modal")
         XCTAssertTrue(waitUntil(timeout: 10) { self.plugin("web-clipper")["update_available"] as? Bool == false }, "the gateway updated it")
-        XCTAssertTrue(app.staticTexts["Restart Hermes to Finish"].waitForExistence(timeout: 10), "installed; the restart is the owner's")
+        XCTAssertTrue(app.staticTexts["Restart Omni Agent to Finish"].waitForExistence(timeout: 10), "installed; the restart is the owner's")
         shot(app, "plugin-update-restart")
         app.buttons["addon-update.close"].firstMatch.tap()
         XCTAssertTrue(waitUntil(timeout: 8) { !update.exists }, "the Update button goes")
@@ -586,7 +586,7 @@ final class CapabilitiesEndToEndTests: XCTestCase {
         go.tap()
         XCTAssertFalse(app.alerts["web-clipper adds Python packages"].waitForExistence(timeout: 2), "no extra Install and Update modal")
         XCTAssertTrue(waitUntil(timeout: 20) { self.plugin("web-clipper")["update_available"] as? Bool == false }, "the add-on applied it")
-        XCTAssertTrue(app.staticTexts["Restart Hermes to Finish"].waitForExistence(timeout: 15), "installed; only the restart is left")
+        XCTAssertTrue(app.staticTexts["Restart Omni Agent to Finish"].waitForExistence(timeout: 15), "installed; only the restart is left")
         XCTAssertFalse(app.buttons["addon-update.ask-bot-update"].exists, "nothing handed to a bot")
         shot(app, "plugin-update-packages-done")
     }

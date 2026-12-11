@@ -293,7 +293,7 @@ final class ComposerUITests: IPadTestCase {
         app.buttons["Try Again"].tap()
         XCTAssertTrue(app.staticTexts["Loading models…"].waitForExistence(timeout: 3), "it says it is loading")
         IPad.shot(app, "composer-models-loading", in: self)
-        XCTAssertTrue(app.staticTexts["The computer running Hermes didn’t answer in time."].waitForExistence(timeout: 15), "the time-out in words")
+        XCTAssertTrue(app.staticTexts["The computer running Omni Agent didn’t answer in time."].waitForExistence(timeout: 15), "the time-out in words")
         XCTAssertEqual(modelCalls(account), 8)
         IPad.shot(app, "composer-models-timeout", in: self)
 

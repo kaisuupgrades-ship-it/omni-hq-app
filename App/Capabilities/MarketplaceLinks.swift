@@ -31,7 +31,7 @@ import UIKit
             case .plugin(let name):
                 await PluginCatalogStore.shared.load()
                 guard !name.isEmpty, let entry = PluginCatalogStore.shared.entries?.first(where: { $0.name == name }) else {
-                    LinkOpener.notice(name.isEmpty ? "That link doesn’t name a plugin." : "“\(name)” isn’t in the Hermes Marketplace.", from: host)
+                    LinkOpener.notice(name.isEmpty ? "That link doesn’t name a plugin." : "“\(name)” isn’t in the Omni Agent Marketplace.", from: host)
                     return
                 }
                 present(services: services, tab: .plugins, from: host) { model, router in

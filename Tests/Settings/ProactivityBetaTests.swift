@@ -246,13 +246,13 @@ struct ProactivityBetaTests {
         s.lastCheckinOutcome = "running"
         #expect(ProactivityBeta.headline(s, now: now, locale: Self.us).tone == .busy)
         s.briefJob = "degraded"
-        #expect(ProactivityBeta.headline(s, now: now, locale: Self.us) == .init(words: "Hermes refused the morning timer", tone: .warn))
+        #expect(ProactivityBeta.headline(s, now: now, locale: Self.us) == .init(words: "Your Omni Agent refused the morning timer", tone: .warn))
         // A degraded job for a check-in that is off isn't trouble.
         s.morningCheckin = false
         s.lastCheckinOutcome = nil
         #expect(ProactivityBeta.headline(s, now: now, locale: Self.us).tone == .quiet)
         s.middayJob = "unavailable"
-        #expect(ProactivityBeta.headline(s, now: now, locale: Self.us) == .init(words: "This Hermes can’t run scheduled jobs", tone: .warn))
+        #expect(ProactivityBeta.headline(s, now: now, locale: Self.us) == .init(words: "This Omni Agent can’t run scheduled jobs", tone: .warn))
         s.enabled = false
         #expect(ProactivityBeta.headline(s, now: now, locale: Self.us) == .init(words: "Off · Nothing is read, noted or sent", tone: .off))
     }
@@ -356,7 +356,7 @@ struct ProactivityBetaTests {
 
     @Test func errorWordsSurfacesHTTPDetailInsteadOfGenericUnreachable() {
         #expect(ProactivityBetaAPI.errorWords(HTTPError(status: 502, body: #"{"detail":"Plugin host restarting"}"#)) == "Plugin host restarting")
-        #expect(ProactivityBetaAPI.errorWords(HTTPError(status: 503, body: "")) == "Hermes answered HTTP 503.")
+        #expect(ProactivityBetaAPI.errorWords(HTTPError(status: 503, body: "")) == "Your Omni Agent answered HTTP 503.")
     }
 
     @Test func profileQueryOmitsDefaultAndIncludesNamedBot() {
@@ -649,7 +649,7 @@ struct ProactivityBetaTests {
       "paused_until": "2026-11-27T00:00:00+00:00",
       "nudges_paused_until": "2026-11-27T00:00:00+00:00",
       "missed_checkin": {"slot": "morning", "date": "2026-11-26", "reason": "host_offline"},
-      "schedule_trouble": {"job": "evening", "kind": "refused", "message": "Hermes refused the night-before timer."},
+      "schedule_trouble": {"job": "evening", "kind": "refused", "message": "Your Omni Agent refused the night-before timer."},
       "evening_job": "degraded",
       "budgets": {"messages_used_today": 1, "messages_limit_today": 2, "messages_used_24h": 1, "messages_limit_24h": 2,
                   "messages_reset_at": "2026-11-27T00:00:00+00:00", "offers_used_24h": 0, "offers_limit_24h": 6},
@@ -679,7 +679,7 @@ struct ProactivityBetaTests {
         #expect(s.messagesUsed24h == 1 && s.messagesLimit24h == 2)
         #expect(s.messagesResetAt == Self.utcDate("2026-11-27T00:00:00Z"))
         #expect(s.missedCheckin == .init(slot: "morning", date: "2026-11-26", reason: "host_offline"))
-        #expect(s.reportedScheduleTrouble == .init(job: "evening", kind: "refused", message: "Hermes refused the night-before timer."))
+        #expect(s.reportedScheduleTrouble == .init(job: "evening", kind: "refused", message: "Your Omni Agent refused the night-before timer."))
         #expect(s.inboxGoesTo == "ideas" && s.findsGoTo == "chat" && !s.inboxToChat)
         #expect(s.idleSweepEnabled == false && s.allowLLMInSweep == false)
         #expect(s.scanLookbackHours == 48 && s.maxContextLoops == 5 && s.staleWaitingDays == 4)
@@ -783,18 +783,18 @@ struct ProactivityBetaTests {
         s.eveningLookahead = true
         s.eveningJob = "degraded"
         #expect(ProactivityBeta.scheduleProblem(s) == .init(job: "evening", kind: "refused"))
-        #expect(ProactivityBeta.headline(s, locale: Self.us) == .init(words: "Hermes refused the night-before timer", tone: .warn))
+        #expect(ProactivityBeta.headline(s, locale: Self.us) == .init(words: "Your Omni Agent refused the night-before timer", tone: .warn))
         s.eveningJob = "on"
         s.scoutToolsEnabled = true
         s.radarJob = "unavailable"
         #expect(ProactivityBeta.scheduleProblem(s) == .init(job: "radar", kind: "unsupported"))
-        #expect(ProactivityBeta.scheduleTroubleWords(.init(job: "radar", kind: "unsupported")) == "This Hermes can’t run scheduled jobs")
+        #expect(ProactivityBeta.scheduleTroubleWords(.init(job: "radar", kind: "unsupported")) == "This Omni Agent can’t run scheduled jobs")
         #expect(ProactivityBeta.scheduleProblem(s)?.canRetry == false)
         s.liveRadarHours = 0
         #expect(ProactivityBeta.scheduleProblem(s) == nil, "daytime heads-ups off: their timer doesn't matter")
         // The plugin's own report wins, and is ignored while Speak Up is off or it is off.
         s.reportedScheduleTrouble = .init(job: "midday", kind: "refused")
-        #expect(ProactivityBeta.scheduleTroubleWords(ProactivityBeta.scheduleProblem(s)!) == "Hermes refused the midday timer")
+        #expect(ProactivityBeta.scheduleTroubleWords(ProactivityBeta.scheduleProblem(s)!) == "Your Omni Agent refused the midday timer")
         s.autonomyMode = "observe"
         #expect(ProactivityBeta.scheduleProblem(s) == nil)
         s.autonomyMode = "prep"
@@ -804,7 +804,7 @@ struct ProactivityBetaTests {
             #expect(ProactivityBeta.jobWord(job) == word)
         }
         // [proactivity-080] The radar timer has one name everywhere: the plugin's and the web page's "daytime heads-up".
-        #expect(ProactivityBeta.scheduleTroubleWords(.init(job: "radar", kind: "refused")) == "Hermes refused the daytime heads-up timer")
+        #expect(ProactivityBeta.scheduleTroubleWords(.init(job: "radar", kind: "refused")) == "Your Omni Agent refused the daytime heads-up timer")
     }
 
     @Test func headlineSaysPausedAndHeadsUpsOnlyIsNotAWarning() throws {
@@ -966,9 +966,9 @@ struct ProactivityBetaTests {
 
     @Test func missedCheckinAndDeliveryNoteWords() throws {
         #expect(ProactivityBeta.missedCheckinWords(.init(slot: "morning", date: "2026-11-26", reason: "host_offline"))
-                == "The morning check-in didn’t run because Hermes was offline.")
+                == "The morning check-in didn’t run because your Omni Agent was offline.")
         #expect(ProactivityBeta.missedCheckinWords(.init(slot: "midday", date: "", reason: "schedule_refused"))
-                == "The midday check-in didn’t run because Hermes refused its timer.")
+                == "The midday check-in didn’t run because your Omni Agent refused its timer.")
         #expect(ProactivityBeta.missedCheckinWords(.init(slot: "evening", date: "", reason: "other")) == "The night-before heads-up didn’t run.")
         var s = try Self.status(Self.payload080)
         #expect(ProactivityBeta.deliveryNote(s) == "No chat delivery here, so finds go to Tasks › Ideas.")

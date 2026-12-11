@@ -52,7 +52,7 @@ struct ManagedAppsSection: View {
             case .signedOut, .unavailable:
                 nousBox(managed)
             case .tooOld:
-                ManagedEmptyRow(title: "Managed Apps Need a Newer Hermes", detail: ConnectorFailure.tooOldWords, id: "managed.too-old")
+                ManagedEmptyRow(title: "Managed Apps Need a Newer Omni Agent", detail: ConnectorFailure.tooOldWords, id: "managed.too-old")
             case .failed(let reason):
                 VStack(alignment: .leading, spacing: dp(8)) {
                     Text("Couldn’t reach the managed apps.").font(Font.hq(.body, weight: .semibold)).foregroundStyle(Color.hqLabel)

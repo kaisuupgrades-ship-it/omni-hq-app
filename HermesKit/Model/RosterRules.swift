@@ -37,7 +37,7 @@ nonisolated enum RosterRules {
     static func displayName(_ profile: RosterProfile, meta: BotMeta) -> String {
         if let title = meta.title { return title }
         if let shown = profile.displayName { return shown }
-        if profile.name == "default", profile.title == nil { return "Hermes" }
+        if profile.name == "default", profile.title == nil { return "Omni Agent" }
         return titleCase(profile.title ?? profile.name)
     }
 

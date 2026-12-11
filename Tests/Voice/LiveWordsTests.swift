@@ -51,7 +51,7 @@ nonisolated final class CountingListener: LiveWordsListening, Sendable {
         let fetching = VoiceSettingsCatalog.liveWordsNote(on: true, readiness: .downloading)
         #expect(fetching.contains("getting its speech model ready") && !fetching.contains("as you talk"))
         let off = VoiceSettingsCatalog.liveWordsNote(on: false, readiness: .unavailable("device not supported"))
-        #expect(off.hasPrefix("Off: Hermes turns your speech into text after you stop."))
+        #expect(off.hasPrefix("Off: Your Omni Agent turns your speech into text after you stop."))
     }
 
     @Test func theDeadlineAnswersWhenTheWorkDoesNot() async {

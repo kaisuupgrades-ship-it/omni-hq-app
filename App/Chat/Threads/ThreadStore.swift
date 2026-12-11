@@ -444,7 +444,7 @@ final class ThreadStore {
         case .backgroundTask: return "a background task"
         case .messagingTurn(let app?): return "a \(app) message"
         case .messagingTurn(nil): return "a messaging turn"
-        case .otherWindow: return "another Hermes window"
+        case .otherWindow: return "another Omni Agent window"
         case .runningReply: return "another reply"
         case nil: return externalWorking ? "a background task" : "another turn"
         }

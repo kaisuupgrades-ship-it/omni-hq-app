@@ -52,7 +52,7 @@ enum PreviewActEngine {
 
     /// Build a human-readable activity banner label for a `preview.act` call ("Hermes is scanning page…", etc.).
     static func statusSummary(action: String, target: String?, botName: String) -> String {
-        let who = botName.isEmpty ? "Hermes" : botName
+        let who = botName.isEmpty ? "Omni Agent" : botName
         switch action {
         case "elements": return "\(who) is inspecting the page…"
         case "click": return target.map { "\(who) clicked \($0)" } ?? "\(who) clicked an element"

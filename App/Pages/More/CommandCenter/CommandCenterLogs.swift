@@ -125,7 +125,7 @@ final class LogsBar: NSObject {
 
     private func share() {
         guard let page, !model.lines.isEmpty else { return }
-        ActionOutput.share(text: model.text, name: "Hermes Logs", from: page, item: shareItem)
+        ActionOutput.share(text: model.text, name: "Omni Agent Logs", from: page, item: shareItem)
     }
 }
 

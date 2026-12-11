@@ -279,7 +279,7 @@ extension SessionsTests {
         app.buttons["project.create"].tap()
         let failed = app.alerts["Couldn’t Create Project"]
         XCTAssertTrue(failed.waitForExistence(timeout: 8))
-        XCTAssertTrue(failed.staticTexts["This gateway doesn’t have projects yet. Update Hermes on the computer running Hermes, then try again."].exists,
+        XCTAssertTrue(failed.staticTexts["This gateway doesn’t have projects yet. Update Omni Agent on the computer running Omni Agent, then try again."].exists,
                       "\(failed.staticTexts.allElementsBoundByIndex.map(\.label))")
         XCTAssertFalse(failed.buttons["Try Again"].exists, "no Try Again for a gateway without projects")
         shot(app, "S-old-gateway-projects")

@@ -196,7 +196,7 @@ final class SettingsRootModel {
 
     func newChatKeyTitle(_ id: String) -> String {
         if id == NewChatKeyBot.ask { return "Ask Every Time" }
-        return services.bots.first { $0.id == id }?.name ?? (id == "default" ? "Hermes" : id)
+        return services.bots.first { $0.id == id }?.name ?? (id == "default" ? "Omni Agent" : id)
     }
 
     /// [#559] Side Button / Shortcuts default bot options: Ask Every Time, then Hermes and visible bots.
@@ -209,7 +209,7 @@ final class SettingsRootModel {
 
     func shortcutDefaultBotTitle(_ id: String) -> String {
         if id.isEmpty { return "Ask Every Time" }
-        return services.bots.first { $0.id == id }?.name ?? (id == "default" ? "Hermes" : id)
+        return services.bots.first { $0.id == id }?.name ?? (id == "default" ? "Omni Agent" : id)
     }
     var gatewaySettings: (any GatewaySettingsServices)? { services as? GatewaySettingsServices }
     var configStore: GatewayConfigStore? { gatewaySettings?.configStore }
@@ -1315,7 +1315,7 @@ struct SettingsRootView: View {
                         .accessibilityIdentifier("settings.config.\(section.id)")
                     }
                 } header: { HQSectionLabel {
-                    Text(model.twoColumn ? "Behavior & Runtime" : "Hermes")
+                    Text(model.twoColumn ? "Behavior & Runtime" : "Omni Agent")
                 } }
 
                 if model.twoColumn {
@@ -1615,7 +1615,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: "General"
         case .appearance: "Appearance"
         case .chat: "Chat"
-        case .gateway: "Hermes"
+        case .gateway: "Omni Agent"
         case .accounts: "Accounts & Keys"
         case .tools: "Bots & Tools"
         case .about: "About"

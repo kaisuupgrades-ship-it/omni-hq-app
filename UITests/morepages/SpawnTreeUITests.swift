@@ -149,7 +149,7 @@ final class SpawnTreeUITests: MorePagesCase {
         XCTAssertTrue(revealMore("spawn-tree", timeout: 15).exists)   // [morepages] the merged More list scrolls
         try mode("missing")
         app.cells["more-row-spawn-tree"].tap()
-        XCTAssertTrue(words("Not Available on This Hermes").waitForExistence(timeout: 15), "the older-Hermes state")
+        XCTAssertTrue(words("Not Available on This Omni Agent").waitForExistence(timeout: 15), "the older-Hermes state")
         shot("spawn-tree-older-hermes")
         back()
         XCTAssertTrue(waitUntil(10) { !self.app.cells["more-row-spawn-tree"].exists }, "the row is hidden next time")

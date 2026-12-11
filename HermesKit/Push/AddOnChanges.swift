@@ -251,7 +251,7 @@ nonisolated enum AddOnChanges {
                 if let desc = description?.trimmingCharacters(in: .whitespacesAndNewlines), !desc.isEmpty {
                     return desc
                 }
-                return "Installs \(title) on Hermes."
+                return "Installs \(title) on your Omni Agent."
             }
         }
         if let from, let to, !from.isEmpty, from == to {
@@ -264,7 +264,7 @@ nonisolated enum AddOnChanges {
         case PushPolicy.pluginName:
             return "Upgrades the Omni Add-on with the latest fixes and features for notifications, interactive cards, tasks, and goals."
         case "hermes-hq-browser":
-            return "Upgrades the Browser Add-on with the latest live browser watching, takeover, and Hermes compatibility fixes."
+            return "Upgrades the Browser Add-on with the latest live browser watching, takeover, and your Omni Agent compatibility fixes."
         case ProactivityBeta.pluginName:
             return "Upgrades Proactivity (Beta) with the latest improvements to open-loop tracking, suggestions, and chat hand-offs."
         case PluginCatalogEntry.gbrainPluginName:
@@ -324,14 +324,14 @@ nonisolated enum AddOnChanges {
             Change(version: "0.9.92", line: "Delivers reply alerts for local Bot Chats and lets bots tick your task steps when asked"),
             Change(version: "0.9.91", line: "Shows context before clarify question cards and replies in chat when asked to explain"),
             Change(version: "0.9.90", line: "Lets other add-ons send suggestions directly to Tasks › Ideas"),
-            Change(version: "0.9.89", line: "Fixes vault login autofill on Hermes 0.23.4 and alerts when a bot asks for your browser"),
+            Change(version: "0.9.89", line: "Fixes vault login autofill on Omni Agent 0.23.4 and alerts when a bot asks for your browser"),
             Change(version: "0.9.88", line: "Adds Tasks › Ideas source toggles and multi-bot sweeps"),
             Change(version: "0.9.87", line: "Bots show flights, hotels, and products as interactive cards instead of plain tables"),
             Change(version: "0.9.86", line: "Adds travel cards, Cc and Bcc on email drafts, product links on orders, and connector ask-before-running rules"),
             Change(version: "0.9.85", line: "Goal tasks carry attached files, links, and notes through when accepted"),
             Change(version: "0.9.82", line: "Bots ask once before buying and tasks note when awaited items arrive"),
             Change(version: "0.9.81", line: "1Password logins only fill on the exact site requested"),
-            Change(version: "0.9.80", line: "Restores pull request status badges on Hermes 0.23.3+"),
+            Change(version: "0.9.80", line: "Restores pull request status badges on Omni Agent 0.23.3+"),
             Change(version: "0.9.79", line: "Matches pull request badges to the right public PR after notes-only merges"),
             Change(version: "0.9.76", line: "Shows public pull request numbers for merged work"),
             Change(version: "0.9.75", line: "Tracks every pull request and branch per chat"),
@@ -354,7 +354,7 @@ nonisolated enum AddOnChanges {
             Change(version: "0.9.52", line: "Lets you approve and install plugin updates that add Python packages from the app"),
             Change(version: "0.9.50", line: "Improves dashboard tile layout so status boards fit cleanly at every size"),
             Change(version: "0.9.47", line: "Adds draft message cards so you can review, edit, or send before a bot messages anyone"),
-            Change(version: "0.9.45", line: "Fixes daily Task Ideas runs saving suggestions on newer Hermes gateways"),
+            Change(version: "0.9.45", line: "Fixes daily Task Ideas runs saving suggestions on newer Omni Agent gateways"),
             Change(version: "0.9.44", line: "Matches login and code prompts to the exact site tab the bot asked for"),
             Change(version: "0.9.42", line: "Keeps scheduled job images when a bot summarizes them in its chat"),
             Change(version: "0.9.40", line: "Refreshes the task list after updates and reports the add-on’s version"),
@@ -368,11 +368,11 @@ nonisolated enum AddOnChanges {
             Change(version: "3.13.1", line: "Alerts when a bot asks for your browser and improves manual checkout fallback"),
             Change(version: "3.13.0", line: "Adds opt-in on-demand Chrome so browsers start only when needed"),
             Change(version: "3.12.0", line: "Sends every pointer drag sample in order for smoother dragging"),
-            Change(version: "3.11.0", line: "Reports whether Hermes is hosted for Browser Use Cloud setup"),
+            Change(version: "3.11.0", line: "Reports whether Omni Agent is hosted for Browser Use Cloud setup"),
             Change(version: "3.10.0", line: "Adds Use for All Bots for Browser Use Cloud"),
             Change(version: "3.9.0", line: "Adds Browser Use Cloud support so bots can browse in the cloud"),
             Change(version: "3.8.1", line: "Shows the active site the bot is viewing in the chat’s browsing chip"),
-            Change(version: "3.8.0", line: "Adds compatibility with Hermes 0.22.6 and newer while supporting older gateways"),
+            Change(version: "3.8.0", line: "Adds compatibility with Omni Agent 0.22.6 and newer while supporting older gateways"),
             Change(version: "3.7.0", line: "Forwards browser alerts, prompts, and sign-in account choosers to your device"),
         ],
         ProactivityBeta.pluginName: [

@@ -30,7 +30,7 @@ nonisolated enum ToolCallStyle: String, CaseIterable, Hashable, Sendable {
         // starts with "· 5 steps”." (it did in the Mac sheet).
         case .line: return "A reply’s steps fold into one line above its words, such as “Worked for 42s\u{00A0}· 5\u{00A0}steps”."
         case .bottom: return "While the bot works, the line under the typing dots names each step as it runs. Then they fold into one line."
-        case .bubbles: return "Each step in its own bubble, commands in a code block, as Hermes posts them in Telegram."
+        case .bubbles: return "Each step in its own bubble, commands in a code block, as Omni Agent posts them in Telegram."
         case .header: return "Steps stay out of the chat. The line under the bot’s name shows the step it’s on."
         }
     }

@@ -14,7 +14,7 @@ import Testing
             (.noRoster, "Open Omni once so your bots appear here, then share again."),
             (.otherAccount, "Omni switched gateways. Open Omni so your bots appear here, then share again."),
             (.sessionEnded, "Your gateway ended this iPhone’s session. Open Omni to sign in again."),
-            (.tailscaleOff, "Turn on Tailscale to reach the computer running Hermes."),
+            (.tailscaleOff, "Turn on Tailscale to reach the computer running Omni Agent."),
             (.timedOut, "Your gateway took too long to answer. It may be busy — try again."),
             (.gateway(429), "Your gateway is busy. Try again in a minute."),
             (.gateway(500), "Your gateway had a problem with this share. Try again in a minute."), // no HTTP status (D8 amendment)
@@ -32,7 +32,7 @@ import Testing
     }
 
     @Test func transportSentences() {
-        let reach = "Can’t reach the computer running Hermes. Check that you’re online and that Tailscale or your VPN is on, then try again."
+        let reach = "Can’t reach the computer running Omni Agent. Check that you’re online and that Tailscale or your VPN is on, then try again."
         let table: [(Int, String)] = [
             (-1001, "Your gateway took too long to answer. It may be busy — try again."),
             (-1003, reach), (-1004, reach), (-1005, reach), (-1009, reach),
@@ -41,9 +41,9 @@ import Testing
             (-1202, "This device doesn’t trust your gateway’s HTTPS certificate."),
             (-1206, "This device doesn’t trust your gateway’s HTTPS certificate."),
             (-1022, "This gateway address needs https://."),
-            (-1006, "Can’t reach the computer running Hermes right now. Try again."),
-            (-1018, "Can’t reach the computer running Hermes right now. Try again."),
-            (-1020, "Can’t reach the computer running Hermes right now. Try again."),
+            (-1006, "Can’t reach the computer running Omni Agent right now. Try again."),
+            (-1018, "Can’t reach the computer running Omni Agent right now. Try again."),
+            (-1020, "Can’t reach the computer running Omni Agent right now. Try again."),
             (-1011, "Your gateway couldn’t complete that request. Try again."),
             (-1017, "Your gateway couldn’t complete that request. Try again."),
         ]

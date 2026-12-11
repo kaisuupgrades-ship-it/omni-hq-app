@@ -235,7 +235,7 @@ nonisolated enum KanbanModel {
         case 1: tasks = "Its 1 task goes with it."
         default: tasks = "Its \(total ?? 0) tasks go with it."
         }
-        return "“\(title)” leaves Kanban on every device. \(tasks) Hermes keeps an archived copy on your gateway computer."
+        return "“\(title)” leaves Kanban on every device. \(tasks) Omni Agent keeps an archived copy on your gateway computer."
     }
 
     static func boardTitle(slug: String, name: String?) -> String {

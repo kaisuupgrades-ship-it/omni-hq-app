@@ -45,8 +45,8 @@ nonisolated enum DeviceWord {
 /// "gateway" (in Hermes that is the Telegram bridge), never bare "Hermes" in a chat (the main bot is named Hermes)
 /// and never "this machine" (on a phone that reads as the phone).
 nonisolated enum HostWord {
-    static let phrase = "the computer running Hermes"
-    static let sentence = "The computer running Hermes"
+    static let phrase = "the computer running Omni Agent"
+    static let sentence = "The computer running Omni Agent"
 
     /// [update-flow] The gateway in use by its name ("Studio"), so "too old" messages say "Update Hermes on Studio";
     /// set by AppModel when the gateway changes (nil: none, and the messages keep `phrase`).

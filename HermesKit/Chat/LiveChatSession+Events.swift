@@ -652,7 +652,7 @@ extension LiveChatSession {
                 // The stop never reached the turn: never drop a completed reply (§5.6 step 4).
                 AppLog.note("turn", "complete on \(lids): the stop never reached the turn; reply kept, \"Couldn't stop\" shown")
                 turn.interrupted = false
-                onNotice?("Couldn't stop — Hermes finished the reply.")
+                onNotice?("Couldn't stop — Omni Agent finished the reply.")
             } else {
                 // Extend-only, and only a real interrupted partial (04 §4.5 step 3): a stand-in's bare `complete`
                 // (or one racing the Stop) never adds a bubble the stored chat doesn't have.

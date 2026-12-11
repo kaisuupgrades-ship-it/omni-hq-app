@@ -203,7 +203,7 @@ extension LiveChatSession: ChatSessionMoreActions {
         let runtime = result["session_id"]?.nonEmptyString
         guard let stored = result["stored_session_id"]?.nonEmptyString ?? runtime else {
             AppLog.note("chat", "branch of \(logIds): answer had no session id")
-            throw MenusError("Hermes answered the branch in a shape this app doesn't read.")
+            throw MenusError("Your Omni Agent answered the branch in a shape this app doesn't read.")
         }
         AppLog.trace("chat", "branch of \(logIds) \(messageId == nil ? "(whole chat)" : "from \(AppLog.tag(messageId))"): new chat \(AppLog.tag(stored)) rt \(AppLog.tag(runtime))")
         return ChatBranchResult(storedId: stored, runtimeId: runtime)
@@ -302,7 +302,7 @@ extension LiveChatSession: ChatSessionMoreActions {
         settleFlags()
         changes.markState()
         scheduleFlush()
-        rewind.onFailed(reason.isEmpty ? "Hermes didn't accept the change." : reason)
+        rewind.onFailed(reason.isEmpty ? "Your Omni Agent didn't accept the change." : reason)
         return true
     }
 

@@ -26,9 +26,9 @@ struct BrowserTakeOverTests {
 
     @Test func eachReasonIsExplainedInPlainWords() throws {
         let expected: [String: String] = [
-            "real_profile": "Wren is set to use your real Chrome profile through Hermes’s own setting, so Omni doesn’t run its browser.",
-            "released": "Wren’s browser was turned off in its Hermes settings.",
-            "no_browser": "Wren doesn’t use a browser. Its browser tools are turned off in Hermes.",
+            "real_profile": "Wren is set to use your real Chrome profile through Omni Agent’s own setting, so Omni doesn’t run its browser.",
+            "released": "Wren’s browser was turned off in its Omni Agent settings.",
+            "no_browser": "Wren doesn’t use a browser. Its browser tools are turned off in your Omni Agent.",
             "remote": "Wren uses a browser on another computer, so Omni leaves it alone.",
             "camofox": "Wren browses through Camofox, so Omni leaves it alone.",
         ]

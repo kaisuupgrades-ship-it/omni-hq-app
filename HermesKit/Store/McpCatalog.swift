@@ -207,7 +207,7 @@ nonisolated enum McpCatalog {
         return nil
     }
     /// Hermes v1.0.0 removed the bundled MCP catalog (`GET /api/mcp/catalog` returns empty `entries`, `POST /api/mcp/catalog/install` returns `410 Gone`).
-    static let catalogRemovedReason = "The built-in MCP catalog was removed in Hermes v1.0.0. Add MCP servers directly using Add MCP Server."
+    static let catalogRemovedReason = "The built-in MCP catalog was removed in Omni Agent v1.0.0. Add MCP servers directly using Add MCP Server."
 
     static func isCatalogRemovedError(_ error: Error) -> Bool {
         (error as? HTTPError)?.status == 410

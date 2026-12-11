@@ -237,11 +237,11 @@ nonisolated enum CredentialPoolSupport {
     static func oauthSignInDetail(for providerId: String) -> String {
         switch poolKey(for: providerId) {
         case "anthropic":
-            "Signs in to another Claude Pro or Max subscription via Hermes’s built-in OAuth flow. When one account hits its 5-hour or weekly limit, Hermes jumps straight to the next."
+            "Signs in to another Claude Pro or Max subscription via Omni Agent’s built-in OAuth flow. When one account hits its 5-hour or weekly limit, Omni Agent jumps straight to the next."
         case "openai-codex":
-            "Signs in to another ChatGPT or Codex subscription. Hermes automatically switches when one hits a usage cap."
+            "Signs in to another ChatGPT or Codex subscription. Your Omni Agent automatically switches when one hits a usage cap."
         default:
-            "Signs in to another account in Hermes’s Terminal so it joins this provider’s automatic rotation."
+            "Signs in to another account in Omni Agent’s Terminal so it joins this provider’s automatic rotation."
         }
     }
 
@@ -312,7 +312,7 @@ nonisolated enum CredentialPoolSupport {
             return "Environment key (\(entry.source.dropFirst(4)))"
         }
         if src.contains("claude_code") { return "Claude Code login" }
-        if src.contains("hermes_pkce") { return "Hermes sign-in" }
+        if src.contains("hermes_pkce") { return "Your Omni Agent sign-in" }
         if src.contains("device_code") { return "Device sign-in" }
         if src.contains("openrouter_pkce") { return "Browser sign-in" }
         if src == "manual" { return entry.isOAuth ? "Added account" : "Added API key" }
@@ -423,11 +423,11 @@ nonisolated enum CredentialPoolSupport {
     static func sectionFooter(providerName: String, count: Int, hostPhrase: String) -> String {
         switch count {
         case 0:
-            return "Add accounts or API keys for \(providerName). With two or more, Hermes jumps to the next one automatically when one hits a limit."
+            return "Add accounts or API keys for \(providerName). With two or more, Omni Agent jumps to the next one automatically when one hits a limit."
         case 1:
-            return "Add a second \(providerName) account and Hermes will automatically jump to it if this one runs out. Stored on \(hostPhrase)."
+            return "Add a second \(providerName) account and your Omni Agent will automatically jump to it if this one runs out. Stored on \(hostPhrase)."
         default:
-            return "Hermes automatically jumps to the next healthy account if one hits a rate limit or quota. Stored on \(hostPhrase)."
+            return "Your Omni Agent automatically jumps to the next healthy account if one hits a rate limit or quota. Stored on \(hostPhrase)."
         }
     }
 }

@@ -61,7 +61,7 @@ struct ProjectRepositoryPage: View {
                 ForEach(choices.here, id: \.self) { folderChoice($0) }
                 if !choices.elsewhere.isEmpty { otherFolders }
             } header: { HQSectionLabel { Text("Folder") } } footer: { HQSectionFooter {
-                Text("The git repository on the computer running Hermes that this project’s chats work in. Each chat’s mark is read from the branches it made there.")
+                Text("The git repository on the computer running Omni Agent that this project’s chats work in. Each chat’s mark is read from the branches it made there.")
             } }
             Section {
                 TextField("Public Repository", text: $publicRepo, prompt: Text("owner/repo or a GitHub link"))
@@ -272,7 +272,7 @@ struct ProjectRepositoryPage: View {
                 statusNote = "Linked to \(SessionStore.folderName(saved.path)) (\(saved.main)). Checking pull requests…"
                 Haptics.play(.success)
             } catch SessionPRRepoError.notARepository {
-                problem = "That folder isn’t a git repository on the computer running Hermes."
+                problem = "That folder isn’t a git repository on the computer running Omni Agent."
             } catch SessionPRRepoError.invalidPublicRepo {
                 problemField = .publicRepository
                 problem = "Write the public repository as owner/repo."

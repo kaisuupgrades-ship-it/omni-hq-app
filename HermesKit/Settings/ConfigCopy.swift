@@ -97,10 +97,10 @@ nonisolated enum ConfigCopy {
         "desktop.repo_scan_roots": "Folders to scan. Leave empty to scan the home folder.",
         "desktop.repo_scan_exclude_paths": "Folders (and everything in them) to skip during repository discovery.",
         // Mac polish #132: its list's own choice, not "Leave it blank".
-        "timezone": "The time zone Hermes works in. Choose System Default to use the time zone of \(HostWord.phrase).",
-        "browser.use_real_profile": "Local browsing uses your real logins. Hermes copies your default browser’s profile (cookies, logins, preferences) into a managed snapshot and drives it with its own Chromium; your live profile is never opened directly. Only Chromium browsers (Chrome, Edge, Brave, Chromium) are supported. Off by default.",
+        "timezone": "The time zone Omni Agent works in. Choose System Default to use the time zone of \(HostWord.phrase).",
+        "browser.use_real_profile": "Local browsing uses your real logins. Your Omni Agent copies your default browser’s profile (cookies, logins, preferences) into a managed snapshot and drives it with its own Chromium; your live profile is never opened directly. Only Chromium browsers (Chrome, Edge, Brave, Chromium) are supported. Off by default.",
         "agent.image_input_mode": "How image attachments are sent to the model.",
-        "agent.max_turns": "The most tool-calling steps Hermes takes before it stops a run.",
+        "agent.max_turns": "The most tool-calling steps Omni Agent takes before it stops a run.",
         "agent.reasoning_effort": "How hard the model thinks before it answers, for models that support it.",
         "terminal.cwd": "Default project folder for tool and terminal work.",
         "terminal.persistent_shell": "Keep shell state between commands when the backend supports it.",
@@ -110,15 +110,15 @@ nonisolated enum ConfigCopy {
         "terminal.modal_image": "Image used when the execution backend is Modal.",
         "terminal.daytona_image": "Image used when the execution backend is Daytona.",
         "code_execution.mode": "How strictly code execution is scoped to the current project.",
-        "file_read_max_chars": "The most characters Hermes reads from a file in one request.",
-        "approvals.mode": "How Hermes handles commands that need your approval.",
+        "file_read_max_chars": "The most characters Omni Agent reads from a file in one request.",
+        "approvals.mode": "How Omni Agent handles commands that need your approval.",
         "approvals.timeout": "How long approval prompts wait before timing out.",
         "agent.clarify_timeout": "How long the bot waits for your answers to its questions before it moves on. 0 waits until you answer.",
         "security.redact_secrets": "Hide detected secrets from what the model sees, when possible.",
         "checkpoints.enabled": "Create rollback snapshots before file edits.",
         "memory.memory_enabled": "Save lasting memories that can help future chats.",
         "memory.user_profile_enabled": "Keep a compact profile of your preferences.",
-        "context.engine": "How Hermes manages long conversations near the context limit.",
+        "context.engine": "How Omni Agent manages long conversations near the context limit.",
         "compression.enabled": "Summarize older context when conversations get large.",
         "compression.codex_gpt55_autoraise": "For models you use through a ChatGPT sign-in that allow it, wait until a chat is 85% full before summarizing it.",
         "auxiliary.compression.timeout": "How long to wait for the compression model on each call. Raise it for slow local models.",
@@ -126,7 +126,7 @@ nonisolated enum ConfigCopy {
         // "normal or fast", "(blank: the main model)"); these say the same in plain words.
         "agent.service_tier": "Answers sooner on providers that offer it, and may cost more.",   // Mac polish #133: the choices read Off and On now, not Fast
         "agent.tool_use_enforcement": "Push models to call tools instead of describing what they would do.",
-        "memory.memory_char_limit": "How much Hermes’s saved memories can hold.",
+        "memory.memory_char_limit": "How much Omni Agent’s saved memories can hold.",
         "memory.user_char_limit": "How much your profile can hold.",
         // Round 2 (#59, #100): the unit and default are the field's own (ConfigUnits), so the help doesn't repeat
         // them; "Enabled toolsets." and "Seconds before a command is stopped." were the gateway's words.

@@ -441,10 +441,10 @@ enum UIImageForTests {
         update.step(.restart, .active, detail: AddOnUpdate.youRestart)
         update.watch(true)
         update.end(.yours)
-        #expect(update.headline == "Restart Hermes to Finish" && update.showsSteps && update.hasAction && update.busy)
+        #expect(update.headline == "Restart Omni Agent to Finish" && update.showsSteps && update.hasAction && update.busy)
         #expect(update.steps.first { $0.id == .restart }?.state == .active, "the restart is still open")
         #expect(update.steps.first { $0.id == .restart }?.detail == AddOnUpdate.youRestart)
-        #expect(update.rowStatus == "Restart Hermes to Finish", "Settings' row says what is left")
+        #expect(update.rowStatus == "Restart Omni Agent to Finish", "Settings' row says what is left")
         let line = try #require(update.line)
         #expect(line.hasPrefix("The add-on is installed.") && line.contains("hermes dashboard or hermes serve") && !line.contains("chat"))
         #expect(AddOnUpdate.line(.yours, bot: "Hermes", addOns: .both).hasPrefix("Both add-ons are installed."))
@@ -461,7 +461,7 @@ enum UIImageForTests {
 
         #expect(AddOnUpdate.askInstead("Ivy") == "Ask Ivy Instead")
         #expect(AddOnUpdate.byHandNote("Ivy", on: false).contains("Ivy restarts it") && !AddOnUpdate.byHandNote("Ivy", on: true).contains("Ivy"))
-        #expect(PushSetupOffer.restartNote(bot: "Ivy", byHand: true) == "Then you restart Hermes on its computer, and the app finishes once it’s back.")
+        #expect(PushSetupOffer.restartNote(bot: "Ivy", byHand: true) == "Then you restart Omni Agent on its computer, and the app finishes once it’s back.")
         #expect(PushSetupOffer.restartNote(bot: "Ivy").contains("Ivy’s chat opens"))
         #expect(!AddOnUpdate.notRestartedReason.contains("chat"))
         // The watch: every 3 s, then every 20 s, then once a minute for the rest of the day.
@@ -478,7 +478,7 @@ enum UIImageForTests {
         #expect(!update.busy && update.rowStatus == nil)
         update.found(setUp: false, why: AddOnReminder.footer(.outdated), bot: "Hermes", both: false)
         #expect(update.steps.map(\.id) == [.check, .install, .restart, .verify])
-        #expect(update.steps.map(\.title) == ["Check Hermes", "Install the update", "Restart Hermes", "Check it’s on"])
+        #expect(update.steps.map(\.title) == ["Check Omni Agent", "Install the update", "Restart Omni Agent", "Check it’s on"])
         #expect(update.steps.first?.state == .done && update.steps.dropFirst().allSatisfy { $0.state == .waiting })
         #expect(update.steps.first { $0.id == .restart }?.detail == AddOnUpdate.restartPlan("Hermes"), "the question says the bot's chat opens")
         for need in [AddOnReminder.Need.missing, .outdated, .bots(["Finance", "Gym"])] {
@@ -497,13 +497,13 @@ enum UIImageForTests {
         #expect(update.rowStatus == "Install the update: Finance · 4 of 11")
         update.step(.install, .done)
         update.step(.restart, .active, detail: AddOnUpdate.botRestarts("Hermes"))
-        #expect(update.headline == "Restarting Hermes…" && update.showsSteps && !update.hasAction)
+        #expect(update.headline == "Restarting Omni Agent…" && update.showsSteps && !update.hasAction)
         #expect(update.steps.first { $0.id == .install }?.detail == nil, "a finished step drops its note")
 
         // Four minutes and no restart: the sheet says so, the restart keeps its spinner, the app keeps watching.
         update.watch(true)
         update.end(.slow)
-        #expect(update.busy && update.hasAction && update.headline == "Hermes Hasn’t Restarted Yet")
+        #expect(update.busy && update.hasAction && update.headline == "Omni Agent Hasn’t Restarted Yet")
         #expect(update.steps.first { $0.id == .restart }?.state == .active)
         update.sheetClosed()
         #expect(update.phase == .ended(.slow), "closing a slow sheet leaves the watch going")

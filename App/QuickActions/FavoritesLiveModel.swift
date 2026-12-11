@@ -314,7 +314,7 @@ final class FavoritesLiveModel {
         guard let center = (MainTabController.current?.services as? AppModel)?.serverRequests else { return [] }
         return center.allOpenPrompts().compactMap { summary in
             let b = summary.profile.flatMap { bot($0) }
-            let name = b?.name ?? summary.profile.map { botName($0) } ?? "Hermes"
+            let name = b?.name ?? summary.profile.map { botName($0) } ?? "Omni Agent"
             if let approval = summary.approval {
                 let text = approval.showsDescription && !approval.description.isEmpty ? approval.description : approval.command
                 return ApprovalItem(
@@ -755,7 +755,7 @@ final class FavoritesLiveModel {
             ticking: tickingTasks
         )
         let frame = TasksWidgetWriter.frame(view, input: input, botName: { [weak self] profile in
-            self?.botName(profile) ?? (profile ?? "Hermes")
+            self?.botName(profile) ?? (profile ?? "Omni Agent")
         }, at: Date())
         return (name, view, frame)
     }
@@ -1199,7 +1199,7 @@ final class FavoritesLiveModel {
             } else if case .ready = proactivityByProfile[profile] {
                 // Keep the last cached snapshot when a background refresh transiently fails.
             } else {
-                let next = ProactivityPhase.failed(ProactivityBetaAPI.errorWords(error, fallback: "Couldn’t reach Hermes."))
+                let next = ProactivityPhase.failed(ProactivityBetaAPI.errorWords(error, fallback: "Couldn’t reach Omni Agent."))
                 let changed = proactivityByProfile[profile] != next
                 proactivityByProfile[profile] = next
                 if changed { bump() }

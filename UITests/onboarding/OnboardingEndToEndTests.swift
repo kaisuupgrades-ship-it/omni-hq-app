@@ -25,40 +25,40 @@ final class OnboardingEndToEndTests: XCTestCase {
     @MainActor func testO01_WelcomeAndFirstSteps() throws {
         launch()
         XCTAssertTrue(app.staticTexts["onboarding.welcome"].waitForExistence(timeout: 15), "a clean first run starts on the welcome")
-        XCTAssertEqual(app.staticTexts["onboarding.welcome"].label, "Your Hermes, wherever you are.")
-        for text in ["Hermes stays on your computer.", "HQ connects your iPhone to it.", "Only you can get in.", "HQ never stores your password."] {
+        XCTAssertEqual(app.staticTexts["onboarding.welcome"].label, "Your Omni Agent, wherever you are.")
+        for text in ["Sign in once.", "Omni connects your iPhone to them.", "Private to you.", "Omni never stores your password."] {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists, text)
         }
         XCTAssertFalse(app.textFields["sign-in-address"].exists, "no form yet")
         XCTAssertFalse(app.navigationBars.buttons.firstMatch.exists, "nothing to go back to")
-        XCTAssertEqual(app.buttons["onboarding.welcome.start"].label, "Get Started")
-        XCTAssertEqual(app.buttons["onboarding.welcome.address"].label, "I Already Have an Address")
+        XCTAssertEqual(app.buttons["onboarding.welcome.omni"].label, "Sign in with Omni")
+        XCTAssertFalse(app.buttons["onboarding.welcome.address"].exists, "one button on the welcome")
         shot("01-welcome")
 
-        // Get Started asks one plain question: a row per answer, nothing else.
-        app.buttons["onboarding.welcome.start"].tap()
+        // The long press's Set Up My Own Agent asks one plain question: a row per answer, nothing else.
+        tap("onboarding.welcome.start")
         XCTAssertTrue(heading("onboarding.start").waitForExistence(timeout: 5))
-        XCTAssertEqual(heading("onboarding.start").label, "Where is your Hermes?")
-        for (id, title) in [("computer", "On my computer"), ("cloud", "On Hermes Cloud"), ("none", "I don’t have Hermes yet")] {
+        XCTAssertEqual(heading("onboarding.start").label, "Where is your Omni Agent?")
+        for (id, title) in [("computer", "On my computer"), ("cloud", "On Nous Portal"), ("none", "I don’t have Omni Agent yet")] {
             XCTAssertTrue(app.buttons["onboarding.start.\(id)"].label.hasPrefix(title), "\(id): \(app.buttons["onboarding.start.\(id)"].label)")
         }
         XCTAssertFalse(text(containing: "Tailscale").exists, "no jargon before a path is picked")
         shot("01-start")
         tap("onboarding.start.computer")
         XCTAssertTrue(heading("onboarding.hermes").waitForExistence(timeout: 5))
-        XCTAssertEqual(heading("onboarding.hermes").label, "Let Hermes set it up.")
+        XCTAssertEqual(heading("onboarding.hermes").label, "Let Omni Agent set it up.")
         XCTAssertTrue(app.buttons["onboarding.hermes.copy"].isHittable && app.buttons["onboarding.hermes.have-address"].isHittable
                       && app.buttons["onboarding.hermes.myself"].isHittable, "the message and both ways on show without scrolling")
         back()
         XCTAssertTrue(heading("onboarding.start").waitForExistence(timeout: 5), "Back returns to the question")
         back()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5), "Back returns to the welcome")
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5), "Back returns to the welcome")
 
-        app.buttons["onboarding.welcome.address"].tap()
+        tap("onboarding.welcome.address")
         XCTAssertTrue(app.textFields["sign-in-address"].waitForExistence(timeout: 5), "the form")
         XCTAssertEqual(app.buttons["sign-in-help"].label, "Need help connecting?")
         back()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5))
         assertNothingForbidden()
     }
 
@@ -72,7 +72,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         tap("sign-in-help")                                           // pops back to "Let Hermes set it up"
         XCTAssertTrue(heading("onboarding.hermes").waitForExistence(timeout: 5))
         back(); back()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5), "two Backs from the message: the question, the welcome")
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5), "two Backs from the message: the question, the welcome")
 
         // The long way: hermes → where → mac 1, 2, 3 → form → help → hermes; two Backs are the welcome (no duplicates under it).
         start(); tap("onboarding.hermes.myself"); tap("onboarding.where.mac")
@@ -81,7 +81,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         tap("sign-in-help")
         XCTAssertTrue(heading("onboarding.hermes").waitForExistence(timeout: 5))
         back(); back()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5))
 
         // The edge swipe goes back one screen, like Back.
         start(); tap("onboarding.hermes.myself")
@@ -102,7 +102,7 @@ final class OnboardingEndToEndTests: XCTestCase {
             tap("sign-in-help")
         }
         back(); back()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5), "no leaked screens under the guide")
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5), "no leaked screens under the guide")
     }
 
     // MARK: - O03 Where does Hermes run?
@@ -111,7 +111,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         let out = guideOut()
         launch(["-HQDebugGuideOut", out, "-HQDebugGuideFail", "open"])
         start(); tap("onboarding.hermes.myself")
-        XCTAssertEqual(heading("onboarding.where").label, "Which computer runs Hermes?")
+        XCTAssertEqual(heading("onboarding.where").label, "Which computer runs Omni Agent?")
         XCTAssertEqual(app.navigationBars.staticTexts.firstMatch.label, "Set it up yourself", "the small title on the bar row")
         let rows = ["mac": "On a Mac", "linux": "On Linux or a server", "windows": "On Windows"]
         for (id, title) in rows {
@@ -129,8 +129,8 @@ final class OnboardingEndToEndTests: XCTestCase {
         // the docs; with opening made to fail, the line says where to go by hand.
         back(); back()
         tap("onboarding.start.none")
-        XCTAssertEqual(heading("onboarding.get-hermes").label, "Get Hermes first.")
-        XCTAssertTrue(app.buttons["onboarding.get-hermes.cloud"].label.hasPrefix("Start one on Hermes Cloud"))
+        XCTAssertEqual(heading("onboarding.get-hermes").label, "Get Omni Agent first.")
+        XCTAssertTrue(app.buttons["onboarding.get-hermes.cloud"].label.hasPrefix("Start one on Nous Portal"))
         XCTAssertTrue(app.buttons["onboarding.get-hermes.install"].label.hasPrefix("Install it on a computer"))
         shot("03-get-hermes")
         tap("onboarding.get-hermes.install")
@@ -141,7 +141,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         shot("03-get-hermes-link-error")
         // Installed: the way on is a button here, not a trip back.
         XCTAssertTrue(text(containing: "Nous credit").exists || text(containing: "Nous account").exists || app.buttons["onboarding.get-hermes.cloud"].label.contains("Nous"), "the cost is said on the row")
-        XCTAssertEqual(app.buttons["onboarding.get-hermes.installed"].label, "I’ve Installed Hermes")
+        XCTAssertEqual(app.buttons["onboarding.get-hermes.installed"].label, "I’ve Installed Omni Agent")
         tap("onboarding.get-hermes.installed")
         XCTAssertTrue(heading("onboarding.hermes").waitForExistence(timeout: 5), "on to the setup message")
         back(); back()
@@ -160,7 +160,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         tap("onboarding.hermes.copy")
         let status = app.staticTexts["onboarding.hermes.status"]
         XCTAssertTrue(status.waitForExistence(timeout: 5))
-        XCTAssertEqual(status.label, "Copied. Paste it into your chat with Hermes.")
+        XCTAssertEqual(status.label, "Copied. Paste it into your chat with your Omni Agent.")
         let copied = read(out, "copy.txt") ?? ""
         XCTAssertTrue(copied.hasPrefix("Please connect this computer to HQ, the iPhone app for Hermes"), copied)
         XCTAssertTrue(copied.contains("curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh -s -- --agent"))
@@ -190,7 +190,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         // STRESS 3 (short): Copy twenty times fast: one line, the pasteboard text unchanged.
         reveal(app.buttons["onboarding.hermes.copy"])
         for _ in 0..<20 { app.buttons["onboarding.hermes.copy"].tap() }
-        XCTAssertEqual(app.staticTexts["onboarding.hermes.status"].label, "Copied. Paste it into your chat with Hermes.")
+        XCTAssertEqual(app.staticTexts["onboarding.hermes.status"].label, "Copied. Paste it into your chat with your Omni Agent.")
         XCTAssertEqual(read(out, "copy.txt"), copied)
         XCTAssertEqual(app.staticTexts.matching(identifier: "onboarding.hermes.status").count, 1)
     }
@@ -279,15 +279,15 @@ final class OnboardingEndToEndTests: XCTestCase {
         start(); tap("onboarding.hermes.myself"); tap("onboarding.where.windows")
         XCTAssertEqual(heading("onboarding.other-1").label, "Install Tailscale on both.")
         XCTAssertEqual(app.navigationBars.staticTexts.firstMatch.label, "Step 1 of 2")
-        XCTAssertTrue(text(containing: "Tailscale is a free app that privately links this iPhone and the computer running Hermes").exists)
+        XCTAssertTrue(text(containing: "Tailscale is a free app that privately links this iPhone and the computer running Omni Agent").exists)
         XCTAssertEqual(app.buttons["onboarding.other-1.get-tailscale"].label, "Get Tailscale")
         shot("07-other-1")
         tap("onboarding.other-1.next")
-        XCTAssertEqual(heading("onboarding.other-2").label, "Let Hermes do the setup.")
+        XCTAssertEqual(heading("onboarding.other-2").label, "Let Omni Agent do the setup.")
         shot("07-other-2")
         tap("onboarding.other-2.copy")
         XCTAssertTrue(app.staticTexts["onboarding.other-2.status"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["onboarding.other-2.status"].label, "Copied. Paste it into a chat with Hermes on that computer.")
+        XCTAssertEqual(app.staticTexts["onboarding.other-2.status"].label, "Copied. Paste it into a chat with your Omni Agent on that computer.")
         let prompt = read(out, "copy.txt") ?? ""
         XCTAssertTrue(prompt.contains("HERMES_DASHBOARD_BASIC_AUTH_USERNAME=") && prompt.contains("tailscale serve --bg 9119"), prompt)
         let show = app.buttons["onboarding.other-2.show-message"]
@@ -301,7 +301,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         reveal(myself)
         myself.tap()
         XCTAssertEqual(heading("onboarding.manual").label, "Set it up yourself.")
-        XCTAssertEqual(app.navigationBars.staticTexts.firstMatch.label, "Without Hermes’s help")
+        XCTAssertEqual(app.navigationBars.staticTexts.firstMatch.label, "Without Omni Agent’s help")
         shot("07-manual")
         tap("onboarding.manual.copy-all")
         XCTAssertTrue(app.staticTexts["onboarding.manual.status"].waitForExistence(timeout: 5))
@@ -373,8 +373,8 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(help.waitForExistence(timeout: 5))
         XCTAssertEqual(help.label, "Need help connecting?")
         // The web's heading and first lead for the form inside the flow (D36).
-        XCTAssertEqual(app.staticTexts["sign-in-heading"].label, "Sign in to Hermes.")
-        XCTAssertTrue(app.staticTexts["Paste or type the address of your Hermes, then sign in."].exists, "the lead before an address is typed")
+        XCTAssertEqual(app.staticTexts["sign-in-heading"].label, "Sign in to your Omni Agent.")
+        XCTAssertTrue(app.staticTexts["Paste or type the address of your Omni Agent, then sign in."].exists, "the lead before an address is typed")
         shot("09-form-first-run")
         XCTAssertTrue(app.buttons["sign-in-paste"].exists, "Paste, while the address is empty")
         help.tap()
@@ -393,8 +393,8 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(botsShow(), "signed in")
         openAddGateway()
         XCTAssertTrue(app.buttons["add-gateway.cancel"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons["onboarding.welcome.start"].exists, "the sheet has no welcome")
-        XCTAssertEqual(app.staticTexts["sign-in-heading"].label, "Add another Hermes.", "the heading when adding one (UX study #24)")
+        XCTAssertFalse(app.buttons["onboarding.welcome.omni"].exists, "the sheet has no welcome")
+        XCTAssertEqual(app.staticTexts["sign-in-heading"].label, "Add another Omni Agent.", "the heading when adding one (UX study #24)")
         let sheetHelp = app.buttons["sign-in-help"]
         reveal(sheetHelp)
         shot("09-add-gateway-form")
@@ -450,10 +450,10 @@ final class OnboardingEndToEndTests: XCTestCase {
         signIn(a)
         let title = app.staticTexts["update-hermes.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 20), "an older gateway shows the Update screen before the app")
-        XCTAssertEqual(title.label, "Update Hermes")
+        XCTAssertEqual(title.label, "Update Omni Agent")
         XCTAssertFalse(app.tabBars.firstMatch.exists, "the app is not on show yet")
         XCTAssertEqual(app.staticTexts["update-hermes.recovery"].label,
-                       "HQ needs a newer version of Hermes than the computer running Hermes has, and parts of the app won’t work until it’s updated. On the computer running Hermes, run “hermes update”, then check again.")
+                       "HQ needs a newer version of Hermes than the computer running Omni Agent has, and parts of the app won’t work until it’s updated. On the computer running Omni Agent, run “hermes update”, then check again.")
         XCTAssertEqual(app.staticTexts["update-hermes.release"].label, "Hermes 0.13.0 · released 2026.9.20")
         XCTAssertEqual(app.staticTexts["update-hermes.name"].label, "Your Gateway")
         XCTAssertEqual(app.buttons["update-hermes.check"].label, "Check Again")
@@ -485,7 +485,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         shot("11-update-checking")
         XCTAssertTrue(waitUntil(timeout: 12) { status.label == "Still the older version. An update can take a few minutes." }, status.label)
         XCTAssertEqual(app.staticTexts["update-hermes.release"].label, "Hermes 0.13.1 · released 2026.9.20", "the card shows what the gateway reports now")
-        XCTAssertTrue(app.staticTexts["update-hermes.recovery"].label.hasSuffix("Update Hermes on the computer running Hermes the way it was installed, then check again."),
+        XCTAssertTrue(app.staticTexts["update-hermes.recovery"].label.hasSuffix("Update Omni Agent on the computer running Omni Agent the way it was installed, then check again."),
                       "the recovery line for a gateway that cannot update itself: \(app.staticTexts["update-hermes.recovery"].label)")
         shot("11-update-still-older")
 
@@ -593,7 +593,7 @@ final class OnboardingEndToEndTests: XCTestCase {
                 // While the form is busy (signed in, the check still out), a swipe back from the content moves nothing.
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
-                XCTAssertFalse(app.buttons["onboarding.welcome.start"].exists, "a busy form is not swiped back to the welcome")
+                XCTAssertFalse(app.buttons["onboarding.welcome.omni"].exists, "a busy form is not swiped back to the welcome")
                 XCTAssertTrue(app.textFields["sign-in-address"].exists || app.cells["bot-row-ivy"].exists, "the form stays until the app shows")
             }
             XCTAssertTrue(botsShow(timeout: 25), "\(name): straight into the app")
@@ -754,9 +754,9 @@ final class OnboardingEndToEndTests: XCTestCase {
 
     @MainActor func testO16_LargestTypeWalk() throws {
         launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 15))
         shot("16-xxxl-welcome")
-        reach("onboarding.welcome.start")
+        reach("onboarding.welcome.omni")
         shot("16-xxxl-welcome-end")
         tap("onboarding.welcome.start")
         shot("16-xxxl-start")
@@ -812,7 +812,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0", "off at first")
         XCTAssertTrue(text(containing: "Tailscale runs only on that computer").exists)
-        XCTAssertTrue(text(containing: "Hermes on Windows? Tap Set It Up Myself.").exists)
+        XCTAssertTrue(text(containing: "Your Omni Agent on Windows? Tap Set It Up Myself.").exists)
         reveal(toggle)                                                // last on the page: for the few who need it
         app.swipeUp(velocity: .slow)                                  // clear of the pinned buttons
         toggle.tap()
@@ -872,9 +872,9 @@ final class OnboardingEndToEndTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.textFields["sign-in-address"].waitForExistence(timeout: 15), "plain launch: the form, as every other suite expects")
         XCTAssertTrue(app.buttons["sign-in-help"].exists)
-        XCTAssertEqual(app.staticTexts["sign-in-heading"].label, "Sign in to Hermes.")
+        XCTAssertEqual(app.staticTexts["sign-in-heading"].label, "Sign in to your Omni Agent.")
         back()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5), "the welcome is one Back away")
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5), "the welcome is one Back away")
         tap("onboarding.welcome.address")
         signIn(a)
         XCTAssertTrue(botsShow())
@@ -885,14 +885,14 @@ final class OnboardingEndToEndTests: XCTestCase {
         app.launchArguments = ["-HQDebugWelcome", "YES", "-HQDebugNoDrag", "YES"] + appearance
         app.launch()
         XCTAssertTrue(botsShow(timeout: 20) || app.textFields["sign-in-address"].waitForExistence(timeout: 5), "never the welcome again")
-        XCTAssertFalse(app.buttons["onboarding.welcome.start"].exists)
+        XCTAssertFalse(app.buttons["onboarding.welcome.omni"].exists)
     }
 
     // MARK: - O18 the guide opens at once
 
     @MainActor func testO18_GuideOpensAtOnce() throws {
         launch()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 15))
         // No loading state between a tap and the next screen: the heading is there on the first look after the push.
         let steps: [(String, String)] = [("onboarding.welcome.start", "onboarding.start"), ("onboarding.start.computer", "onboarding.hermes"),
                                          ("onboarding.hermes.myself", "onboarding.where"),
@@ -935,7 +935,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(address.waitForExistence(timeout: 8), "the form in a sheet")
         XCTAssertEqual(address.value as? String, a.url, "the last gateway's address is filled in")
         XCTAssertTrue(app.buttons["offline.sign-in.cancel"].exists)
-        XCTAssertFalse(app.buttons["onboarding.welcome.start"].exists, "the sheet has no welcome")
+        XCTAssertFalse(app.buttons["onboarding.welcome.omni"].exists, "the sheet has no welcome")
         shot("19-offline-sheet-form")
 
         // The guide inside the sheet, with the sheet's Cancel on every page; a walk and back, twenty times (STRESS 37).
@@ -970,7 +970,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(waitUntil(timeout: 10) { address.exists && (address.value as? String) == "https://example-mac.example.com" },
                       "the link lands in the sheet's form: \(String(describing: address.exists ? address.value : nil))")
         XCTAssertTrue(app.buttons["offline.sign-in.cancel"].exists, "still the sheet")
-        XCTAssertFalse(app.buttons["onboarding.welcome.start"].exists, "no rebuilt root")
+        XCTAssertFalse(app.buttons["onboarding.welcome.omni"].exists, "no rebuilt root")
         shot("19-offline-sheet-link")
         XCTAssertEqual(el("offline.title").label, "Can’t Open Your Saved Sign-In", "one sheet, the same screen underneath")
 
@@ -1017,7 +1017,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         var sawForm = false
         let shown = waitUntil(timeout: 40) {
             self.dismissSavePassword()
-            if self.app.textFields["sign-in-address"].exists || self.app.buttons["onboarding.welcome.start"].exists { sawForm = true }
+            if self.app.textFields["sign-in-address"].exists || self.app.buttons["onboarding.welcome.omni"].exists { sawForm = true }
             return self.app.cells["bot-row-ivy"].exists
         }
         XCTAssertTrue(shown, "then the app")
@@ -1062,13 +1062,13 @@ final class OnboardingEndToEndTests: XCTestCase {
     @MainActor func testO21_PadWalk() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "an iPad simulator only")
         launch()
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 20))
         let window = app.windows.firstMatch.frame
         func column(_ element: XCUIElement, _ what: String) {
             XCTAssertLessThanOrEqual(element.frame.width, 441, "\(what): the column is capped at 440 pt")
             XCTAssertEqual(element.frame.midX, window.midX, accuracy: 2, "\(what): centred")
         }
-        column(app.buttons["onboarding.welcome.start"], "welcome")
+        column(app.buttons["onboarding.welcome.omni"], "welcome")
         XCTAssertTrue(text(containing: "your iPad").exists, "the welcome says iPad")
         XCTAssertFalse(text(containing: "your iPhone").exists)
         shot("21-pad-welcome")
@@ -1150,7 +1150,7 @@ final class OnboardingEndToEndTests: XCTestCase {
 
     @MainActor func testO23_AccessibilityAndSkinLooks() throws {
         launch(["-HQA11yReduceMotion", "YES", "-HQA11yContrast", "YES", "-HQA11yBoldText", "YES"])
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 15))
         shot("23-a11y-welcome")
         start(); tap("onboarding.hermes.myself"); tap("onboarding.where.mac")
         shot("23-a11y-mac-1")
@@ -1177,7 +1177,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         // A Desktop Look skin: the welcome, the guide and the form take its colours and typeface like the rest of the app.
         try a.control("/__onboarding/reset", [:])
         launch(["-HQDebugSkin", "midnight", "-HQDebugDesktopLook", "YES"])
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 15))
         shot("23-skin-welcome")
         start(); tap("onboarding.hermes.myself"); tap("onboarding.where.mac"); tap("onboarding.mac-1.next")
         XCTAssertTrue(heading("onboarding.mac-2").waitForExistence(timeout: 5))
@@ -1284,7 +1284,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         launch()
         tap("onboarding.welcome.start")
         XCTAssertTrue(heading("onboarding.start").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["onboarding.start.cloud"].label.hasPrefix("On Hermes Cloud"), app.buttons["onboarding.start.cloud"].label)
+        XCTAssertTrue(app.buttons["onboarding.start.cloud"].label.hasPrefix("On Nous Portal"), app.buttons["onboarding.start.cloud"].label)
         shot("27-start-cloud-row")
         tap("onboarding.start.cloud")
         XCTAssertTrue(app.buttons["Continue with Nous"].waitForExistence(timeout: 10), "Hermes Cloud, at Continue with Nous")
@@ -1347,6 +1347,7 @@ final class OnboardingEndToEndTests: XCTestCase {
 
     /// Taps a button by identifier, scrolling it into reach first.
     @MainActor func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        openWelcomeMenu(for: id, in: app)
         let button = app.buttons[id]
         XCTAssertTrue(button.waitForExistence(timeout: 8), "\(id) shows", file: file, line: line)
         reveal(button)

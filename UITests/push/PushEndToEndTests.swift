@@ -229,7 +229,7 @@ final class PushEndToEndTests: XCTestCase {
         let offer = updateSheetAsks()
         XCTAssertTrue(offer.exists, "the setup offer shows")
         offer.tap()
-        XCTAssertTrue(waitUntil(timeout: 15) { self.headline() == "Update Hermes First" }, "a Hermes too old for plugins is told plainly: \(headline())")
+        XCTAssertTrue(waitUntil(timeout: 15) { self.headline() == "Update Omni Agent First" }, "a Hermes too old for plugins is told plainly: \(headline())")
         attach("setup-too-old")
         closeUpdateSheet()
         XCTAssertFalse(app.textViews["composer.text"].exists, "no chat opened: nothing goes to the bot")
@@ -242,13 +242,13 @@ final class PushEndToEndTests: XCTestCase {
         updateSheetAsks().tap()
         XCTAssertTrue(app.textViews["composer.text"].waitForExistence(timeout: 30), "the main bot's chat opens for the restart")
         // [setup-browser] A first setup puts Watch Browser's add-on in too, so the one restart loads both.
-        XCTAssertTrue(chatShows("Restart Hermes so the").waitForExistence(timeout: 10), "only the restart is asked")
+        XCTAssertTrue(chatShows("Restart Omni Agent so the").waitForExistence(timeout: 10), "only the restart is asked")
         // (The full install request may still be in this chat from test1: the stand-in gateway keeps its messages, so
         // "only the restart" is the restart title above plus the manager's install below.)
         let install = ((state()["manage"] as? [[String: Any]]) ?? []).first { ($0["action"] as? String) == "install" }
         XCTAssertEqual(install?["identifier"] as? String, "mrcharlesiv/hermes-hq-plugins/hermes-hq-push")
         XCTAssertEqual(install?["enable"] as? Bool, true)
-        XCTAssertTrue(waitUntil(timeout: 10) { self.headline() == "Restarting Hermes…" }, "the sheet stays over the chat: \(headline())")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.headline() == "Restarting Omni Agent…" }, "the sheet stays over the chat: \(headline())")
         attach("setup-restart-asked")
 
         // [addon-progress] Hidden while it waits, a tap on Settings' row brings the same sheet back (it used to buzz
@@ -266,7 +266,7 @@ final class PushEndToEndTests: XCTestCase {
         XCTAssertTrue(row.label.contains("Updating Add-on"), row.label)
         attach("setup-restart-row")
         row.tap()
-        XCTAssertTrue(waitUntil(timeout: 5) { self.headline() == "Restarting Hermes…" }, "the second tap shows the sheet again: \(headline())")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.headline() == "Restarting Omni Agent…" }, "the second tap shows the sheet again: \(headline())")
         attach("setup-restart-second-tap")
         try account.control("/__fixture/push", ["plugin": "ready"])   // Hermes is back with the add-on
         XCTAssertTrue(waitUntil(timeout: 15) { self.headline().hasSuffix("Is On") || self.headline().hasSuffix("Are On") || self.headline() == "Add-on Set Up" },
@@ -303,7 +303,7 @@ final class PushEndToEndTests: XCTestCase {
         XCTAssertTrue(waitUntil(timeout: 5) { (self.app.switches["addon-update.restart-choice"].value as? String) == "1" }, "the switch is on")
         attach("manual-restart-chosen")
         updateSheetAsks().tap()
-        XCTAssertTrue(waitUntil(timeout: 40) { self.headline() == "Restart Hermes to Finish" }, "installed, the restart is the owner's: \(headline())")
+        XCTAssertTrue(waitUntil(timeout: 40) { self.headline() == "Restart Omni Agent to Finish" }, "installed, the restart is the owner's: \(headline())")
         XCTAssertFalse(app.textViews["composer.text"].exists, "no chat opened: nothing goes to the bot")
         XCTAssertTrue(app.buttons["addon-update.ask-bot"].exists, "the bot can still be asked")
         let install = ((state()["manage"] as? [[String: Any]]) ?? []).first { ($0["action"] as? String) == "install" }

@@ -310,7 +310,7 @@ nonisolated enum TileJobs {
     /// [tiles-v2] Prompt asking the bot to attach a scheduled refresh job to an existing static pinned tile.
     static func schedulePrompt(path: String, name: String, frequency: Frequency) -> String {
         """
-        Keep my Hermes HQ Dashboard tile “\(name)” (\(path)) up to date automatically \(frequency.short) \
+        Keep my Omni Dashboard tile “\(name)” (\(path)) up to date automatically \(frequency.short) \
         (cron: \(frequency.cron)).
 
         Use the hermes-hq-push:dashboard-tile skill (open it with skill_view first). Create a scheduled job that \
@@ -335,7 +335,7 @@ nonisolated enum TileJobs {
         let sizeLine = size.map { " Design it to look great especially at \($0.shapeWords)." } ?? ""
         let scheduleLine = scheduleWords ?? "Keep it up to date with its own scheduled job on a sensible schedule, and tell me how often."
         return """
-        Make me a new live tile for my Hermes HQ Dashboard based on my existing tile “\(sourceName)” (\(sourcePath)), \
+        Make me a new live tile for my Omni Dashboard based on my existing tile “\(sourceName)” (\(sourcePath)), \
         but changed to show: \(what)
 
         Use the hermes-hq-push:dashboard-tile skill (open it with skill_view first). Read \(sourcePath) for its visual \

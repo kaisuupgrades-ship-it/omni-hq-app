@@ -691,7 +691,7 @@ nonisolated struct BrowserEmptyCopy: Sendable, Equatable {
         case "remote", "fixed":
             return .init(title: "Browser Can’t Be Shown", body: "\(name) is connected to a browser Omni can’t reach.")
         case "real_profile":
-            return .init(title: "No Browser Open", body: "\(name) browses with a copy of your browser profile that Hermes opens for each task. When it opens a page, you’ll see it here.")
+            return .init(title: "No Browser Open", body: "\(name) browses with a copy of your browser profile that Omni Agent opens for each task. When it opens a page, you’ll see it here.")
         case "released":
             return .init(title: "No Browser of Its Own", body: "\(name)’s browser was set up by hand, so Omni leaves it alone. When it opens a page Omni can show, you’ll see it here.")
         case "off":
@@ -711,11 +711,11 @@ extension BrowserEmptyCopy {
     /// line said "an add-on update for this Hermes is on the way" until 3.8.0 was out. Current and off all the same:
     /// no button, since reinstalling brings back the same version.
     static func addOnOff(_ health: JSONValue) -> BrowserEmptyCopy {
-        let lead = "This version of Hermes changed something the browser add\u{2011}on needs"
+        let lead = "This version of Omni Agent changed something the browser add\u{2011}on needs"
         let what = BrowserHealth.driftWords(health).map { "\(lead): \($0)." } ?? "\(lead)."
         guard BrowserAddOn.need(health) == .off else {
             return .init(title: "Browser Add\u{2011}on Is Off",
-                         body: "\(what) Reinstalling won’t help \u{2014} an add\u{2011}on update for this Hermes is on the way.")
+                         body: "\(what) Reinstalling won’t help \u{2014} an add\u{2011}on update for this Omni Agent is on the way.")
         }
         return .init(title: "Browser Add\u{2011}on Is Off",
                      body: "\(what) Add\u{2011}on \(BrowserAddOn.wantedVersion) fixes this. Update it to watch your bots’ browsers again.",

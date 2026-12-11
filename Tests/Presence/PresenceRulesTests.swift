@@ -15,11 +15,11 @@ import Testing
         let title = "Couldn’t Change the Alert"
         let timedOut = RPCError.timedOut("profiles.configure", after: .seconds(30))
         let plain = NoticeWriteWords.plain(BotWriteError(title: title, reason: BotWriteOutcome.reason(timedOut), detail: "\(timedOut)"))
-        #expect(plain.title == title && plain.reason == "The computer running Hermes didn’t answer in time.")
+        #expect(plain.title == title && plain.reason == "The computer running Omni Agent didn’t answer in time.")
         #expect(plain.detail?.contains("request timed out after 30s: profiles.configure") == true)
         let lost = RPCError.connectionLost("profiles.configure")
         #expect(NoticeWriteWords.plain(BotWriteError(title: title, reason: BotWriteOutcome.reason(lost))).reason
-                == "The connection dropped before the computer running Hermes answered.")
+                == "The connection dropped before the computer running Omni Agent answered.")
         // Anything the gateway did say is left as it was said.
         let refused = BotWriteError(title: title, reason: BotWriteError.notSavedReason, detail: "{}")
         #expect(NoticeWriteWords.plain(refused) == refused)

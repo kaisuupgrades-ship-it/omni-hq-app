@@ -6,7 +6,7 @@ import Foundation
 
 nonisolated enum LocalApprovalWords {
     /// The card's own buttons (UX study #259: it has Run and Reject, not the alert's Approve and Deny).
-    static let notSent = "Your answer didn’t reach Hermes. \(DeviceWord.Tap) Run or Reject on the card in the chat to try again."
+    static let notSent = "Your answer didn’t reach Omni Agent. \(DeviceWord.Tap) Run or Reject on the card in the chat to try again."
     /// [#256] The request wasn't there to answer: the push plugin's own words for a resolved request.
     static let gone = "That request was already answered or had expired."
     static func sent(approve: Bool) -> String { approve ? "Approved" : "Denied" }

@@ -51,7 +51,7 @@ extension SettingsEndToEndTests {
         // [provider-manager] Only what you have: keys saved (Anthropic, OpenRouter) and accounts signed in (Nous, Claude
         // Code); OpenAI has no key and Codex isn't signed in, so they're only under +.
         XCTAssertTrue(app.buttons["provider.anthropic"].exists && app.buttons["provider.openrouter"].exists)
-        XCTAssertTrue(app.buttons["provider.anthropic"].label.contains("Built into Hermes"), app.buttons["provider.anthropic"].label)
+        XCTAssertTrue(app.buttons["provider.anthropic"].label.contains("Built into Omni Agent"), app.buttons["provider.anthropic"].label)
         scrollTo(app.buttons["provider.nous"], app)
         XCTAssertTrue(app.buttons["provider.nous"].exists && app.buttons["provider.claude-code"].exists, "signed-in accounts")
         XCTAssertFalse(app.buttons["provider.openai"].exists, "no key: not listed")
@@ -338,7 +338,7 @@ extension SettingsEndToEndTests {
         XCTAssertTrue(appears(anthropic, app, "cp5-list", timeout: 10))
         // Every provider the model menus show has a row: Mixture of Agents has no key, account or address of its own.
         scrollTo(moa, app)
-        XCTAssertTrue(moa.exists && moa.label.contains("Set up in Hermes"), moa.exists ? moa.label : "Mixture of Agents isn't listed")
+        XCTAssertTrue(moa.exists && moa.label.contains("Set up in your Omni Agent"), moa.exists ? moa.label : "Mixture of Agents isn't listed")
         app.swipeDown(velocity: .fast)
         shot(app, "provider-off-1-list")
 

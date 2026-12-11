@@ -57,7 +57,7 @@ nonisolated struct GatewayStatusReport: Sendable, Equatable {
     }
 
     /// "Hermes 0.21.5", as Settings › About names the gateway's Hermes.
-    var versionWords: String { version.map { "Hermes \($0)" } ?? "—" }
+    var versionWords: String { version.map { "Omni Agent \($0)" } ?? "—" }
     var gatewayWords: String { gatewayRunning.map { $0 ? "Running" : "Stopped" } ?? "—" }
     var sessionsWords: String { activeSessions.map(String.init) ?? "—" }
 
@@ -420,8 +420,8 @@ nonisolated struct ActionWords: Sendable, Equatable {
         case .idle: return nil
         case .running: return ActionWords(text: "Updating…", isBusy: true)
         case .stalled: return ActionWords(text: "Still updating. This page updates when your gateway is back.", isBusy: true)
-        case .untracked: return ActionWords(text: "Update started. This Hermes doesn’t report an update’s progress, so it can’t be followed here.")
-        case .finished(true, _): return ActionWords(text: "Hermes Updated")
+        case .untracked: return ActionWords(text: "Update started. This Omni Agent doesn’t report an update’s progress, so it can’t be followed here.")
+        case .finished(true, _): return ActionWords(text: "Omni Agent Updated")
         case .finished(false, _): return ActionWords(text: "The update didn’t finish.", isError: true)
         case .failed(let reason): return ActionWords(text: reason, isError: true)
         }
@@ -432,7 +432,7 @@ nonisolated struct ActionWords: Sendable, Equatable {
         case .idle: return nil
         case .running: return ActionWords(text: "Running…", isBusy: true)
         case .stalled: return ActionWords(text: "Still running. This page updates when your gateway answers.", isBusy: true)
-        case .untracked: return ActionWords(text: "Started. This Hermes doesn’t report its progress, so it can’t be followed here.")
+        case .untracked: return ActionWords(text: "Started. This Omni Agent doesn’t report its progress, so it can’t be followed here.")
         case .finished(true, _): return ActionWords(text: "Finished")
         case .finished(false, _): return ActionWords(text: "Finished with Problems", isError: true)
         case .failed(let reason): return ActionWords(text: reason, isError: true)

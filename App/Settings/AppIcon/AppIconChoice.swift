@@ -43,7 +43,7 @@ nonisolated struct AppIconChoice: Identifiable, Hashable, Sendable {
         AppIconChoice(id: primary, title: "Halo", art: .picture),
         // Hermes in profile, winged cap, black-and-white ink (the owner's own picture, 2026-11-01), the app's own icon
         // until Halo took its place.
-        AppIconChoice(id: "AppIcon-Hermes", title: "Hermes", art: .picture),
+        AppIconChoice(id: "AppIcon-Hermes", title: "Classic", art: .picture),
         // The ink feather, the app's own icon until Hermes took its place.
         AppIconChoice(id: "AppIcon-Feather", title: "Feather", art: .picture),
         // The first feather (hermes-ios 653ef6c1, 2026-10-04): three pearl blades on near-black (owner: "the OG

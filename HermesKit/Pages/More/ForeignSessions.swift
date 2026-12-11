@@ -138,12 +138,12 @@ nonisolated struct ForeignSessionsAPI: Sendable {
 
 /// Pure rules and words.
 nonisolated enum ForeignSessions {
-    static let subtitle = "Bring a conversation into Hermes and pick up where you left off."
+    static let subtitle = "Bring a conversation into Omni Agent and pick up where you left off."
     static let scanning = "Finding Conversations…"
     static let emptyTitle = "No Conversations Found"
     static let emptyText = "Claude Code and Codex sessions on \(HostWord.phrase) will appear here."   // UX study #24
     static let scanErrorTitle = "Couldn’t Find Sessions"
-    static let scanHelpText = "Check your connection to Hermes, then try again. An older Hermes may need an update."
+    static let scanHelpText = "Check your connection to your Omni Agent, then try again. An older Omni Agent may need an update."
     static let noMatchesTitle = "No Matching Conversations"
     static let noMatchesText = "Try another title or folder, or load more sessions."
     static let skipped = "Some logs were empty, unreadable, or too large to preview."
@@ -151,7 +151,7 @@ nonisolated enum ForeignSessions {
     static let searchPrompt = "Search Loaded Sessions"
     static let previewLimit = "Preview shortened for readability. The complete conversation is imported."
     static let copyNotice = "Copies conversation text. Source files stay unchanged. Tool output and reasoning are not carried over."
-    static let alreadyHere = "This conversation is already in Hermes. Open your existing copy to continue."
+    static let alreadyHere = "This conversation is already in your Omni Agent. Open your existing copy to continue."
     static let previewErrorTitle = "Preview Unavailable"
     static let previewErrorText = "The source may have moved or changed. Refresh the list and try again."
     static let importErrorTitle = "Couldn’t Import This Conversation"
@@ -268,9 +268,9 @@ nonisolated enum ForeignSessions {
         let message = raw
         func has(_ pattern: String) -> Bool { message.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
         if has(#"\b(?:401|403)\b|authentication expired|rejected|sign in again"#) {
-            return "Your sign-in to Hermes has expired or was rejected. Sign in again, then try again."
+            return "Your sign-in to your Omni Agent has expired or was rejected. Sign in again, then try again."
         }
-        if has(#"\b404\b"#) { return "This Hermes doesn’t offer importing sessions yet. Update Hermes on \(HostWord.updateTarget) to use it." }
+        if has(#"\b404\b"#) { return "This Omni Agent doesn’t offer importing sessions yet. Update Omni Agent on \(HostWord.updateTarget) to use it." }
         if has(#"timed? ?out|timeout|took too long|\b(?:408|504)\b"#) {
             return "Reading the Claude Code and Codex logs on \(HostWord.phrase) took too long. Try again in a moment."
         }

@@ -84,7 +84,7 @@ nonisolated enum BotIdentity {
     static func displayName(name: String, title: String) -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { return trimmed }
-        if name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "default" { return "Hermes" }
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "default" { return "Omni Agent" }
         return RosterRules.titleCase(name)
     }
 

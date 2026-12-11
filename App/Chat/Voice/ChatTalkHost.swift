@@ -30,7 +30,7 @@ import UIKit
     private var composer: ComposerView? { screen?.composer }
     var name: String {
         let name = voice?.botName ?? ""
-        return name.isEmpty ? "Hermes" : name
+        return name.isEmpty ? "Omni Agent" : name
     }
     var scope: String { chat?.memoScope ?? rowScope }
     private var scopes: [String] { rowScope == scope ? [scope] : [scope, rowScope] }

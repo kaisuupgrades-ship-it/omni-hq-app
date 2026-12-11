@@ -4,6 +4,8 @@ import SwiftUI
 
 struct WelcomeView: View {
     let go: (OnboardingStep) -> Void
+    /// [omni-sign-in] The one way in: Sign in with Omni, at once.
+    let signIn: () -> Void
     @ScaledMetric(relativeTo: .body) private var symbol: CGFloat = dp(30)
     @Environment(FirstRunLayout.self) private var layout: FirstRunLayout?
 
@@ -13,7 +15,7 @@ struct WelcomeView: View {
                 // UX study #80: the icon, heading and lead are centred, as on the sign-in screen that follows, so they
                 // don't jump sideways; the feature rows below stay leading-aligned.
                 VStack(spacing: 0) {
-                    WornAppIcon(side: dp(72))
+                    OmniLogoMark(side: dp(72))
                         .padding(.top, layout?.centred == true ? 0 : dp(12))
                     Text(OnboardingCopy.Welcome.headingLine1 + "\n" + OnboardingCopy.Welcome.headingLine2)
                         .font(Font.hq(.largeTitle, weight: .hqBold))
@@ -79,8 +81,23 @@ struct WelcomeView: View {
 
     private var buttons: some View {
         VStack(spacing: dp(12)) {
-            GuideActionButton(title: OnboardingCopy.Welcome.start, id: "onboarding.welcome.start") { go(.start) }
-            GuideActionButton(title: OnboardingCopy.Welcome.haveAddress, id: "onboarding.welcome.address", prominent: false) { go(.connect) }
+            GuideActionButton(title: OnboardingCopy.Welcome.signIn, id: "onboarding.welcome.omni") { signIn() }
+                .contextMenu { WelcomeOtherWays(go: go) }   // [omni-sign-in] out of the way: a long press
         }
+    }
+}
+
+/// [omni-sign-in] The welcome shows one button (owner 2026-12-11). Someone running their own agent still gets the
+/// setup guide and the address form: a long press on Sign in with Omni, or Other Ways to Connect on the form a
+/// cancelled or failed Omni sign-in leaves them on. The ids are the old welcome buttons', so the guide's UI tests reach
+/// the same screens.
+struct WelcomeOtherWays: View {
+    let go: (OnboardingStep) -> Void
+
+    var body: some View {
+        Button { go(.start) } label: { Label(OnboardingCopy.Welcome.setUpOwn, systemImage: "wrench.and.screwdriver") }
+            .accessibilityIdentifier("onboarding.welcome.start")
+        Button { go(.connect) } label: { Label(OnboardingCopy.Welcome.useAddress, systemImage: "link") }
+            .accessibilityIdentifier("onboarding.welcome.address")
     }
 }

@@ -207,7 +207,7 @@ struct OpenClawAboutView: View {
     }
 
     private var appSection: some View {
-        OpenClawGatewaySection("HQ", hint: "This app's own build.") {
+        OpenClawGatewaySection("Omni", hint: "This app's own build.") {
             OCRows {
                 OCRow("Version", value: model.appVersionText, monoValue: true)
             }

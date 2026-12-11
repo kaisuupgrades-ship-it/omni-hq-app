@@ -71,24 +71,24 @@ nonisolated enum DesktopThemeInstall {
     static func failureWords(_ status: Int) -> String {
         switch status {
         // Mac UX stress test #60: the Hermes host has one name; "this" is only ever the device the app runs on.
-        case notHermes: "Something answered, but it wasn’t Hermes. Check the address of \(HostWord.phrase) in Settings › Gateway, then try again."
+        case notHermes: "Something answered, but it wasn’t Omni Agent. Check the address of \(HostWord.phrase) in Settings › Gateway, then try again."
         case 0: "\(HostWord.sentence) didn’t answer. Check that it’s on and connected, then try again."
-        case 401, 403: "This \(DeviceWord.name) isn’t signed in to Hermes anymore. Sign in again in Settings › Gateway."
-        case 404: "This Hermes is too old to take files from the \(DeviceWord.name). Update Hermes on \(HostWord.updateTarget), then try again."
-        default: "Its Hermes refused the file (HTTP \(status))."
+        case 401, 403: "This \(DeviceWord.name) isn’t signed in to your Omni Agent anymore. Sign in again in Settings › Gateway."
+        case 404: "This Omni Agent is too old to take files from the \(DeviceWord.name). Update Omni Agent on \(HostWord.updateTarget), then try again."
+        default: "Its Omni Agent refused the file (HTTP \(status))."
         }
     }
 
     static let addedNote = "Added. In the desktop app, open Settings › Appearance › Theme and pick Omni or Nous High Contrast."
     // UX study #60: one short sentence each; the install steps show once the link is copied, or with the link if copying fails.
-    static let elsewhereNote = "Hermes app on another computer? Copy the link to add the themes there."
-    static let copiedNote = "Copied. In that Hermes app’s Settings, open Plugins › Manage plugins › Install from Git and paste the link."
-    static let copyFailedNote = "Couldn’t copy. The link is \(link). In that Hermes app’s Settings, open Plugins › Manage plugins › Install from Git and paste it."
+    static let elsewhereNote = "Using the agent’s desktop app on another computer? Copy the link to add the themes there."
+    static let copiedNote = "Copied. In that desktop app’s Settings, open Plugins › Manage plugins › Install from Git and paste the link."
+    static let copyFailedNote = "Couldn’t copy. The link is \(link). In that desktop app’s Settings, open Plugins › Manage plugins › Install from Git and paste it."
 
     /// `targets[0].title` is the computer's name on this phone (its address only when it has no name).
     static func description(targets: [GatewayAccountRow]) -> String {
         let place = targets.count == 1 ? " on \(targets[0].title)" : ""
-        return "Adds two themes to the Hermes desktop app\(place): Omni, this app’s look, and Nous High Contrast."
+        return "Adds two themes to the agent’s desktop app\(place): Omni, this app’s look, and Nous High Contrast."
     }
 
     /// Saved computers this phone is signed in to: the one in use first, then the saved order

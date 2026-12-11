@@ -38,7 +38,7 @@ nonisolated enum BotPictureChange: Sendable, Equatable {
 nonisolated enum BotPictureWords {
     static let failureTitle = "Couldn’t Save the Picture"
     static let noAnswer = "The gateway didn’t answer. Check the connection and try again."
-    static var unsupported: String { "This gateway can’t store bot pictures yet. Update Hermes on \(HostWord.updateTarget), then try again." }
+    static var unsupported: String { "This gateway can’t store bot pictures yet. Update Omni Agent on \(HostWord.updateTarget), then try again." }
     static let tooBig = "The picture is too big for the gateway. Choose another one."
     static let refused = "The gateway didn’t accept that picture. Choose another one."
 

@@ -216,7 +216,7 @@ final class ProvidersModel {
         guard !can.isEmpty else {
             Haptics.play(.warning)
             let alert = UIAlertController(title: "Can’t Remove These",
-                                          message: "Hermes sets them up itself on \(HostWord.phrase), so there is nothing here to remove. Turn them off to keep them out of your model menus.",
+                                          message: "Your Omni Agent sets them up itself on \(HostWord.phrase), so there is nothing here to remove. Turn them off to keep them out of your model menus.",
                                           preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "Turn Off", style: .default) { [weak self] _ in
                 self?.setOff(true, picked.map(\.id))
@@ -300,7 +300,7 @@ final class ProvidersModel {
         case .removeKeys(let keys), .removeKeysAndSignOut(let keys):
             let signOut = row.removal != .removeKeys(keys)
             let message = signOut
-                ? "Its key is removed from \(HostWord.phrase) and Hermes signs out of it there. Bots that use \(name) stop working until you add it again."
+                ? "Its key is removed from \(HostWord.phrase) and your Omni Agent signs out of it there. Bots that use \(name) stop working until you add it again."
                 : "Its key is removed from \(HostWord.phrase). Bots that use \(name) stop working until you add it again."
             TextPrompt.confirm(title: "Remove \(name)?", message: message, action: "Remove", from: router.presenter) { [weak self] in
                 Task { await self?.remove(row, keys: keys, signOut: signOut, done: done) }
@@ -309,7 +309,7 @@ final class ProvidersModel {
             let account = row.account
             let label = account?.effectiveSignOutLabel ?? "Sign Out"
             let message = account?.signOutConfirm
-                ?? "Hermes on \(HostWord.phrase) forgets this sign-in. Bots that use \(name) stop working until you sign in again there."
+                ?? "Your Omni Agent on \(HostWord.phrase) forgets this sign-in. Bots that use \(name) stop working until you sign in again there."
             TextPrompt.confirm(title: "\(label) of \(name)?",
                                message: message,
                                action: label, from: router.presenter) { [weak self] in
@@ -794,8 +794,8 @@ private struct ProviderSelectBar: View {
         let current = row.name(model.prefs)
         let renamed = row.endpoint == nil && model.prefs.providerName(row.id) != nil
         let message = row.endpoint != nil
-            ? "Saved on \(HostWord.phrase), so the Hermes desktop app shows it too."
-            : "Shown in Omni on all your devices. Hermes itself keeps calling it \(row.originalName)."
+            ? "Saved on \(HostWord.phrase), so the agent’s desktop app shows it too."
+            : "Shown in Omni on all your devices. Your Omni Agent itself keeps calling it \(row.originalName)."
         TextPrompt.present(title: "Rename Provider", message: message, text: current, placeholder: row.originalName, action: "Rename",
                            maxLength: 60, requireChange: true, identifier: "provider.rename-field", selectText: true,
                            secondary: renamed ? ("Reset to Original", {
@@ -931,7 +931,7 @@ struct ProviderPageView: View {
                 .accessibilityIdentifier("provider-page.name")
         } footer: {
             if row.endpoint == nil, prefs.providerName(row.id) != nil {
-                HQSectionFooter { Text("Hermes calls it \(row.originalName).") }
+                HQSectionFooter { Text("Your Omni Agent calls it \(row.originalName).") }
             }
         }
     }
@@ -971,7 +971,7 @@ struct ProviderPageView: View {
                 .hqRowPadding(4)
             }
             if all.isEmpty {
-                Text(row.endpoint != nil ? "No models saved yet. Use Test Connection below, or Add Model…" : "Hermes lists no models for this provider yet.")
+                Text(row.endpoint != nil ? "No models saved yet. Use Test Connection below, or Add Model…" : "Your Omni Agent lists no models for this provider yet.")
                     .foregroundStyle(Color.hqLabel2)
                     .fixedSize(horizontal: false, vertical: true)
                     .hqRowPadding(4)

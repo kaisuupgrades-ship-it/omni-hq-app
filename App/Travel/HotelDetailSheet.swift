@@ -114,7 +114,7 @@ private struct HotelDetailView: View {
             Button("Book This Hotel") { submit(.book) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("You already requested booking for another option from this search. Ask Hermes to book \(hotel.name) instead?")
+            Text("You already requested booking for another option from this search. Ask Omni Agent to book \(hotel.name) instead?")
         }
     }
 

@@ -98,7 +98,7 @@ final class PluginCatalogStore {
             if let file { try? data.write(to: file, options: .atomic) }
             AppLog.trace("plugins", "catalog: read \(list.count) plugin(s), \(data.count / 1024) KB in \(AppLog.ms(since: start)) ms")
         } catch {
-            if entries == nil { self.error = "Couldn’t load the Hermes plugin list. Check your internet connection and try again." }
+            if entries == nil { self.error = "Couldn’t load the Omni Agent plugin list. Check your internet connection and try again." }
             AppLog.note("plugins", "catalog read failed after \(AppLog.ms(since: start)) ms: \(error.localizedDescription)")
         }
     }

@@ -12,7 +12,7 @@ enum MacSettingsGroup: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .app: "App"
-        case .hermes: "Hermes"
+        case .hermes: "Omni Agent"
         case .accounts: "Accounts & Keys"
         case .channels: "Bots & Channels"
         case .system: "Backup & About"

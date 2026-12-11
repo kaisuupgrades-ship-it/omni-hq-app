@@ -399,7 +399,7 @@ nonisolated enum HostedRoomLog {
         pendingCreates[intent] = nil
         guard let room = HostedRoomLog.room(result["room"], owner: owner) else {
             refresh(force: true)
-            throw BotWriteError(title: "Couldn’t Open \(name)", reason: "Hermes made the group chat, but the app couldn’t read its answer. It will show in your list shortly.")
+            throw BotWriteError(title: "Couldn’t Open \(name)", reason: "Your Omni Agent made the group chat, but the app couldn’t read its answer. It will show in your list shortly.")
         }
         made[room.key] = Date()
         store.upsertHosted(room)
@@ -593,11 +593,11 @@ nonisolated enum HostedRoomLog {
             var reason: String?
             do {
                 let result = try await self?.client.call("groups.send", params, timeout: .seconds(30))
-                if result?["accepted"]?.bool == false { reason = "Hermes didn’t take the message." }
+                if result?["accepted"]?.bool == false { reason = "Your Omni Agent didn’t take the message." }
             } catch let error as RPCError {
                 reason = Self.words(error)
             } catch {
-                reason = (error as? LocalizedError)?.errorDescription ?? "Couldn’t reach Hermes."
+                reason = (error as? LocalizedError)?.errorDescription ?? "Couldn’t reach Omni Agent."
             }
             guard let self else { return }
             self.sending.remove(clientId)
@@ -788,11 +788,11 @@ nonisolated enum HostedRoomLog {
     /// A refusal in plain words: the gateway's own sentence when it has one, else what the code means.
     static func words(_ error: RPCError) -> String {
         switch error.message {
-        case "invalid_params": return "Hermes didn’t accept that."
+        case "invalid_params": return "Your Omni Agent didn’t accept that."
         case "permission_denied": return "This sign-in can’t change this group chat."
-        case "not_found": return "This group chat is gone from Hermes."
-        case "runtime_draining": return "Hermes is restarting. Try again in a moment."
-        case "": return "Couldn’t reach Hermes."
+        case "not_found": return "This group chat is gone from your Omni Agent."
+        case "runtime_draining": return "Your Omni Agent is restarting. Try again in a moment."
+        case "": return "Couldn’t reach Omni Agent."
         default: return error.message.contains("_") && !error.message.contains(" ") ? HostedRoomLog.plainReason(error.message) : error.message
         }
     }

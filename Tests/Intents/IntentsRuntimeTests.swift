@@ -124,7 +124,7 @@ private let defaultKey = "ios-direct::default"
         rig.request("ivy", account: "http://other.invalid\nsomeone")
         await rig.runtime.deliver()
         #expect(rig.host.opens.isEmpty && rig.host.memos.isEmpty)
-        #expect(rig.host.messages == ["This shortcut belongs to another account or to another computer running Hermes. Choose your bot again in Shortcuts."])
+        #expect(rig.host.messages == ["This shortcut belongs to another account or to another computer running Omni Agent. Choose your bot again in Shortcuts."])
         #expect(rig.host.notices.first?.title == "Couldn’t Start the Voice Memo")
         #expect(rig.store.pending == nil)
         // Signed out mid-way: the same refusal, never a recording.
@@ -148,7 +148,7 @@ private let defaultKey = "ios-direct::default"
         rig.request("ivy", name: "Ivy")
         await rig.runtime.deliver()
         #expect(rig.host.refreshes == 1 && rig.host.catalogSyncs == 1)
-        #expect(rig.host.opens.isEmpty && rig.host.messages == ["“Ivy” is unavailable. Reconnect to the computer running Hermes and try again."])
+        #expect(rig.host.opens.isEmpty && rig.host.messages == ["“Ivy” is unavailable. Reconnect to the computer running Omni Agent and try again."])
         #expect(rig.store.pending == nil)
         // The roster read brings the bot back (a shortcut for a bot this phone had not listed yet).
         let back = IntentsRig()
@@ -445,7 +445,7 @@ private let defaultKey = "ios-direct::default"
         let rig = IntentsRig()
         let note = rig.saveNote("ivy", account: "https://elsewhere.invalid\nqa")
         await rig.runtime.deliver()
-        #expect(rig.host.messages == ["A saved voice memo belongs to another account or to another computer running Hermes. Sign back in to recover it."])
+        #expect(rig.host.messages == ["A saved voice memo belongs to another account or to another computer running Omni Agent. Sign back in to recover it."])
         #expect(rig.host.notices.first?.buttons.map(\.title) == ["OK"])
         #expect(rig.host.opens.isEmpty && rig.host.deleted.isEmpty && VoiceBotCatalog.pendingNote(rig.defaults) == note)
         await rig.runtime.deliver()
@@ -779,7 +779,7 @@ private let defaultKey = "ios-direct::default"
         await rig.runtime.route("search", id: "", epoch: epoch)
         #expect(rig.host.messages == [IntentsText.notReady()] && rig.host.searches == 0)
         #expect(IntentsText.notReady(app: "Omni")
-                == "Omni isn’t connected to the computer running Hermes yet. This shortcut runs if it connects in the next few seconds; if not, try again once it’s connected.")
+                == "Omni isn’t connected to the computer running Omni Agent yet. This shortcut runs if it connects in the next few seconds; if not, try again once it’s connected.")
     }
 
     // UX study #264: held after the notice, the shortcut runs once the tabs come up within the cap.

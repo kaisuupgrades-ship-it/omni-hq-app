@@ -24,7 +24,7 @@ import UserNotifications
     /// it has never heard of read it as an injection and refused (owner, 2026-10-14, a freshly set-up gateway).
     nonisolated static var whoAsks: String {
         let app = AppIdentity.current.displayName
-        return "This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Hermes's web dashboard. "
+        return "This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Omni Agent's web dashboard. "
             + "So it can alert my \(DeviceWord.name) when a bot replies or needs an approval, and power its companion features (live steps, cards, tasks, remote terminal/desktop actions, plugin updates, and 1Password/vault approvals), it uses its companion plugin, hermes-hq-push, "
             + "which I publish myself at https://github.com/\(repo) (the hermes-hq-push folder)."
     }
@@ -35,7 +35,7 @@ import UserNotifications
     nonisolated static var restartStep: String {
         let app = AppIdentity.current.displayName
         return """
-        Hermes loads a plugin's web routes only when its web server starts, and its fixes when a gateway starts, so the server \(app) connects to (hermes dashboard or hermes serve) needs one restart, and so does the messaging gateway (hermes gateway) if one runs as its own service. Find how each runs first (hermes dashboard --status, and whether a launchd, systemd or other service manages it), then restart each the same way, keeping its arguments and profile. The restart drops this chat for a moment, so tell me before you do it and start it in the background about 15 seconds after your reply (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). Run it once only: not through launchctl submit, a LaunchAgent, cron or a timer, which would restart it again and again and keep Hermes down. Don't restart anything else.
+        Your Omni Agent loads a plugin's web routes only when its web server starts, and its fixes when a gateway starts, so the server \(app) connects to (hermes dashboard or hermes serve) needs one restart, and so does the messaging gateway (hermes gateway) if one runs as its own service. Find how each runs first (hermes dashboard --status, and whether a launchd, systemd or other service manages it), then restart each the same way, keeping its arguments and profile. The restart drops this chat for a moment, so tell me before you do it and start it in the background about 15 seconds after your reply (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). Run it once only: not through launchctl submit, a LaunchAgent, cron or a timer, which would restart it again and again and keep Omni Agent down. Don't restart anything else.
         """
     }
 
@@ -47,9 +47,9 @@ import UserNotifications
         \(whoAsks) Please install it here with your terminal tools; ask me only for what you can't do.
 
         1. Install it: hermes plugins install \(pluginSource) --enable
-        If it's already installed, run the same command with --force added, to replace the older copy (its registered phones are kept). If this Hermes has no hermes plugins command, don't look for another way in: tell me its version (hermes --version) and stop, since Hermes likely needs updating first. If Hermes's security scan flags the plugin, show me what it found and wait for my answer.
+        If it's already installed, run the same command with --force added, to replace the older copy (its registered phones are kept). If this Omni Agent has no hermes plugins command, don't look for another way in: tell me its version (hermes --version) and stop, since Omni Agent likely needs updating first. If Omni Agent's security scan flags the plugin, show me what it found and wait for my answer.
 
-        2. Install it for every other bot too: Hermes loads a bot's plugins from that bot's own folder only, so a bot without its own copy can't alert me about its approvals or questions. For each profile hermes profile list shows besides default, run the same command for that profile: hermes -p <profile> plugins install \(pluginSource) --enable (with --force where it's already installed).
+        2. Install it for every other bot too: your Omni Agent loads a bot's plugins from that bot's own folder only, so a bot without its own copy can't alert me about its approvals or questions. For each profile hermes profile list shows besides default, run the same command for that profile: hermes -p <profile> plugins install \(pluginSource) --enable (with --force where it's already installed).
 
         3. If the older \(oldPlugin) plugin (this plugin's previous name) is installed in any of them, remove it there so only one sends alerts: hermes plugins remove \(oldPlugin) (hermes -p <profile> plugins remove \(oldPlugin) for another profile). The new plugin carries over the phones the old one had registered.
 
@@ -64,7 +64,7 @@ import UserNotifications
     /// [browser-update] Who is asking when only the browser add-on is updated (`whoAsks` is about notifications).
     nonisolated static var browserWhoAsks: String {
         let app = AppIdentity.current.displayName
-        return "This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Hermes's web dashboard. "
+        return "This is from me, through \(app), the \(DeviceWord.name) app I'm chatting with you in; it connects to this Omni Agent's web dashboard. "
             + "So I can watch a bot's browser live and take it over when it needs me, it uses its browser plugin, \(browserPlugin), "
             + "which I publish myself at https://github.com/\(repo) (the \(browserPlugin) folder)."
     }
@@ -80,8 +80,8 @@ import UserNotifications
         if browserUpdate {
             let want = browserTarget
             let lead = push
-                ? "\(whoAsks) It also uses its browser plugin, \(browserPlugin) (the \(browserPlugin) folder of the same repository), so I can watch a bot's browser live. \(app) has just installed both through Hermes's own plugin manager (plugins.manage), so they should show in hermes plugins list, \(browserPlugin) at version \(want) or newer."
-                : "\(browserWhoAsks) \(app) has just updated it to version \(want) through Hermes's own plugin manager (plugins.manage), for the main profile, so it should show in hermes plugins list."
+                ? "\(whoAsks) It also uses its browser plugin, \(browserPlugin) (the \(browserPlugin) folder of the same repository), so I can watch a bot's browser live. \(app) has just installed both through Omni Agent's own plugin manager (plugins.manage), so they should show in hermes plugins list, \(browserPlugin) at version \(want) or newer."
+                : "\(browserWhoAsks) \(app) has just updated it to version \(want) through Omni Agent's own plugin manager (plugins.manage), for the main profile, so it should show in hermes plugins list."
             return """
             \(lead) Once the server restarts, the browser plugin brings its copy in every other bot up to date itself, so don't update it per profile.
 
@@ -92,7 +92,7 @@ import UserNotifications
         }
         guard browser else {
             return """
-            \(whoAsks) \(app) has just installed it through Hermes's own plugin manager (plugins.manage), so it should show in hermes plugins list.
+            \(whoAsks) \(app) has just installed it through Omni Agent's own plugin manager (plugins.manage), so it should show in hermes plugins list.
 
             \(restartStep)
 
@@ -100,7 +100,7 @@ import UserNotifications
             """
         }
         return """
-        \(whoAsks) It also uses its browser plugin, \(browserPlugin) (the \(browserPlugin) folder of the same repository), so I can watch a bot's browser live and take it over when it needs me to sign in. \(app) has just installed both through Hermes's own plugin manager (plugins.manage), for the main profile, so they should show in hermes plugins list. Once the server restarts, the browser plugin adds itself to every other bot and gives each its own headless Chrome, so don't install it per profile.
+        \(whoAsks) It also uses its browser plugin, \(browserPlugin) (the \(browserPlugin) folder of the same repository), so I can watch a bot's browser live and take it over when it needs me to sign in. \(app) has just installed both through Omni Agent's own plugin manager (plugins.manage), for the main profile, so they should show in hermes plugins list. Once the server restarts, the browser plugin adds itself to every other bot and gives each its own headless Chrome, so don't install it per profile.
 
         1. Check for a browser: the browser plugin runs Google Chrome, Chromium, Brave or Edge, else Playwright's Chromium. If none of them is on this computer, tell me, and don't install one unless I ask.
 
@@ -110,17 +110,17 @@ import UserNotifications
         """
     }
 
-    nonisolated static var restartTitle: String { "Restart Hermes so the \(AppIdentity.current.displayName) notification add-on loads." }
-    nonisolated static var bothRestartTitle: String { "Restart Hermes so the \(AppIdentity.current.displayName) add-ons load." }
+    nonisolated static var restartTitle: String { "Restart Omni Agent so the \(AppIdentity.current.displayName) notification add-on loads." }
+    nonisolated static var bothRestartTitle: String { "Restart Omni Agent so the \(AppIdentity.current.displayName) add-ons load." }
     /// [browser-update] Only the browser add-on's update went in.
-    nonisolated static var browserRestartTitle: String { "Restart Hermes so the \(AppIdentity.current.displayName) browser add-on loads." }
+    nonisolated static var browserRestartTitle: String { "Restart Omni Agent so the \(AppIdentity.current.displayName) browser add-on loads." }
 
     /// [setup-browser] Watch Browser's plugin, added with a first setup (owner 2026-11-02: a fresh gateway shouldn't
     /// wait to be asked). Not on Hermes Cloud: its bots browse in Browser Use's cloud, which the plugin can't show.
     nonisolated static let browserPlugin = "hermes-hq-browser"
 
     /// What the bubble and the queue row say (push-setup.ts QUEUE_TITLE).
-    nonisolated static var queueTitle: String { "Install the \(AppIdentity.current.displayName) notification add-on on this Hermes." }
+    nonisolated static var queueTitle: String { "Install the \(AppIdentity.current.displayName) notification add-on on this Omni Agent." }
 
     /// [addon-reminder] Account → the `PushPolicy.offerLevel` the launch alert last offered (was a weekly time).
     private static let offeredKey = "hermes.pushSetup.offeredLevel"
@@ -186,8 +186,8 @@ import UserNotifications
     /// request when the bot has to help. The offer's alert ends with it; Settings' footer says it under Ask… (#139).
     nonisolated static func restartNote(bot: String, byHand: Bool = false) -> String {
         // [manual-restart] The owner restarts Hermes themselves: the chat opens only when the bot has to install it.
-        if byHand { return "Then you restart Hermes on its computer, and the app finishes once it’s back." }
-        return "Hermes restarts for a moment. If \(bot) has to help, \(bot)’s chat opens with the request."
+        if byHand { return "Then you restart Omni Agent on its computer, and the app finishes once it’s back." }
+        return "Your Omni Agent restarts for a moment. If \(bot) has to help, \(bot)’s chat opens with the request."
     }
 
     /// `confirm`: false when the person already asked for this in so many words (Settings' "Ask <bot> to Install It"),
@@ -404,8 +404,8 @@ import UserNotifications
         switch installed {
         case .tooOld:
             AppLog.note("push", "setup: no plugin manager")
-            update.end(.failed(title: "Update Hermes First",
-                               reason: "This Hermes is too old to add plugins, so notifications can’t be set up yet. Update Hermes on that computer, then try again from Settings › Notifications."))
+            update.end(.failed(title: "Update Omni Agent First",
+                               reason: "This Omni Agent is too old to add plugins, so notifications can’t be set up yet. Update Omni Agent on that computer, then try again from Settings › Notifications."))
             return false
         case .notOut(let have, let want):
             // [addon-progress] The newest add-on out is older than this build asks for. A restart can't fix that, so
@@ -1007,7 +1007,7 @@ import UserNotifications
                 AppLog.note("push", "setup: browser add-on not up in time")
                 let title = "Browser Add-on Isn’t Updated Yet"
                 let reason = byHand ? AddOnUpdate.notRestartedReason
-                    : "Hermes’s browser add-on hasn’t come up at \(browserTarget). Check \(name)’s chat, or try again from Settings."
+                    : "Omni Agent’s browser add-on hasn’t come up at \(browserTarget). Check \(name)’s chat, or try again from Settings."
                 let shown = update.shownSheet != nil
                 update.end(.failed(title: title, reason: reason))
                 if !shown { FailureAlert.present(title: title, reason: reason, from: MainTabController.current, whole: true) }
@@ -1015,7 +1015,7 @@ import UserNotifications
             }
             AppLog.note("push", "setup: plugin not up in time")
             let reason = byHand ? AddOnUpdate.notRestartedReason
-                : "Hermes’s notification add-on hasn’t come up. Check \(name)’s chat, or try again from Settings › Notifications."
+                : "Omni Agent’s notification add-on hasn’t come up. Check \(name)’s chat, or try again from Settings › Notifications."
             let shown = update.shownSheet != nil
             update.end(.failed(title: "Notifications Aren’t Set Up Yet", reason: reason))
             if !shown { FailureAlert.present(title: "Notifications Aren’t Set Up Yet", reason: reason, from: MainTabController.current, whole: true) }
@@ -1038,7 +1038,7 @@ import UserNotifications
             // [intents] Dismissed with no button tapped: Not Now (Settings › Notifications turns them on later).
             let answer = AlertAnswer(continuation, unanswered: false)
             let alert = UIAlertController(title: "Notifications Are Ready",
-                                          message: "Hermes’s notification add-on is set up. \(AppIdentity.current.displayName) can now alert you when a bot replies while you’re away. \(DeviceWord.system) asks next.",
+                                          message: "Omni Agent’s notification add-on is set up. \(AppIdentity.current.displayName) can now alert you when a bot replies while you’re away. \(DeviceWord.system) asks next.",
                                           preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "Not Now", style: .cancel) { _ in answer.answer(false) })
             let go = UIAlertAction(title: "Continue", style: .default) { _ in answer.answer(true) }

@@ -684,7 +684,7 @@ extension BotStore {
                 throw HeadSaveError.conflict(actual: actual >= 0 ? actual : revision + 1)
             }
             guard let applied, applied["ui_meta"] != nil else {
-                throw HeadSaveError.failed("This gateway can’t save bot heads yet. Update Hermes on \(HostWord.updateTarget), then try again.")
+                throw HeadSaveError.failed("This gateway can’t save bot heads yet. Update Omni Agent on \(HostWord.updateTarget), then try again.")
             }
             guard applied["ui_meta"] == .bool(true) else { throw HeadSaveError.failed("The gateway didn’t save the head. Try again.") }
             let next = applied["ui_meta_revisions"]?[Self.headKey]?.int ?? 0

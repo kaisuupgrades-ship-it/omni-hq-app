@@ -83,18 +83,18 @@ struct MoreWorkspaceRootTests {
     @Test func folderErrorsAreSaidInWords() {
         typealias R = MoreWorkspaceRoot
         #expect(R.folderErrorText("ENOENT", chatFolder: true)
-                == .init(title: "Folder Not Found", body: "This chat’s folder no longer exists on the computer running Hermes."))
-        #expect(R.folderErrorText("ENOENT", chatFolder: false).body == "This folder no longer exists on the computer running Hermes.")
-        #expect(R.folderErrorText("EACCES", chatFolder: true).body == "The computer running Hermes doesn’t allow Omni to read this chat’s folder.")
-        #expect(R.folderErrorText("EACCES", chatFolder: false).body == "The computer running Hermes doesn’t allow Omni to read this folder.")
+                == .init(title: "Folder Not Found", body: "This chat’s folder no longer exists on the computer running Omni Agent."))
+        #expect(R.folderErrorText("ENOENT", chatFolder: false).body == "This folder no longer exists on the computer running Omni Agent.")
+        #expect(R.folderErrorText("EACCES", chatFolder: true).body == "The computer running Omni Agent doesn’t allow Omni to read this chat’s folder.")
+        #expect(R.folderErrorText("EACCES", chatFolder: false).body == "The computer running Omni Agent doesn’t allow Omni to read this folder.")
         #expect(R.folderErrorText("EPERM", chatFolder: false).title == "Can’t Open This Folder")
         #expect(R.folderErrorText("ENOTDIR", chatFolder: false).title == "Not a Folder")
-        #expect(R.folderErrorText("ENOTDIR", chatFolder: true).body == "This chat’s folder is a file on the computer running Hermes, not a folder.")
+        #expect(R.folderErrorText("ENOTDIR", chatFolder: true).body == "This chat’s folder is a file on the computer running Omni Agent, not a folder.")
         #expect(R.folderErrorText("Gateway timed out", chatFolder: false) == .init(title: "Couldn’t Read This Folder", body: "Gateway timed out"))
         // The code with its own text after it still counts; a longer word that only starts like one does not.
         #expect(R.folderErrorText("  ENOENT: no such file or directory ", chatFolder: false).title == "Folder Not Found")
         #expect(R.folderErrorText("ENOENTISH", chatFolder: false).title == "Couldn’t Read This Folder")
-        #expect(R.folderErrorText("", chatFolder: false).body == "The computer running Hermes did not say why.")
+        #expect(R.folderErrorText("", chatFolder: false).body == "The computer running Omni Agent did not say why.")
         for code in ["ENOENT", "EACCES", "EPERM", "ENOTDIR"] {
             let words = R.folderErrorText(code, chatFolder: true)
             #expect(!words.title.contains(code) && !words.body.contains(code))
@@ -129,7 +129,7 @@ struct MoreWorkspaceRootTests {
         #expect(R.sourceLine(.chosen, chatTitle: "x") == "Folder you chose")
         #expect(R.sourceLine(.chat, chatTitle: " Release 2.4 ") == "The folder of “Release 2.4”")
         #expect(R.sourceLine(.chat, chatTitle: nil) == "The folder of your last chat")
-        #expect(R.sourceLine(.gateway, chatTitle: nil) == "The default folder on the computer running Hermes")
+        #expect(R.sourceLine(.gateway, chatTitle: nil) == "The default folder on the computer running Omni Agent")
     }
 
     /// `S/fe-pages-r5.ts` `truncatedNotice`.

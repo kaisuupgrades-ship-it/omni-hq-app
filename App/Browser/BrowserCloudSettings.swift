@@ -33,7 +33,7 @@ import UIKit
     }
 
     /// The words for a bot's other browser: its own, or on Hermes Cloud the one that comes with it.
-    var otherBrowser: String { hosted ? "the browser Hermes Cloud gives it" : "its own browser on \(HostWord.phrase)" }
+    var otherBrowser: String { hosted ? "the browser Nous Portal gives it" : "its own browser on \(HostWord.phrase)" }
 
     func load() async {
         loading = true
@@ -120,7 +120,7 @@ import UIKit
     func applyAll(_ on: Bool) {
         guard let service, working == nil else { return }
         working = on ? "Switching every bot to Browser Use Cloud…"
-            : hosted ? "Switching every bot back to Hermes Cloud’s browser…" : "Giving every bot its own browser back…"
+            : hosted ? "Switching every bot back to Nous Portal’s browser…" : "Giving every bot its own browser back…"
         Task {
             defer { working = nil }
             do {
@@ -219,7 +219,7 @@ struct BrowserCloudSettingsView: View {
             Text(model.cloud?.all == true
                  ? "Use for All Bots turns off and every bot goes back to \(model.otherBrowser)."
                  : model.hosted
-                 ? "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to Hermes Cloud’s browser."
+                 ? "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to Nous Portal’s browser."
                  : "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to their own.")
         }
         .alert("Turn Off Browser Use Cloud for All Bots?", isPresented: $model.confirmingOff) {
@@ -227,7 +227,7 @@ struct BrowserCloudSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(model.hosted
-                 ? "Every bot goes back to the browser Hermes Cloud gives it, which can’t be watched here. You can still choose Browser Use Cloud for one bot in Bot Info › Browser."
+                 ? "Every bot goes back to the browser Nous Portal gives it, which can’t be watched here. You can still choose Browser Use Cloud for one bot in Bot Info › Browser."
                  : "Every bot goes back to its own browser on \(HostWord.phrase), with the sign-ins it had there. You can still choose Browser Use Cloud for one bot in Bot Info › Browser.")
         }
         .task { await model.load() }
@@ -267,7 +267,7 @@ struct BrowserCloudSettingsView: View {
                     }
                     Text(cloud.all
                          ? model.hosted
-                         ? "Every bot on \(HostWord.phrase) browses in Browser Use Cloud, and so does any bot you add. To put one bot back, choose Hermes Cloud’s Browser in its Bot Info › Browser."
+                         ? "Every bot on \(HostWord.phrase) browses in Browser Use Cloud, and so does any bot you add. To put one bot back, choose Nous Portal’s Browser in its Bot Info › Browser."
                          : "Every bot on \(HostWord.phrase) browses in Browser Use Cloud, and so does any bot you add. To keep one bot on its own browser, choose Its Own Profile in its Bot Info › Browser."
                          : "Puts every bot on \(HostWord.phrase) in a Browser Use Cloud browser, and any bot you add later. You can watch and take over as before. To switch just one bot, use its Bot Info › Browser.")
                 }

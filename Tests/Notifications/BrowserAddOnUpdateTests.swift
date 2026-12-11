@@ -60,9 +60,9 @@ import Testing
         #expect(!reminder.badged && reminder.title == nil)
         reminder.reportBrowser(account: "A", need: .off)
         #expect(reminder.badged && reminder.title == "Add-on Update Available" && reminder.spoken == "Add-on update available")
-        #expect(reminder.footer == "Hermes’s browser add-on switched itself off after Hermes updated, so you can’t watch a bot’s browser. Add-on 3.13.1 turns it back on.")
+        #expect(reminder.footer == "Omni Agent’s browser add-on switched itself off after Omni Agent updated, so you can’t watch a bot’s browser. Add-on 3.13.1 turns it back on.")
         reminder.reportBrowser(account: "A", need: .outdated)
-        #expect(reminder.footer == "Hermes’s browser add-on is out of date, so watching a bot’s browser may not work.")
+        #expect(reminder.footer == "Omni Agent’s browser add-on is out of date, so watching a bot’s browser may not work.")
 
         let later = AddOnReminder(defaults: defaults)
         later.use(account: "A")
@@ -74,7 +74,7 @@ import Testing
         // Both: one row, both sentences.
         later.report(account: "A", state: .outdated, without: [])
         #expect(later.title == "Add-on Update Available")
-        #expect(later.footer == "Hermes’s add-on for \(AppIdentity.current.displayName) is out of date, so some alerts and features don’t work. The browser add-on needs an update too.")
+        #expect(later.footer == "Omni Agent’s add-on for \(AppIdentity.current.displayName) is out of date, so some alerts and features don’t work. The browser add-on needs an update too.")
         later.reportBrowser(account: "A", need: .off)
         #expect(later.footer?.hasSuffix("The browser add-on is off until it’s updated too.") == true)
         // The notification add-on not out yet: the browser's update still counts and leads.
@@ -102,8 +102,8 @@ import Testing
         let update = AddOnUpdate()
         update.found(setUp: false, why: AddOnUpdate.why(nil, browser: .off), bot: "Hermes", both: false, browserOnly: true)
         #expect(update.addOns == .browser && !update.both)
-        #expect(update.steps.map(\.title) == ["Check Hermes", "Install the browser update", "Restart Hermes", "Check it’s on"])
-        #expect(AddOnUpdate.why(nil, browser: .off) == "The browser add-on in Hermes switched itself off after Hermes updated, so you can’t watch a bot’s browser. Add-on 3.13.1 turns it back on.")
+        #expect(update.steps.map(\.title) == ["Check Omni Agent", "Install the browser update", "Restart Omni Agent", "Check it’s on"])
+        #expect(AddOnUpdate.why(nil, browser: .off) == "The browser add-on in your Omni Agent switched itself off after Omni Agent updated, so you can’t watch a bot’s browser. Add-on 3.13.1 turns it back on.")
         #expect(AddOnUpdate.why(nil, browser: .outdated).hasSuffix("This version of the app needs a newer one, or watching may not work."))
         #expect(AddOnUpdate.why(nil, browser: .off).count <= 160 && AddOnUpdate.why(nil, browser: .outdated).count <= 160)
         #expect(update.rowLabel == "Updating Browser Add-on…")
@@ -119,16 +119,16 @@ import Testing
         update.installed(browser: "3.10.0")
         update.end(.on(version: update.browserVersion))
         #expect(update.headline == "Browser Add-on 3.10.0 Is On")
-        #expect(update.line == "Hermes has the browser add-on \(AppIdentity.current.displayName) needs, so you can watch your bots’ browsers.")
+        #expect(update.line == "Your Omni Agent has the browser add-on \(AppIdentity.current.displayName) needs, so you can watch your bots’ browsers.")
 
         // Not out yet, and still off after the restart.
         #expect(AddOnUpdate.headline(.notOut(have: "3.7.0", want: "3.10.0", browser: true), setUp: false, addOns: .browser) == "Browser Add-on 3.10.0 Isn’t Out Yet")
         #expect(AddOnUpdate.line(.notOut(have: "3.7.0", want: "3.10.0", browser: true), bot: "Hermes", addOns: .browser).contains("needs browser add-on 3.10.0, but the newest one out is 3.7.0"))
         let drifted = try Self.health(["installed": false, "protocol": 3, "version": "3.10.0", "drift": ["tools moved"]])
-        #expect(AddOnUpdate.browserStillOffReason(drifted, bot: "Hermes") == "Hermes restarted, but the browser add-on says: tools moved. Try again, or ask Hermes in its chat.")
+        #expect(AddOnUpdate.browserStillOffReason(drifted, bot: "Hermes") == "Your Omni Agent restarted, but the browser add-on says: tools moved. Try again, or ask Hermes in its chat.")
         let old = try Self.health(["installed": true, "protocol": 3, "version": "3.7.0"])
-        #expect(AddOnUpdate.browserStillOffReason(old, bot: "Hermes") == "Hermes restarted, but its browser add-on is still 3.7.0. Try again, or ask Hermes in its chat.")
-        #expect(AddOnUpdate.browserStillOffReason(nil, bot: "Hermes").hasPrefix("Hermes restarted, but its browser add-on didn’t come up."))
+        #expect(AddOnUpdate.browserStillOffReason(old, bot: "Hermes") == "Your Omni Agent restarted, but its browser add-on is still 3.7.0. Try again, or ask Hermes in its chat.")
+        #expect(AddOnUpdate.browserStillOffReason(nil, bot: "Hermes").hasPrefix("Your Omni Agent restarted, but its browser add-on didn’t come up."))
     }
 
     @Test func bothInOneSheet() {
@@ -137,7 +137,7 @@ import Testing
                      installNote: AddOnUpdate.installPlan(bots: [], all: 12, browser: true))
         #expect(update.addOns == .both)
         // One install step and one restart for both.
-        #expect(update.steps.map(\.title) == ["Check Hermes", "Install both updates", "Restart Hermes", "Check they’re on"])
+        #expect(update.steps.map(\.title) == ["Check Omni Agent", "Install both updates", "Restart Omni Agent", "Check they’re on"])
         #expect(update.steps.filter { $0.id == .restart }.count == 1)
         #expect(AddOnUpdate.installPlan(bots: ["Finance", "Gym"], all: 12, browser: true) == "For Finance and Gym, and the browser add-on for all")
         #expect(AddOnUpdate.installPlan(bots: [], all: 12, browser: true) == "For all 12 bots")
@@ -158,7 +158,7 @@ import Testing
         update.complete([.install, .restart, .verify])
         update.end(.on(version: update.version))
         #expect(update.headline == "Both Add-ons Are On")
-        #expect(update.line == "Hermes has notification add-on 0.9.40 and browser add-on 3.10.0, and every bot has its own copy.")
+        #expect(update.line == "Your Omni Agent has notification add-on 0.9.40 and browser add-on 3.10.0, and every bot has its own copy.")
         #expect(AddOnUpdate.headline(.upToDate, setUp: false, addOns: .both) == "Add-ons Are Up to Date")
         #expect(AddOnUpdate.line(.upToDate, bot: "Hermes", addOns: .both).hasPrefix("Hermes and every bot have the add-ons"))
 
@@ -166,7 +166,7 @@ import Testing
         let narrowed = AddOnUpdate()
         narrowed.found(setUp: false, why: "", bot: "Hermes", both: true)
         narrowed.only(.push)
-        #expect(narrowed.addOns == .push && narrowed.steps.map(\.title) == ["Check Hermes", "Install the update", "Restart Hermes", "Check it’s on"])
+        #expect(narrowed.addOns == .push && narrowed.steps.map(\.title) == ["Check Omni Agent", "Install the update", "Restart Omni Agent", "Check it’s on"])
         let browserOnly = AddOnUpdate()
         browserOnly.found(setUp: false, why: "", bot: "Hermes", both: true)
         browserOnly.only(.browser)
@@ -178,10 +178,10 @@ import Testing
         let update = AddOnUpdate()
         update.found(setUp: false, why: "", bot: "Hermes", both: false)
         #expect(update.addOns == .push && update.rowLabel == AddOnUpdate.rowTitle && update.rowLabel == "Updating Add-on…")
-        #expect(update.steps.map(\.title) == ["Check Hermes", "Install the update", "Restart Hermes", "Check it’s on"])
+        #expect(update.steps.map(\.title) == ["Check Omni Agent", "Install the update", "Restart Omni Agent", "Check it’s on"])
         #expect(AddOnUpdate.headline(.on(version: "0.9.32"), setUp: false) == "Add-on 0.9.32 Is On")
         #expect(AddOnUpdate.headline(.upToDate, setUp: false) == "Add-on Is Up to Date")
-        #expect(AddOnUpdate.line(.on(version: nil), bot: "Hermes") == "Hermes has the newest add-on for \(AppIdentity.current.displayName), and every bot has its own copy.")
+        #expect(AddOnUpdate.line(.on(version: nil), bot: "Hermes") == "Your Omni Agent has the newest add-on for \(AppIdentity.current.displayName), and every bot has its own copy.")
         #expect(AddOnUpdate.installTitle(setUp: true, both: true) == "Install the add-ons")
         #expect(AddOnUpdate.verifyTitle(both: false) == "Check it’s on")
         #expect(AddOnUpdate.installPlan(bots: ["Gym"], all: 12) == "For Gym")
@@ -210,7 +210,7 @@ import Testing
         #expect(alone.contains("has just updated it to version 3.13.1") && alone.contains("don't update it per profile"))
         #expect(alone.components(separatedBy: PushSetupOffer.restartStep).count == 2)
         #expect(!alone.contains("hermes-hq-push,") && alone.hasSuffix("checks for the plugin itself."))
-        #expect(PushSetupOffer.browserRestartTitle == "Restart Hermes so the \(AppIdentity.current.displayName) browser add-on loads.")
+        #expect(PushSetupOffer.browserRestartTitle == "Restart Omni Agent so the \(AppIdentity.current.displayName) browser add-on loads.")
         #expect(BrowserSetupPrompt.update.contains("version 3.13.1 or newer") && !BrowserSetupPrompt.update.contains("3.7.0"))
     }
 

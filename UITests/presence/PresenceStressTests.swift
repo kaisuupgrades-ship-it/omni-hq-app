@@ -202,7 +202,7 @@ final class PresenceStressTests: PresenceUITestCase {
         tapSwitch("bot-info.computer.alert")
         let failed = app.alerts["Couldn’t Change the Alert"]
         XCTAssertTrue(failed.waitForExistence(timeout: 45), "D4: after the time limit the failure is said")
-        XCTAssertTrue(failed.staticTexts["The computer running Hermes didn’t answer in time."].exists, "D4: in plain words: \(failed.staticTexts.allElementsBoundByIndex.map(\.label))")
+        XCTAssertTrue(failed.staticTexts["The computer running Omni Agent didn’t answer in time."].exists, "D4: in plain words: \(failed.staticTexts.allElementsBoundByIndex.map(\.label))")
         shot("stress-write-timed-out")
         failed.buttons["OK"].tap()
         XCTAssertTrue(waitUntil(timeout: 5) { self.switchIsOn("bot-info.computer.alert") }, "D4: the switch goes back")

@@ -199,7 +199,7 @@ struct TalkBarStateTests {
             stops.send(.transcribeFailed(reason: Self.raw, detail: nil))
         }
         guard case .stopped(let title, let message, let detail)? = stops.ends.last else { Issue.record("no stop"); return }
-        #expect(title == "Voice Transcription Failed" && message == "The computer running Hermes couldn’t turn speech into text.")
+        #expect(title == "Voice Transcription Failed" && message == "The computer running Omni Agent couldn’t turn speech into text.")
         #expect(detail?.contains("TTS chunk 1 failed") == true && detail?.contains("TrustedClientToken") == false)
     }
 

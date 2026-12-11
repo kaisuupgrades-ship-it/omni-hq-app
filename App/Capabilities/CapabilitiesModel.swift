@@ -200,7 +200,7 @@ final class CapabilitiesModel {
         return visible.sorted { a, b in a.id == "default" ? true : b.id == "default" ? false : a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending }
     }
 
-    var botName: String { services.bots.first { $0.id == profile }?.name ?? (profile == "default" ? "Hermes" : RosterRules.titleCase(profile)) }
+    var botName: String { services.bots.first { $0.id == profile }?.name ?? (profile == "default" ? "Omni Agent" : RosterRules.titleCase(profile)) }
     var botHead: JSONValue? { services.bots.first { $0.id == profile }?.head }
 
     /// The Bot picker's list: `bots`, plus a stand-in for this page's bot when it isn't among them (roster not loaded
@@ -476,7 +476,7 @@ final class CapabilitiesModel {
                 if case let http as HTTPError = error, http.status == 404 || http.status == 405 {
                     if !silent {
                         FailureAlert.present(title: "Skill Updates Not Available",
-                                             reason: "This Hermes gateway doesn’t support checking for skill updates yet.",
+                                             reason: "This Omni Agent gateway doesn’t support checking for skill updates yet.",
                                              from: presenter)
                     }
                     return

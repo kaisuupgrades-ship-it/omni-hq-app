@@ -190,8 +190,8 @@ nonisolated enum MoreSearch {
                 if facts.commandCenter {
                     out.append(Item(id: "restart-gateway", title: "Restart Gateway", keywords: ["restart", "reboot", "gateway"],
                                     symbol: "arrow.clockwise"))
-                    let version = facts.version.map(shortVersion).flatMap { $0.isEmpty ? nil : "Hermes " + $0 } ?? ""
-                    out.append(Item(id: "update-hermes", title: "Update Hermes", detail: version,
+                    let version = facts.version.map(shortVersion).flatMap { $0.isEmpty ? nil : "Omni Agent " + $0 } ?? ""
+                    out.append(Item(id: "update-hermes", title: "Update Omni Agent", detail: version,
                                     keywords: ["update", "upgrade", "version"], symbol: "arrow.down.circle"))
                 }
             }

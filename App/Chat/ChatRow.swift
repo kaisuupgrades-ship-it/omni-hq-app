@@ -419,7 +419,7 @@ nonisolated enum ChatRowBuilder {
 
         var speakerName: String {
             let name = botName.trimmingCharacters(in: .whitespaces)
-            return name.isEmpty ? "Hermes" : name
+            return name.isEmpty ? "Omni Agent" : name
         }
     }
 
@@ -1555,7 +1555,7 @@ nonisolated enum ChatRowBuilder {
     /// The error card's second line (spec 06 §5.6.1): a short raw error (≤ 160 characters, one line) is the reason
     /// itself; anything longer gets the generic wording, and the raw text stays behind Details. A card without Retry
     /// drops the retry wording (`withoutRetryWords`). `bot`: the chat's bot, which the card names (not the software).
-    static func errorReason(_ error: String, retry: Bool = false, bot: String = "Hermes") -> String {
+    static func errorReason(_ error: String, retry: Bool = false, bot: String = "Omni Agent") -> String {
         let trimmed = error.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty || trimmed == "Hermes ended this turn without a reply." {
             // `no_reply` (spec 06 §5.6.2): the gateway's sentence always says Hermes; the card says which bot.

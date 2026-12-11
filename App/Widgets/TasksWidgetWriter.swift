@@ -208,7 +208,7 @@ final class TasksWidgetWriter {
         let namesByProfile = Dictionary(uniqueKeysWithValues: profiles.map { ($0, PagesNames.botName($0, bots: roster)) })
         let botName: @Sendable (String?) -> String = { profile in
             let id = profile ?? "default"
-            return namesByProfile[id] ?? (id == "default" ? "Hermes" : id.capitalized)
+            return namesByProfile[id] ?? (id == "default" ? "Omni Agent" : id.capitalized)
         }
         let input = Input(tasks: tasks, sections: store.sections, bots: roster.map(\.id), sort: store.settings.sort,
                           paused: GoalViews.paused(store.goals), goals: store.goals, ticking: Set(ticking.keys))
@@ -587,7 +587,7 @@ final class TasksWidgetWriter {
             let namesByProfile = Dictionary(uniqueKeysWithValues: bots.map { ($0.profile, $0.name) })
             let botName: @Sendable (String?) -> String = { profile in
                 let id = profile ?? "default"
-                return namesByProfile[id] ?? (id == "default" ? "Hermes" : id.capitalized)
+                return namesByProfile[id] ?? (id == "default" ? "Omni Agent" : id.capitalized)
             }
             let input = Input(tasks: tasks, sections: sections, bots: bots.map(\.profile), sort: sort,
                               paused: GoalViews.paused(goals), goals: goals, ticking: [])

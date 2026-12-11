@@ -149,12 +149,12 @@ struct ForeignSessionsRulesTests {
     /// `S/import-scan-help.ts`.
     @Test func scanHelpComesFromTheErrorItself() {
         typealias F = ForeignSessions
-        let signIn = "Your sign-in to Hermes has expired or was rejected. Sign in again, then try again."
-        let slow = "Reading the Claude Code and Codex logs on the computer running Hermes took too long. Try again in a moment."
-        let unreachable = "Omni can’t reach the computer running Hermes. Check the connection, then try again."
+        let signIn = "Your sign-in to your Omni Agent has expired or was rejected. Sign in again, then try again."
+        let slow = "Reading the Claude Code and Codex logs on the computer running Omni Agent took too long. Try again in a moment."
+        let unreachable = "Omni can’t reach the computer running Omni Agent. Check the connection, then try again."
         #expect(F.scanHelp(message: "HTTP 401") == signIn)
         #expect(F.scanHelp(message: "Authentication expired") == signIn)
-        #expect(F.scanHelp(message: "404 Not Found") == "This Hermes doesn’t offer importing sessions yet. Update Hermes on \(HostWord.updateTarget) to use it.")
+        #expect(F.scanHelp(message: "404 Not Found") == "This Omni Agent doesn’t offer importing sessions yet. Update Omni Agent on \(HostWord.updateTarget) to use it.")
         #expect(F.scanHelp(message: "request timed out") == slow)
         #expect(F.scanHelp(message: "504") == slow)
         #expect(F.scanHelp(message: "Load failed") == unreachable)
@@ -179,7 +179,7 @@ struct ForeignSessionsRulesTests {
         #expect(F.friendlyHost("build-box") == "build box")
         #expect(F.friendlyHost(nil) == "")
         #expect(F.readingFrom("Robins-Mac-mini.local") == "Reading from Robin’s Mac mini")
-        #expect(F.readingFrom(" ") == "Reading from the computer running Hermes")
+        #expect(F.readingFrom(" ") == "Reading from the computer running Omni Agent")
         #expect(F.previewText("Done.\n[ran tool: read_file]\n[ran tool: read_file]\n\n[ran tool: terminal]\nNext.")
                 == "Done.\nUsed read_file (2×) and terminal\nNext.")
         #expect(F.previewText("plain [ran tool: x] inline") == "plain [ran tool: x] inline")

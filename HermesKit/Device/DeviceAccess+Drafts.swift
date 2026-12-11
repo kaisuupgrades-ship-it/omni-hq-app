@@ -42,7 +42,7 @@ nonisolated extension DeviceAccess {
 
     /// "Hermes wrote an email" / "Ann’s Bot wrote a text message".
     static func draftNotificationTitle(kind: String, bot: String) -> String {
-        "\(bot.isEmpty ? "Hermes" : bot) wrote \(kind == "text" ? "a text message" : "an email")"
+        "\(bot.isEmpty ? "Omni Agent" : bot) wrote \(kind == "text" ? "a text message" : "an email")"
     }
 
     /// "To Ann: can you look at the budget tonight…".

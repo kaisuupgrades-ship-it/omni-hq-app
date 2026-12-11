@@ -200,7 +200,7 @@ struct OpenClawSeparationTests {
         #expect(SettingsCategory.gateway.title(isOpenClaw: true) == "OpenClaw")
         #expect(SettingsCategory.accounts.title(isOpenClaw: true) == "Secrets & Env")
         #expect(SettingsCategory.tools.title(isOpenClaw: true) == "Skills & Channels")
-        #expect(SettingsCategory.gateway.title(isOpenClaw: false) == "Hermes")
+        #expect(SettingsCategory.gateway.title(isOpenClaw: false) == "Omni Agent")
     }
 
     @Test("MoreSearch actions hide Hermes-only actions on OpenClaw while allowing New Agent")
@@ -256,7 +256,7 @@ struct OpenClawSeparationTests {
 
         // Hermes offline copy stays unchanged.
         let hermesScreen = OfflineCopy.screen(reason: "timeout", hasAddress: true, engine: .hermes)
-        #expect(hermesScreen.title == "Hermes Isn’t Answering")
+        #expect(hermesScreen.title == "Omni Agent Isn’t Answering")
 
         // LastGatewayHint round-trips engine and stays backward compatible with legacy JSON.
         let hint = LastGatewayHint(url: "ws://127.0.0.1:18789", accountName: "OpenClaw", label: "Mac", username: nil, engine: .openclaw)

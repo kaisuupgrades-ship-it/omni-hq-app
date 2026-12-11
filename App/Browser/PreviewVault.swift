@@ -72,7 +72,7 @@ nonisolated struct PreviewVaultLogin: Identifiable, Sendable, Equatable {
         case "bitwarden", "bw": return "Bitwarden"
         case "keychain", "apple": return "Keychain"
         case "browser", "chrome": return "Chrome"
-        case "vault", "hermes", "local", "": return "Hermes Vault"
+        case "vault", "hermes", "local", "": return "Omni Agent Vault"
         default: return ConfigText.pretty(backend)
         }
     }

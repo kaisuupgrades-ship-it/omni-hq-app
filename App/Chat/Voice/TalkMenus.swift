@@ -28,7 +28,7 @@ import UIKit
         read.keepsOpen = !asList
         var middle = [read]
         if dictation != .hidden {
-            var dictate = item(.dictate, "Dictate with Hermes", "mic")
+            var dictate = item(.dictate, "Dictate with Omni", "mic")
             if dictation == .speechToTextOff {
                 dictate.disabled = true
                 dictate.hint = "Speech to Text is off"

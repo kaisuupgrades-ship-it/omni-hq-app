@@ -129,7 +129,7 @@ nonisolated enum SlashCatalog {
                   argumentMode: "options"),
         SlashSpec(name: "/handoff", description: "Hand off this session to a messaging platform", surface: .action("handoff"),
                   argumentMode: "options"),
-        SlashSpec(name: "/profile", description: "Switch the active Hermes profile", surface: .action("profile")),
+        SlashSpec(name: "/profile", description: "Switch the active Omni Agent profile", surface: .action("profile")),
         SlashSpec(name: "/skin", description: "Switch desktop theme or cycle to the next one", surface: .action("skin"), argumentMode: "options"),
         SlashSpec(name: "/title", description: "Rename the current session", surface: .action("title"), argumentMode: "text"),
         SlashSpec(name: "/help", description: "Show desktop slash commands", aliases: ["/commands"], surface: .action("help")),
@@ -313,7 +313,7 @@ nonisolated enum SlashCatalog {
         "/agents": "Show active agents and running tasks", "/journey": "Open the memory graph — skills + memories over time",
         "/queue": "Queue a prompt for the next turn, or list/edit/rm/move/clear queued prompts",
         "/steer": "Inject a message after the next tool call without interrupting",
-        "/goal": "Set a standing goal Hermes works on across turns until achieved",
+        "/goal": "Set a standing goal Omni Agent works on across turns until achieved",
         "/heartbeat": "Set a recurring prompt that re-enters this session when idle",
         "/refine": "Review this conversation now and save lessons to memory/skills",
         "/review": "Spawn an independent subagent to review the work just discussed (PR, code, docs)",
@@ -323,7 +323,7 @@ nonisolated enum SlashCatalog {
         "/subgoal": "Add or manage extra criteria on the active goal", "/status": "Show current session status",
         "/egress": "Show Docker egress proxy status",
         "/context": "Show detailed context window view with usage gauge, category breakdown, compression stats, and throughput",
-        "/whoami": "Show your slash command access (admin / user)", "/profile": "Switch the active Hermes profile",
+        "/whoami": "Show your slash command access (admin / user)", "/profile": "Switch the active Omni Agent profile",
         "/codex-runtime": "Toggle codex app-server runtime for OpenAI/Codex models", "/personality": "Set a predefined personality",
         "/battery": "Toggle a color-coded battery indicator in the status bar",
         "/timestamps": "Toggle [HH:MM] timestamps on messages and /history", "/diff": "Show git changes in the working directory",
@@ -343,7 +343,7 @@ nonisolated enum SlashCatalog {
         "/usage": "Show token usage and rate limits; `reset` redeems a banked Codex limit reset",
         "/subscription": "View your Nous plan and change it in the browser",
         "/topup": "Show your Nous balance and manage billing on the portal",
-        "/platform": "Pause, resume, or list a failing gateway platform", "/version": "Show Hermes Agent version",
+        "/platform": "Pause, resume, or list a failing gateway platform", "/version": "Show Omni Agent version",
         "/debug": "Upload debug report (system info + logs) and get shareable links", "/model": "Switch the model for this session",
     ]
 
@@ -383,7 +383,7 @@ nonisolated enum SlashCatalog {
         "pet": "Show or adopt a pet mascot", "browser": "Connect the gateway’s browser", "pause": "Pause all new work (emergency stop)",
         "undo": "Go back and re-prompt", "queue": "Queue a prompt for the next turn",
         "platform": "Pause, resume or list a messaging platform", "prompt": "Compose your next prompt, then send it",
-        "clear": "Start a new session", "details": "Transcript detail level", "copy": "Copy the last reply", "quit": "Exit Hermes",
+        "clear": "Start a new session", "details": "Transcript detail level", "copy": "Copy the last reply", "quit": "Exit Omni Agent",
     ]
 
     private static let backticks = try! NSRegularExpression(pattern: "`([^`]*)`")
