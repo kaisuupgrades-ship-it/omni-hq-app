@@ -674,7 +674,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
                     case .text(let t), .quote(let t, _), .code(_, _, let t, _): _ = TextKitLayout(t, width: dp(300))
                     case .table(let t): t.header.forEach { _ = TextKitLayout($0, width: nil) }
                     case .mermaid: break
-                    case .spacer, .media, .linkChip, .pageCard, .phoneProposal: break
+                    case .spacer, .media, .linkChip, .pageCard, .videoCard, .phoneProposal: break
                     }
                 }
             }

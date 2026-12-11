@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 
 // Table cells for the chat. Every frame comes from the precomputed `RowLayout` (no Auto Layout inside cells), and each
@@ -12,6 +13,7 @@ import UIKit
     func chatCellToggleFiles(rowId: String)
     func chatCellOpenStep(rowId: String, index: Int)
     func chatCellOpen(url: URL)
+    func chatCellOpenVideo(url: URL?, ref: MediaRef, startTime: CMTime?)
     func chatCellOpenPhoneResult(_ result: PhoneResultCard, sentAt: Date?)
     func chatCellOpenModelFallback(_ detail: ModelFallbackRow.Detail)
     func chatCellRunFallbackCommand(_ command: String)
@@ -63,6 +65,7 @@ extension ChatCellDelegate {
     func chatCellShowLiveSteps() {}
     func chatCellOpenTable(_ table: MarkdownTable) {}
     func chatCellOpenMermaid(_ diagram: MermaidDiagram) {}
+    func chatCellOpenVideo(url: URL?, ref: MediaRef, startTime: CMTime?) {}
     func chatCellOpenPhoneResult(_ result: PhoneResultCard, sentAt: Date?) {}
     func chatCellOpenModelFallback(_ detail: ModelFallbackRow.Detail) {}
     func chatCellRunFallbackCommand(_ command: String) {}
@@ -887,6 +890,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
                 v.onExpandTable = { [weak self] table in self?.delegate?.chatCellOpenTable(table) }   // [transcript] L309
                 v.onExpandMermaid = { [weak self] diagram in self?.delegate?.chatCellOpenMermaid(diagram) }
                 v.onOpenLink = { [weak self] url in self?.delegate?.chatCellOpen(url: url) }           // [transcript] link chip
+                v.onOpenVideo = { [weak self] url, ref, time in self?.delegate?.chatCellOpenVideo(url: url, ref: ref, startTime: time) }
             }
             bubble.insertSubview(v, belowSubview: timeLabel)
             blockViews.append(v)
@@ -1157,6 +1161,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         #endif
         for v in blockViews { v.setStreaming(false, key: "") }
         mediaView.prepareForReuse()                                                                // [attachments]
+        for v in blockViews { v.prepareForReuse() }
         timeLabel.alpha = 1
         #if targetEnvironment(macCatalyst)
         endSelection()
@@ -1493,6 +1498,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         var view = touch.view
         while let v = view, v !== contentView {
             if let scroll = v as? UIScrollView, scroll.contentSize.width > scroll.bounds.width + 1 { return false }
+            if v is UISlider { return false }
             view = v.superview
         }
         return true
