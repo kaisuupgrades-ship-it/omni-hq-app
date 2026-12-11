@@ -11,9 +11,9 @@
 import Foundation
 
 nonisolated enum WhatsNewGate {
-    /// [omni] Omni's App Store numeric ID: a placeholder until Omni has its own App Store record (SETUP.md). The review
-    /// screen stays off (`reviewAvailable`) until it is set, so nothing links to another app's App Store page.
-    static let appStoreID = "0000000000"
+    /// [omni] Omni's App Store Connect app ("Omni AI Agency", SKU omni-agent-ios). The review screen stays off
+    /// (`reviewAvailable`) until Omni is on the App Store.
+    static let appStoreID = "6846168226"
     static let reviewAvailable = false
 
     /// Deep link directly to the App Store "Write a Review" sheet for Hermes HQ.

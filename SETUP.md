@@ -7,8 +7,9 @@ needs a Mac: GitHub Actions builds on hosted macOS runners (`runs-on: xcode-27`,
 
 - Identity: display name **Omni**, bundle IDs `co.omniaiagency.hq`, `co.omniaiagency.hq.notifications`,
   `co.omniaiagency.hq.share`, `co.omniaiagency.hq.talk`, App Group `group.co.omniaiagency.hq`, URL scheme `omni`.
-- `DEVELOPMENT_TEAM` is the placeholder **`OMNI_TEAM_ID`** in `project.yml`. The TestFlight workflow overrides it from
-  the `APPLE_TEAM_ID` secret, so you only need to edit `project.yml` to build signed from Xcode on a Mac.
+- `DEVELOPMENT_TEAM` is **`7XUQ54FV2A`** (Jonathan Roh, individual membership) in `project.yml`; the TestFlight
+  workflow also passes the `APPLE_TEAM_ID` secret.
+- App Store Connect app: **Omni AI Agency**, Apple ID `6846168226`, SKU `omni-agent-ios`, bundle ID `co.omniaiagency.hq`.
 - Client edition is the default (`OMNI_EDITION: client` in `project.yml` → `-DOMNI_CLIENT_EDITION`): no Terminal, no
   Restart Gateway / Update Hermes on Status & Maintenance. `OMNI_EDITION=full` builds the operator edition.
 - `.github/workflows/build.yml`: simulator build + unit tests on every push. `.github/workflows/testflight.yml`: manual
@@ -25,8 +26,9 @@ organization membership is needed before public release.)
 
 ## 2. Identifiers (developer.apple.com › Certificates, Identifiers & Profiles)
 
-Automatic signing with the API key can create App IDs, but App Groups and some capabilities are safer to create by
-hand once:
+The TestFlight workflow registers the extension bundle IDs and enables the capabilities itself through the App Store
+Connect API (`scripts/omni/asc.py prepare`), and `xcodebuild -allowProvisioningUpdates` with the API key creates the
+certificates, profiles and App Group assignment. If that ever fails, these are what must exist:
 
 1. **App Group** `group.co.omniaiagency.hq`.
 2. **App IDs** (explicit):

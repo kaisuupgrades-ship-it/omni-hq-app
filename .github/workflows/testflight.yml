@@ -23,6 +23,11 @@ on:
         description: "Upload to App Store Connect / TestFlight (off = archive and export only)"
         type: boolean
         default: true
+      identity:
+        description: "full = extensions, App Group, push (shipping); lite = the app alone (no App Group / push)"
+        type: choice
+        options: [full, lite]
+        default: full
 permissions:
   contents: read
 concurrency:
@@ -31,17 +36,19 @@ concurrency:
 jobs:
   archive:
     runs-on: xcode-27
-    timeout-minutes: 120
+    timeout-minutes: 200
     env:
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       OMNI_EDITION: ${{ inputs.edition }}
-      # The shipping identity: extensions, App Group, push (project-original.yml) and the iPhone-only App Store build
-      # (project-appstore.yml).
-      HQ_ORIGINAL: "YES"
+      # full: the shipping identity with extensions, App Group, push (project-original.yml). Always the iPhone-only App
+      # Store build (project-appstore.yml).
+      HQ_ORIGINAL: ${{ inputs.identity == 'full' && 'YES' || '' }}
       HQ_APP_STORE: "YES"
+      ASC_APP_ID: "6846168226"   # App Store Connect app "Omni AI Agency" (SKU omni-agent-ios)
+      BUNDLE_ID: co.omniaiagency.hq
     steps:
       - uses: actions/checkout@v4
       - name: Check the secrets are set
@@ -63,16 +70,23 @@ jobs:
           printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
           echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+      - name: Register bundle IDs and capabilities (App Store Connect API)
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null \
+            || python3 -m pip install --quiet --user pyjwt cryptography
+          python3 scripts/omni/asc.py prepare
       - name: Generate the project
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
+          echo "VERSION=$(grep -m1 'MARKETING_VERSION:' project.yml | sed -E 's/.*"([^"]+)".*/\1/')" >> "$GITHUB_ENV"
       - name: Archive
         run: |
           set -o pipefail
           BUILD=${{ inputs.build_number }}
           [ -n "$BUILD" ] || BUILD=$(( ${{ github.run_number }} + 100 ))
-          echo "Build number $BUILD"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "Version $VERSION, build number $BUILD"
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Omni.xcarchive \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" OMNI_EDITION="$OMNI_EDITION" \
@@ -100,6 +114,12 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             2>&1 | grep -v '^note:' | tail -200
           ls -la build/export || true
+      - name: Wait for App Store Connect to process the build
+        if: inputs.upload
+        run: python3 scripts/omni/asc.py wait "$VERSION" "$BUILD" 60
+      - name: Internal testers
+        if: inputs.upload
+        run: python3 scripts/omni/asc.py testers
       - uses: actions/upload-artifact@v4
         if: success() && !inputs.upload
         with:

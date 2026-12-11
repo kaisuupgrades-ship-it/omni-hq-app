@@ -23,7 +23,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    DEVELOPMENT_TEAM: OMNI_TEAM_ID   # [omni] placeholder: your 10-character Apple Team ID (SETUP.md)
+    DEVELOPMENT_TEAM: 7XUQ54FV2A   # [omni] Jon Roh's Apple Developer team (individual membership)
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     MARKETING_VERSION: "1.0.8"
