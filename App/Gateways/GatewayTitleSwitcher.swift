@@ -150,6 +150,9 @@ import UIKit
         }])
         button.accessibilityIdentifier = "gateway-switcher"
         button.contentHorizontalAlignment = .leading
+        button.registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeGenerationTrait.self]) { (btn: UIButton, _) in
+            btn.setNeedsUpdateConfiguration()
+        }
         return button
     }
 
