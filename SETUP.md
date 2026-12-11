@@ -65,16 +65,22 @@ privacy policy URL and a support URL (use the same two).
    - `APP_STORE_CONNECT_API_KEY_P8` — the .p8 file base64-encoded: `base64 -i AuthKey_XXXXXXXXXX.p8 | pbcopy` (macOS) or
      `base64 -w0 AuthKey_XXXXXXXXXX.p8` (Linux).
    - `APPLE_TEAM_ID` — the 10-character Team ID.
-3. Actions › **TestFlight** › Run workflow (edition `client`, upload on). It runs `xcodegen` with `HQ_ORIGINAL=YES`
-   (extensions, App Group, push) and `HQ_APP_STORE=YES` (iPhone-only App Store build), archives with
-   `-allowProvisioningUpdates -authenticationKeyPath/-ID/-IssuerID` (automatic signing creates the distribution
-   certificate and profiles), then exports with `destination=upload`, which uploads to App Store Connect.
-   The build number is the run number + 100 unless you give one; the version is `MARKETING_VERSION` in `project.yml`.
-4. In App Store Connect › TestFlight: answer export compliance once, add internal testers (team members, no review) or
-   an external group (needs a short Beta App Review), and share the public link with clients.
-
-If the archive step fails with a signing error, check that the App IDs/App Group in step 2 exist under the same team and
-that the API key has the App Manager or Admin role.
+   - `OMNI_DIST_KEY_PEM` — the RSA private key (PEM) of Omni's Apple Distribution certificate. **Already set**: generated
+     once, stored only as this secret. The first run created the matching DISTRIBUTION certificate (expires
+     2027-12-11). If you replace this secret, the next run creates a new certificate (teams allow ~3).
+3. Actions › **TestFlight** › Run workflow. Inputs: `edition` (client), `identity` (`lite` = app only, the default;
+   `full` = + notification/share/Live Activity extensions, App Group and push — needs the App Group set up, §2),
+   `compile` (`incremental`; `wholemodule` takes 2+ hours on the runner), `build_number` (blank = run number + 100,
+   must be higher than the last upload), `upload`.
+   Signing is manual and API-driven (no devices or development profiles needed): `scripts/omni/asc.py prepare` registers
+   bundle IDs/capabilities, `asc.py signing` reuses the certificate and recreates an App Store profile per bundle ID
+   ("Omni AppStore <bundle id>"), xcodebuild archives with them and `-exportArchive` (`app-store-connect`,
+   `destination=upload`) uploads. Then `asc.py wait` waits for processing and `asc.py testers` keeps the internal group
+   **Omni Internal** (all builds) filled with the team's Account Holder/Admin users. Export compliance is answered by
+   `ITSAppUsesNonExemptEncryption = NO` in Info.plist. Whole run: ~1 hour.
+4. Testers install the **TestFlight** app on the iPhone, signed in with the Apple ID that got the invite email.
+   For clients, add an external group in App Store Connect › TestFlight (needs a short Beta App Review) and share its
+   public link. Nothing here submits to App Store review.
 
 ## 6. Push notifications
 
@@ -85,8 +91,8 @@ The upstream public push relay only delivers to the upstream app. For Omni:
 2. On each client's Hermes computer, give the Hermes HQ push add-on Omni's key so it sends to Apple directly:
    `HERMES_HQ_APNS_KEY_PATH=/path/AuthKey_YYYY.p8`, `HERMES_HQ_APNS_KEY_ID=YYYY`, `HERMES_HQ_APNS_TEAM_ID=<TEAMID>`.
    The topic is Omni's bundle ID, `co.omniaiagency.hq` (`AppIdentity.pushTopic`).
-3. Push only works in the shipping identity (`HQ_ORIGINAL=YES`, which the TestFlight workflow uses); the default
-   simulator build is the lite identity without the push entitlement.
+3. Push only works in the shipping identity (`HQ_ORIGINAL=YES`, TestFlight input `identity=full`); current TestFlight
+   builds use `identity=lite` (no extensions, App Group or push) until the App Group is assigned and a full run passes.
 
 Keep the .p8 files out of the repository.
 
