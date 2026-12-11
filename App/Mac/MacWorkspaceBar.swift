@@ -63,8 +63,12 @@ final class MacWorkspaceBar: UIView {
     private var groupDividerView: UIView?
     private var previewTabId: String?
 
-    /// Calm working-set cap for unpinned kept tabs (pinned, active, working, unread, and the 1 Preview slot are never auto-evicted).
-    private static let maxUnpinnedTabs = 6
+    /// Width-aware working-set cap for unpinned tabs (6 on compact/laptop windows, up to 10 on wide monitors).
+    /// Evaluated ONLY when opening/promoting a new tab (or once on initial load), NEVER when resizing the window.
+    private static let minUnpinnedTabCap = 6
+    private static let maxUnpinnedTabCap = 10
+    private var lastAvailableScrollWidth: CGFloat = 0
+    private var needsInitialPrune = false
     private var pinnedTabIds: Set<String> = []
     private var tabUseOrder: [String: Int] = [:]
     private var useClock: Int = 0
@@ -265,16 +269,28 @@ final class MacWorkspaceBar: UIView {
         tabUseOrder[id] = useClock
     }
 
-    /// Keeps the bar a calm working set of at most `maxUnpinnedTabs` unpinned tabs (including the 1 italic Preview
-    /// slot). Active, preview, pinned, and currently working tabs are never auto-evicted; read idle tabs are evicted
-    /// before unread idle tabs (oldest-used first).
+    private func currentUnpinnedTabCap() -> Int {
+        let chrome = MacSidebar.chrome
+        let availableW = lastAvailableScrollWidth
+        guard availableW > 0 else { return Self.maxUnpinnedTabCap }
+        let dragReserve: CGFloat = availableW > dp(720) ? min(dp(120), (availableW * 0.10).rounded()) : 0
+        let usableW = max(0, availableW - dragReserve)
+        let slotW = (210 * chrome).rounded()
+        let fitted = Int(floor(usableW / max(1, slotW)))
+        return min(Self.maxUnpinnedTabCap, max(Self.minUnpinnedTabCap, fitted))
+    }
+
+    /// Keeps the bar a calm working set of at most `cap` unpinned tabs (including the 1 italic Preview slot).
+    /// Active, preview, pinned, and currently working tabs are never auto-evicted; read idle tabs are evicted
+    /// before unread idle tabs (oldest-used first). Never called on window resize.
     @discardableResult
-    private func pruneIdleTabsIfNeeded(lookup: TabLookup) -> Bool {
+    private func pruneIdleTabsIfNeeded(lookup: TabLookup, cap overrideCap: Int? = nil) -> Bool {
+        let cap = overrideCap ?? currentUnpinnedTabCap()
         let activeId = currentDestination().flatMap(tabId(for:))
         let unpinned = tabList.tabs.filter { !pinnedTabIds.contains($0.tabId) }
-        guard unpinned.count > Self.maxUnpinnedTabs else { return false }
+        guard unpinned.count > cap else { return false }
 
-        let excess = unpinned.count - Self.maxUnpinnedTabs
+        let excess = unpinned.count - cap
         let evictable = unpinned.filter { rec in
             if rec.tabId == activeId || rec.tabId == previewTabId { return false }
             switch rec.kind {
@@ -442,16 +458,37 @@ final class MacWorkspaceBar: UIView {
         let baseOverflowW: CGFloat = hasTabs ? max(dp(26), overflowButton.intrinsicContentSize.width) : 0
         let actionsW = btnSize + (hasTabs ? baseOverflowW + dp(2) : 0) + dp(8)
         let maxScrollW = max(0, rightLimit - x - actionsW)
+        if maxScrollW > 0 { lastAvailableScrollWidth = maxScrollW }
 
-        // Adaptive tab compression: short bot names stay compact (>= 84 pt) while long titles never squish below 120 pt.
+        // Adaptive breathing room: let tabs expand naturally up to 256 pt so full session titles stay legible while
+        // short bot names stay compact; if crowded, shrink only the longest tabs down to a 128 pt floor before scrolling.
         if !tabViews.isEmpty, maxScrollW > 0 {
-            let defaultMax = (158 * chrome).rounded()
-            let minReadableMax = (120 * chrome).rounded()
+            let defaultMax = (256 * chrome).rounded()
+            let minReadableMax = (128 * chrome).rounded()
             let sepOverhead = CGFloat(tabSeparators.count) * (HQShape.pixel(traitCollection.displayScale) + dp(4))
                 + (groupDividerView != nil ? dp(14) + dp(4) : 0)
-            let budget = max(0, maxScrollW - sepOverhead - dp(4))
-            let adaptiveMax = min(defaultMax, max(minReadableMax, floor(budget / CGFloat(tabViews.count))))
-            for btn in tabViews { btn.setMaxWidth(adaptiveMax) }
+            let dragReserve: CGFloat = maxScrollW > dp(720) ? min(dp(120), (maxScrollW * 0.10).rounded()) : 0
+            let budget = max(0, maxScrollW - sepOverhead - dragReserve - dp(4))
+
+            for btn in tabViews { btn.setMaxWidth(defaultMax) }
+            let naturals = tabViews.map { $0.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width }
+            let totalNatural = naturals.reduce(0, +)
+            if totalNatural > budget {
+                // Water-fill: short tabs keep their natural width; longer tabs share the remaining budget evenly.
+                var remainingBudget = budget
+                var flexibleIndices = Array(tabViews.indices)
+                while !flexibleIndices.isEmpty {
+                    let share = max(minReadableMax, floor(remainingBudget / CGFloat(flexibleIndices.count)))
+                    let settled = flexibleIndices.filter { naturals[$0] <= share }
+                    if settled.isEmpty {
+                        for idx in flexibleIndices { tabViews[idx].setMaxWidth(share) }
+                        break
+                    }
+                    for idx in settled { remainingBudget -= naturals[idx] }
+                    let settledSet = Set(settled)
+                    flexibleIndices.removeAll { settledSet.contains($0) }
+                }
+            }
         }
 
         let naturalW = strip.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
@@ -657,7 +694,12 @@ final class MacWorkspaceBar: UIView {
         seedDemoTabsIfNeeded()
         let lookup = buildTabLookup(tabs: tabs)
         recordCurrentDestinationIfNeeded(lookup: lookup)
-        if pruneIdleTabsIfNeeded(lookup: lookup) { persistTabs() }
+        if needsInitialPrune {
+            needsInitialPrune = false
+            if pruneIdleTabsIfNeeded(lookup: lookup, cap: currentUnpinnedTabCap()) {
+                persistTabs()
+            }
+        }
         let rebuilt = rebuildTabStrip(lookup: lookup)
         let activeId = shownItems.first(where: \.isActive)?.id
         if activeId != lastActiveTabId {
@@ -717,6 +759,7 @@ final class MacWorkspaceBar: UIView {
         loadPinnedTabs()
         tabUseOrder = [:]
         for rec in tabList.tabs { touchTab(rec.tabId) }
+        needsInitialPrune = !isDemoMode && tabList.tabs.count > Self.minUnpinnedTabCap
     }
 
     private func persistTabs() {
@@ -844,12 +887,13 @@ final class MacWorkspaceBar: UIView {
                     }
                     previewTabId = record.tabId
                     if tabList.open(record) { changed = true }
+                    touchTab(record.tabId)
+                    if pruneIdleTabsIfNeeded(lookup: lookup) { changed = true }
                 } else {
                     if tabList.open(record) { changed = true }
+                    touchTab(record.tabId)
                 }
-                touchTab(record.tabId)
             }
-            if pruneIdleTabsIfNeeded(lookup: lookup) { changed = true }
             if normalizeTabOrder() { changed = true }
         }
 
@@ -1888,10 +1932,10 @@ private final class WorkspaceTabButton: UIControl {
         MacTitleBarClick.markInteractive(closeButton)
         addSubview(closeButton)
 
-        let leadPad: CGFloat = dp(10)
-        let trailPad: CGFloat = dp(11)
-        let maxW: CGFloat = (158 * chrome).rounded()
-        let minW: CGFloat = (84 * chrome).rounded()
+        let leadPad: CGFloat = dp(12)
+        let trailPad: CGFloat = dp(14)
+        let maxW: CGFloat = (256 * chrome).rounded()
+        let minW: CGFloat = (92 * chrome).rounded()
         let tabH: CGFloat = min(MacGlassShell.topBarHeight - dp(8), (34 * chrome).rounded())
         let closeSide: CGFloat = dp(22)
         let maxWC = widthAnchor.constraint(lessThanOrEqualToConstant: maxW)
@@ -1916,7 +1960,7 @@ private final class WorkspaceTabButton: UIControl {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -trailPad),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
             // Leading icon <-> ✕ hover swap (OpenBot zero-reflow pattern).
-            closeButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: dp(8)),
+            closeButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: dp(10)),
             closeButton.centerYAnchor.constraint(equalTo: centerYAnchor),
             closeButton.widthAnchor.constraint(equalToConstant: closeSide),
             closeButton.heightAnchor.constraint(equalToConstant: closeSide),
