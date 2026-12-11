@@ -109,6 +109,26 @@ struct ReplySwipeTests {
             #expect(!quotes(mine: mine, x: x, windowX: 20))
         }
     }
+
+    @Test func botReplySwipeYieldsToWideBackSwipeDeadZone() {
+        #expect(!ReplySwipe.canBegin(mine: false, velocity: CGPoint(x: 200, y: 0), insideBubble: true, canReply: true, windowX: 25))
+        #expect(!ReplySwipe.canBegin(mine: false, velocity: CGPoint(x: 200, y: 0), insideBubble: true, canReply: true, windowX: 72))
+        #expect(ReplySwipe.canBegin(mine: false, velocity: CGPoint(x: 200, y: 0), insideBubble: true, canReply: true, windowX: 73))
+        // Respects asymmetric left safe area too.
+        #expect(!ReplySwipe.canBegin(mine: false, velocity: CGPoint(x: 200, y: 0), insideBubble: true, canReply: true, windowX: 100, safeLeading: 40))
+        #expect(ReplySwipe.canBegin(mine: false, velocity: CGPoint(x: 200, y: 0), insideBubble: true, canReply: true, windowX: 113, safeLeading: 40))
+    }
+
+    @MainActor @Test func botReplyPanRequiresEdgeBackSwipeToFail() throws {
+        let edgePop = UIScreenEdgePanGestureRecognizer()
+        let botCell = try makeCell(mine: false)
+        let botPan = try #require(botCell.contentView.gestureRecognizers?.compactMap { $0 as? UIPanGestureRecognizer }.first)
+        #expect(botPan.delegate?.gestureRecognizer?(botPan, shouldRequireFailureOf: edgePop) == true)
+
+        let ownCell = try makeCell(mine: true)
+        let ownPan = try #require(ownCell.contentView.gestureRecognizers?.compactMap { $0 as? UIPanGestureRecognizer }.first)
+        #expect(ownPan.delegate?.gestureRecognizer?(ownPan, shouldRequireFailureOf: edgePop) == false)
+    }
 }
 
 @MainActor private final class ReplyDelegate: ChatCellDelegate {

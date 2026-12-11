@@ -1476,8 +1476,23 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         }
     }
 
+    /// The enclosing navigation controller (for yielding right-swipes on bot bubbles to its Back swipe).
+    private var owningNavigationController: UINavigationController? {
+        var responder: UIResponder? = next
+        while let current = responder {
+            if let nav = current as? UINavigationController { return nav }
+            if let vc = current as? UIViewController, let nav = vc.navigationController { return nav }
+            responder = current.next
+        }
+        return nil
+    }
+
     /// Inward on the bubble only: blank transcript space keeps timestamp peek, vertical drags keep scrolling.
     fileprivate func replyShouldBegin() -> Bool {
+        if !mine, let pop = owningNavigationController?.interactivePopGestureRecognizer,
+           pop.state == .began || pop.state == .changed {
+            return false
+        }
         let location = replyPan.location(in: self)
         let translation = replyPan.translation(in: self)
         return claimsReplySwipe(at: CGPoint(x: location.x - translation.x, y: location.y - translation.y),
@@ -1489,11 +1504,15 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         ReplySwipe.canBegin(mine: mine, velocity: velocity,
                             insideBubble: bubble.bounds.contains(convert(point, to: bubble)),
                             canReply: delegate?.chatCellCanReply(rowId: rowId) == true,
-                            windowX: convert(point, to: window).x)
+                            windowX: convert(point, to: window).x,
+                            safeLeading: window?.safeAreaInsets.left ?? 0)
     }
 
-    /// A code block or table that scrolls sideways keeps its own drag.
+    /// A code block or table that scrolls sideways keeps its own drag; the leading 72 pt strip belongs to Back swipe.
     fileprivate func replyShouldReceive(_ touch: UITouch) -> Bool {
+        if !mine, let window, touch.location(in: window).x <= window.safeAreaInsets.left + ReplySwipe.backSwipeDeadZone {
+            return false
+        }
         guard bubble.bounds.contains(touch.location(in: bubble)) else { return false }
         var view = touch.view
         while let v = view, v !== contentView {
@@ -1502,6 +1521,14 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
             view = v.superview
         }
         return true
+    }
+
+    /// Yields right-swipes on bot bubbles to navigation's edge Back swipe so edge-back never accidentally quotes.
+    fileprivate func replyShouldRequireFailure(of other: UIGestureRecognizer) -> Bool {
+        guard !mine else { return false }
+        if other is UIScreenEdgePanGestureRecognizer { return true }
+        if let nav = owningNavigationController, other === nav.interactivePopGestureRecognizer { return true }
+        return false
     }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
@@ -1569,15 +1596,23 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
 
 /// Shared routing for reply and timestamp gestures: pull a bubble toward the centre to quote it.
 enum ReplySwipe {
+    /// Leading strip reserved for iOS's interactive Back swipe before a right-swipe on a bot bubble can claim Reply.
+    static let backSwipeDeadZone: CGFloat = 72
+    /// Minimum left-edge margin for own-bubble swipes (which move right-to-left).
+    static let ownBubbleEdgeMargin: CGFloat = 24
+
     static func direction(mine: Bool) -> CGFloat { mine ? -1 : 1 }
 
     static func pull(mine: Bool, translationX: CGFloat, width: CGFloat) -> CGFloat {
         min(max(0, translationX * direction(mine: mine)), width)
     }
 
-    static func canBegin(mine: Bool, velocity: CGPoint, insideBubble: Bool, canReply: Bool, windowX: CGFloat) -> Bool {
-        // The left screen edge belongs to navigation's interactive Back gesture.
-        insideBubble && canReply && windowX > 24 && velocity.x * direction(mine: mine) > 0
+    static func canBegin(mine: Bool, velocity: CGPoint, insideBubble: Bool, canReply: Bool,
+                         windowX: CGFloat, safeLeading: CGFloat = 0) -> Bool {
+        // The left screen edge belongs to navigation's interactive Back gesture (72 pt dead zone for bot bubbles).
+        let edgeMargin = mine ? ownBubbleEdgeMargin : backSwipeDeadZone
+        return insideBubble && canReply && windowX > safeLeading + edgeMargin
+            && velocity.x * direction(mine: mine) > 0
             && abs(velocity.x) > abs(velocity.y) * 1.5
     }
 
@@ -1647,6 +1682,10 @@ private final class ReplySwipeGate: NSObject, UIGestureRecognizerDelegate {
 
     func gestureRecognizer(_ gr: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         cell?.replyShouldReceive(touch) ?? false
+    }
+
+    func gestureRecognizer(_ gr: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
+        cell?.replyShouldRequireFailure(of: other) ?? false
     }
 }
 
