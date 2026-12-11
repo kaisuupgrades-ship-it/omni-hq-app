@@ -139,6 +139,69 @@ import UIKit
         }
     }
 
+    // MARK: [omni-sign-in] Sign in with Omni
+
+    /// Sign in with Omni in the system sheet: every agent the Omni login may use is saved, the first made current.
+    func signInWithOmni(anchor: UIWindow?) async throws -> GatewayAccount {
+        try await signInWithOmni(browser: WebAuthBrowser(anchor: anchor, isPrivate: NousSheetLogin.isPrivate))
+    }
+
+    /// Sign in with Omni with any browser and website client (tests drive fixtures). Each agent's pair is checked on
+    /// its gateway before it is saved, as Sign in with Nous does; an agent whose gateway refuses is skipped, and the
+    /// sign-in fails only when none can be used.
+    func signInWithOmni(browser: NousBrowser, relay: LoopbackRelay = .shared,
+                        client: OmniAccountClient? = nil) async throws -> GatewayAccount {
+        try beginSignIn()
+        defer { signingIn = false }
+        let website = client ?? OmniAccountClient(transport: HTTPTransport(cookies: false))
+        do {
+            let granted = try await OmniSignIn.run(browser: browser, relay: relay, client: website)
+            var saved: [(stored: StoredAccount, transport: HTTPTransport)] = []
+            for (agent, tokens) in granted {
+                guard GatewayAddress.reachable(agent.gateway) else { continue }
+                let transport = HTTPTransport(cookies: false)
+                let candidate = StoredAccount(url: agent.gateway.absoluteString,
+                                              username: StoredAccount.nousUsername(userId: tokens.userId),
+                                              label: Self.accountLabel(agent.name), nous: OmniProtocol.nousTokens(tokens))
+                // As Sign in with Nous: check the bearer on its gateway (an isolated renewal ledger, nothing persisted)
+                // and save only what the gateway honours. A gateway that refuses is skipped, not fatal.
+                let check = GatewayAuth(stored: candidate, base: agent.gateway, transport: transport, vault: store.vault,
+                                        verified: false, persisted: false, renewals: NousRenewals())
+                do {
+                    try await check.verify(budget: nil)
+                    await check.close()
+                    let checked = await check.stored
+                    try await store.saveOffMain(checked)
+                    await NousRenewals.shared.forgetSignedIn(candidate.key, tokens: checked.nous)
+                    saved.append((checked, transport))
+                } catch {
+                    await check.close()
+                    transport.invalidate()
+                    AppLog.note("auth", "omni: an agent's gateway did not take its session: \(GatewayFailure.from(error).code)")
+                }
+            }
+            guard let first = saved.first else { throw GatewayFailure.omniNoAgents }
+            for other in saved.dropFirst() { other.transport.invalidate() }
+            // The first agent the website listed is the one the app opens on (each save made its own current).
+            if let account = store.accounts.first(where: { store.stored($0)?.key == first.stored.key }) {
+                _ = try? store.select(account)
+            }
+            NousSheetLogin.finished()
+            return adopt(store.storedCurrent ?? first.stored, transport: first.transport, verified: true)
+        } catch let failure as OmniProtocol.Failure {
+            throw Self.omniFailure(failure)
+        } catch {
+            throw GatewayFailure.from(error)
+        }
+    }
+
+    nonisolated static func omniFailure(_ failure: OmniProtocol.Failure) -> GatewayFailure {
+        switch failure {
+        case .noAgents: .omniNoAgents
+        case .refused, .unavailable: .omniFailed
+        }
+    }
+
     // MARK: [ssh] Over SSH
 
     /// What the computer at an SSH address shows as its identity, for the person to confirm before anything else is

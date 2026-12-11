@@ -1,0 +1,203 @@
+// [omni-sign-in] Sign in with Omni: one browser sign-in on the Omni website connects every agent that login may use.
+//
+// 1. The browser half is Sign in with Nous's (`NousSignIn.run`): PKCE S256 + state, a 127.0.0.1 loopback listener
+//    started before the sheet opens, the website's own login page in ASWebAuthenticationSession (Safari's cookies, so
+//    a phone already signed in to the website isn't asked again).
+// 2. The code becomes the app's own token pair (`client_id` omni-hq-app); `GET /api/app/agents` lists the agents the
+//    login may use, each with its gateway's https address.
+// 3. For each agent the app token is exchanged (RFC 8693) for that agent's own pair (audience `agent:<slug>`), which
+//    its gateway's "omni" login accepts as a native bearer session — the same shape as a Nous pair, renewed through the
+//    gateway's `/auth/native/refresh` with provider "omni". No address to type, no second sheet.
+//
+// The website is the authority on who may use which agent; the gateway checks it again on every session.
+
+import Foundation
+
+nonisolated enum OmniProtocol {
+    /// The Omni website (the authorization server). Overridable for tests only.
+    static let issuer = URL(string: "https://www.omniaiagency.co")!
+    static let clientId = "omni-hq-app"
+    static let provider = "omni"
+    static let scope = "agents"
+    static let tokenExchange = "urn:ietf:params:oauth:grant-type:token-exchange"
+    static let accessTokenType = "urn:ietf:params:oauth:token-type:access_token"
+    /// More than this many agents in one answer is not believed (the site caps its list at 50).
+    static let maxAgents = 50
+
+    struct AppTokens: Sendable, Equatable {
+        var accessToken: String
+        var refreshToken: String
+        var expiresAt: Double
+        var userId: String
+    }
+
+    struct Agent: Sendable, Equatable {
+        var slug: String
+        var name: String
+        var gateway: URL
+    }
+
+    enum Failure: Error, Equatable, Sendable {
+        /// The website refused (an expired code, a login with no agents, a removed membership).
+        case refused(String)
+        /// The website answered with something that isn't its contract, or not at all.
+        case unavailable(Int)
+        /// Signed in, but this login may use no agent yet.
+        case noAgents
+    }
+
+    static func authorizeURL(issuer: URL = issuer, redirect: String, challenge: String, state: String) -> URL? {
+        guard var parts = URLComponents(url: issuer.appendingPathComponent("oauth/authorize"), resolvingAgainstBaseURL: false)
+        else { return nil }
+        parts.queryItems = [
+            URLQueryItem(name: "response_type", value: "code"),
+            URLQueryItem(name: "client_id", value: clientId),
+            URLQueryItem(name: "redirect_uri", value: redirect),
+            URLQueryItem(name: "scope", value: scope),
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "code_challenge", value: challenge),
+            URLQueryItem(name: "code_challenge_method", value: "S256"),
+        ]
+        return parts.url
+    }
+
+    /// `application/x-www-form-urlencoded` body (RFC 6749 §4.1.3): every reserved character escaped.
+    static func form(_ fields: [(String, String)]) -> Data {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        let body = fields.map { key, value in
+            "\(key.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")=\(value.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")"
+        }.joined(separator: "&")
+        return Data(body.utf8)
+    }
+
+    static func codeGrant(code: String, verifier: String, redirect: String) -> Data {
+        form([("grant_type", "authorization_code"), ("code", code), ("code_verifier", verifier),
+              ("redirect_uri", redirect), ("client_id", clientId)])
+    }
+
+    static func exchangeGrant(appAccessToken: String, slug: String) -> Data {
+        form([("grant_type", tokenExchange), ("client_id", clientId), ("subject_token", appAccessToken),
+              ("subject_token_type", accessTokenType), ("audience", "agent:\(slug)")])
+    }
+
+    /// A token endpoint answer: the pair, or why not. Never echoes a token into an error.
+    static func tokens(status: Int, body: Data) -> Result<AppTokens, Failure> {
+        let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+        if status == 400 || status == 401 || status == 403 {
+            return .failure(.refused((object?["error"] as? String).map { String($0.prefix(40)) } ?? "refused"))
+        }
+        guard status == 200, let object,
+              let access = object["access_token"] as? String, !access.isEmpty, access.count <= 8192,
+              let userId = object["user_id"] as? String, !userId.isEmpty, userId.count <= 128
+        else { return .failure(.unavailable(status)) }
+        if let type = object["token_type"] as? String, type.lowercased() != "bearer" { return .failure(.unavailable(status)) }
+        let refresh = (object["refresh_token"] as? String) ?? ""
+        let expires = (object["expires_at"] as? NSNumber)?.doubleValue ?? 0
+        return .success(AppTokens(accessToken: access, refreshToken: refresh.count <= 4096 ? refresh : "",
+                                  expiresAt: expires.isFinite ? expires : 0, userId: userId))
+    }
+
+    /// `GET /api/app/agents`: only well-formed rows with an https gateway (no credentials, no path, no query).
+    static func agents(status: Int, body: Data) -> Result<[Agent], Failure> {
+        if status == 401 || status == 403 { return .failure(.refused("invalid_token")) }
+        guard status == 200, let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+              let rows = object["agents"] as? [[String: Any]] else { return .failure(.unavailable(status)) }
+        var seen = Set<String>()
+        var out: [Agent] = []
+        for row in rows.prefix(maxAgents) {
+            guard let slug = row["slug"] as? String, isSlug(slug), !seen.contains(slug),
+                  let raw = row["gateway_url"] as? String, let gateway = gatewayURL(raw) else { continue }
+            let name = ((row["name"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            seen.insert(slug)
+            out.append(Agent(slug: slug, name: name.isEmpty ? slug : String(name.prefix(60)), gateway: gateway))
+        }
+        return .success(out)
+    }
+
+    static func isSlug(_ value: String) -> Bool {
+        value.count <= 64 && value.range(of: "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$", options: .regularExpression) != nil
+    }
+
+    static func gatewayURL(_ raw: String) -> URL? {
+        guard raw.count <= 200, let parts = URLComponents(string: raw), parts.scheme == "https",
+              let host = parts.host, !host.isEmpty, host.contains("."), parts.user == nil, parts.password == nil,
+              parts.path.isEmpty || parts.path == "/", parts.query == nil, parts.fragment == nil else { return nil }
+        var clean = URLComponents()
+        clean.scheme = "https"
+        clean.host = host.lowercased()
+        clean.port = parts.port
+        return clean.url
+    }
+
+    /// An agent's pair as the gateway session the app keeps (the gateway's "omni" login renews it).
+    static func nousTokens(_ tokens: AppTokens, obtainedAt: Double = Date().timeIntervalSince1970) -> NousTokens {
+        NousTokens(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, expiresAt: tokens.expiresAt,
+                   userId: tokens.userId, obtainedAt: obtainedAt, provider: provider)
+    }
+}
+
+/// The website calls of Sign in with Omni (everything but the browser sheet), over one cookieless transport.
+nonisolated struct OmniAccountClient: Sendable {
+    var issuer: URL = OmniProtocol.issuer
+    var transport: HTTPTransport
+
+    private func post(_ path: String, body: Data) async throws -> (Int, Data) {
+        var request = URLRequest(url: issuer.appendingPathComponent(path), timeoutInterval: 30)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await transport.data(for: request, pool: .control, ceiling: 1 << 20)
+        return (response.statusCode, data)
+    }
+
+    func redeem(code: String, verifier: String, redirect: String) async throws -> OmniProtocol.AppTokens {
+        let (status, data) = try await post("api/oauth/token", body: OmniProtocol.codeGrant(code: code, verifier: verifier, redirect: redirect))
+        return try OmniProtocol.tokens(status: status, body: data).get()
+    }
+
+    func agents(accessToken: String) async throws -> [OmniProtocol.Agent] {
+        var request = URLRequest(url: issuer.appendingPathComponent("api/app/agents"), timeoutInterval: 30)
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await transport.data(for: request, pool: .control, ceiling: 1 << 20)
+        return try OmniProtocol.agents(status: response.statusCode, body: data).get()
+    }
+
+    func agentTokens(appAccessToken: String, slug: String) async throws -> OmniProtocol.AppTokens {
+        let (status, data) = try await post("api/oauth/token", body: OmniProtocol.exchangeGrant(appAccessToken: appAccessToken, slug: slug))
+        return try OmniProtocol.tokens(status: status, body: data).get()
+    }
+
+    /// RFC 7009, best effort: the app's own pair is used once, then given back.
+    func revoke(_ token: String) async {
+        guard !token.isEmpty else { return }
+        _ = try? await post("api/oauth/revoke", body: OmniProtocol.form([("token", token), ("client_id", OmniProtocol.clientId)]))
+    }
+}
+
+@MainActor enum OmniSignIn {
+    /// The browser half and the website calls: the agents this login may use, each with its own token pair.
+    static func run(browser: NousBrowser, relay: LoopbackRelay = .shared, client: OmniAccountClient)
+        async throws -> [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)] {
+        let (outcome, redirect) = try await NousSignIn.run(browser: browser, relay: relay) { redirect, challenge, state in
+            OmniProtocol.authorizeURL(issuer: client.issuer, redirect: redirect, challenge: challenge, state: state)
+        }
+        let app = try await client.redeem(code: outcome.code, verifier: outcome.verifier, redirect: redirect)
+        defer { Task { await client.revoke(app.refreshToken) } }
+        let agents = try await client.agents(accessToken: app.accessToken)
+        guard !agents.isEmpty else { throw OmniProtocol.Failure.noAgents }
+        var out: [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)] = []
+        for agent in agents {
+            do {
+                out.append((agent, try await client.agentTokens(appAccessToken: app.accessToken, slug: agent.slug)))
+            } catch OmniProtocol.Failure.refused(_) {
+                AppLog.note("auth", "omni: an agent was refused at exchange; skipped")
+            }
+        }
+        guard !out.isEmpty else { throw OmniProtocol.Failure.noAgents }
+        AppLog.note("auth", "omni signed in: \(out.count) agent(s)")
+        return out
+    }
+}

@@ -30,7 +30,7 @@ enum SignInScreen {
 
 @Observable
 final class SignInModel {
-    enum Busy: Equatable { case nous, password, openclaw, ssh }
+    enum Busy: Equatable { case nous, password, openclaw, ssh, omni }
     enum Field: Hashable { case address, username, password, openClawSetupCode, openClawSecret, name, accessId, accessSecret }
     enum OpenClawAuthMode: String, CaseIterable, Hashable { case token, password }
     struct OpenClawPairingPrompt: Equatable {
@@ -153,7 +153,10 @@ final class SignInModel {
         self.address = address
         self.lastNormalizedAddress = Self.normalizedAddressKey(address)
         self.onOutcome = onOutcome
-        if !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { ask() }
+        if !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            otherWaysOpen = true   // [omni-sign-in] the form came with an address: it's the way in being used
+            ask()
+        }
         #if DEBUG
         Self.debugLast = self
         #endif
@@ -340,6 +343,22 @@ final class SignInModel {
     var footnote: String {
         if engine == .openclaw { return SignInCopy.OpenClaw.footnote }
         return SignInCopy.footnote(ways, ownLogin: ownLoginTitle != nil)
+    }
+
+    // MARK: [omni-sign-in] Sign in with Omni
+
+    /// Sign in with Omni is the first way in; the address form (password, Nous, OpenClaw, SSH) is under Other Ways.
+    @ObservationIgnored var offersOmni: Bool = OmniSignInCopy.offered
+    /// Other Ways to Connect is open: the address form shows. Open from the start when the form comes with an address.
+    var otherWaysOpen = false
+
+    var showsAddressForm: Bool { !offersOmni || otherWaysOpen }
+
+    func signInWithOmni() {
+        guard busy == nil else { return }
+        error = nil; notice = nil; addressInvalid = false
+        busy = .omni
+        run(method: "omni") { [driver] in try await driver.signInWithOmni() }
     }
 
     func signInWithNous() {
@@ -638,6 +657,8 @@ struct SignInView: View {
                     .padding(.top, centred ? 0 : dp(48))
                     .padding(.bottom, dp(28))
                 VStack(alignment: .leading, spacing: dp(16)) {
+                    if model.offersOmni { omniSection }   // [omni-sign-in]
+                    if model.showsAddressForm {
                     enginePicker
                     if model.engine == .hermes {
                         addressField
@@ -668,6 +689,7 @@ struct SignInView: View {
                     } else if model.ways == nil {
                         continueButton
                     }
+                    }   // [omni-sign-in] showsAddressForm
                     if let notice = model.notice, !notice.isEmpty {
                         Label { Text(notice) } icon: { Image(systemName: "info.circle") }
                             .font(Font.hq(.callout))
@@ -680,6 +702,7 @@ struct SignInView: View {
                     if let error = model.error, !error.isEmpty, (!errorAtField || (model.engine == .openclaw && !model.openClawManualExpanded)) {
                         errorLine(error)
                     }
+                    if model.showsAddressForm {   // [omni-sign-in]
                     if (model.engine == .openclaw || model.ways != nil), !model.behindAccess {
                         Text(model.footnote)
                             .font(Font.hq(.footnote))
@@ -705,6 +728,7 @@ struct SignInView: View {
                             .disabled(model.busy != nil)
                             .accessibilityIdentifier("sign-in-help")
                     }
+                    }   // [omni-sign-in] showsAddressForm
                 }
                 .frame(maxWidth: dp(440))
                 #if targetEnvironment(macCatalyst)
@@ -950,6 +974,39 @@ struct SignInView: View {
         .controlSize(.large)
         .disabled(empty || model.checking || model.busy != nil)
         .accessibilityIdentifier("sign-in-continue")
+    }
+
+    /// [omni-sign-in] Sign in with Omni (the Omni website's login; every agent that login may use is added), then the
+    /// quiet way to the address form.
+    @ViewBuilder private var omniSection: some View {
+        VStack(spacing: dp(8)) {
+            Button(action: { focus = nil; model.signInWithOmni() }) {
+                HStack(spacing: dp(8)) {
+                    if model.busy == .omni { ProgressView().tint(Color.hqOnTintFill) }
+                    Text(model.busy == .omni ? "Signing In…" : OmniSignInCopy.button).font(Font.hq(.headline))
+                }
+                .frame(maxWidth: .infinity, minHeight: fieldHeight - dp(16))
+            }
+            .hqGlassProminentButtonStyle()
+            .tint(Color.hqTint)
+            .controlSize(.large)
+            .disabled(model.busy != nil)
+            .accessibilityIdentifier("sign-in-omni")
+            Text(OmniSignInCopy.lead)
+                .font(Font.hq(.footnote))
+                .foregroundStyle(Color.hqLabel2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(model.otherWaysOpen ? OmniSignInCopy.hideOtherWays : OmniSignInCopy.otherWays) {
+                HQMotion.withAnimation(.snappy) { model.otherWaysOpen.toggle() }
+                if model.otherWaysOpen, model.engine == .hermes, model.ways == nil { focus = .address }
+            }
+            .font(Font.hq(.subheadline))
+            .foregroundStyle(Color.hqTintText)
+            .frame(maxWidth: .infinity, minHeight: dp(44))
+            .disabled(model.busy != nil)
+            .accessibilityIdentifier("sign-in-other-ways")
+        }
     }
 
     @ViewBuilder private func options(_ ways: SignInWays) -> some View {

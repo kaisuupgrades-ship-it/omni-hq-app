@@ -42,6 +42,9 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
     case nousCancelled
     case nousFailed
     case notOwner
+    // [omni-sign-in] Sign in with Omni
+    case omniFailed
+    case omniNoAgents
     // Socket / connection
     case paused
     case socketDead
@@ -92,6 +95,8 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         case .nousCancelled: "nous-cancelled"
         case .nousFailed: "nous-failed"
         case .notOwner: "not-owner"
+        case .omniFailed: "omni-failed"
+        case .omniNoAgents: "omni-no-agents"
         case .paused: "paused"
         case .socketDead: "socket-dead"
         case .responseTooLarge: "response-too-large"
@@ -177,6 +182,8 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         case .nousCancelled: ""
         case .nousFailed: "Nous sign-in didn’t finish. Try again."
         case .notOwner: "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Hermes was set up with."
+        case .omniFailed: "Omni sign-in didn’t finish. Try again."
+        case .omniNoAgents: "This Omni login doesn’t have an agent to use yet. Ask Omni to connect yours, or use Other Ways to Connect."
         case .paused: "Paused while Omni is in the background."
         case .socketDead: "Your gateway stopped answering. Reconnecting…"
         case .responseTooLarge: "That answer is too large to open on \(DeviceWord.name)."
@@ -222,7 +229,7 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         let all: [GatewayFailure] = [.authRejected, .sessionEnded, .noPassword, .signedOut, .invalidURL, .insecureURL,
             .missingFields, .notHermes, .notOpenClaw, .pairingRequired(nil), .bootstrapTokenInvalid, .hostRejected, .gatewayOutdated, .unreachable, .timeout, .tls, .tailscaleOff,
             .offline, .rateLimited, .unavailable, .blocked, .gatewayError(nil), .keychainLocked, .keychainUnreadable, .keychainUnavailable,
-            .keychainClearFailed, .nousUnavailable, .nousCancelled, .nousFailed, .notOwner, .paused, .socketDead,
+            .keychainClearFailed, .nousUnavailable, .nousCancelled, .nousFailed, .notOwner, .omniFailed, .omniNoAgents, .paused, .socketDead,
             .responseTooLarge, .connectionChanged, .accountMissing, .accountCurrent]
         return Dictionary(all.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
     }()
