@@ -97,7 +97,7 @@ private func environment(keys: [Data], face: Data? = nil, locked: Bool = false, 
         let recorder = Recorder()
         let old = Vectors.content("turnDone").mutableCopy() as! UNMutableNotificationContent
         old.title = "Dispatch"
-        #expect(NotificationOpener.process(old, environment: environment(keys: [], recorder: recorder)).title == "HQ")
+        #expect(NotificationOpener.process(old, environment: environment(keys: [], recorder: recorder)).title == "Omni")
         let plain = UNMutableNotificationContent()
         plain.title = "Plain"
         #expect(NotificationOpener.process(plain, environment: environment(keys: [], recorder: recorder)).title == "Plain")
@@ -160,10 +160,10 @@ enum UIImageForTests {
     @Test func aFailedAnswerNamesTheCommand() {
         #expect(NotificationText.shownCommand("Wants to run: git push") == "git push")
         #expect(NotificationText.shownCommand("Ivy needs your approval") == "")
-        #expect(PushRegistrar.failureWords(.failed, resolved: false, command: "git push", app: "HQ")
+        #expect(PushRegistrar.failureWords(.failed, resolved: false, command: "git push", app: "Omni")
                 == "Your answer to “git push” wasn’t sent. Open Omni to review it.")
-        #expect(PushRegistrar.failureWords(.failed, resolved: false, app: "HQ") == "Couldn’t answer that request. Open Omni to review it.")
-        #expect(PushRegistrar.failureWords(.stale, resolved: false, command: "ls", app: "HQ") == PushRegistrar.otherGatewayWords)
+        #expect(PushRegistrar.failureWords(.failed, resolved: false, app: "Omni") == "Couldn’t answer that request. Open Omni to review it.")
+        #expect(PushRegistrar.failureWords(.stale, resolved: false, command: "ls", app: "Omni") == PushRegistrar.otherGatewayWords)
     }
 
     @Test func messagesRulesForWhichChatsAlert() {

@@ -49,7 +49,7 @@ import Testing
 
     @Test func matchesTitleLocationOrNotesCaseInsensitively() {
         #expect(DeviceAccess.calendarMatches(title: "Standup", location: nil, notes: nil, query: "stand"))
-        #expect(DeviceAccess.calendarMatches(title: "Call", location: "Omni Office", notes: nil, query: "hq"))
+        #expect(DeviceAccess.calendarMatches(title: "Call", location: "HQ Office", notes: nil, query: "hq"))
         #expect(DeviceAccess.calendarMatches(title: "Call", location: nil, notes: "bring the deck", query: "DECK"))
         #expect(!DeviceAccess.calendarMatches(title: "Call", location: "HQ", notes: "deck", query: "milk"))
     }
@@ -79,7 +79,7 @@ import Testing
 
     @Test func liveCreateAndListARealEvent() async throws {
         guard CalendarAccess.permission == .allowed else { return }   // no grant on this Simulator: nothing to verify
-        let title = "Omni test \(UUID().uuidString.prefix(8))"
+        let title = "HQ test \(UUID().uuidString.prefix(8))"
 
         let create = await CalendarAccess.answer(request("calendar.create", ["title": .string(title), "start": "2026-11-01T09:00",
                                                                                "end": "2026-11-01T09:30"]), scopes: ["write"])

@@ -132,7 +132,7 @@ import Testing
             #expect(!sentence.localizedCaseInsensitiveContains("dispatch"), "\(sentence)")
             #expect(!sentence.contains("'") && !sentence.contains("\"") && !sentence.contains("..."), "\(sentence)")    // curly quotes, real ellipses
         }
-        #expect(ShareSheetState.title == "HQ")
+        #expect(ShareSheetState.title == "Omni")
     }
 
     @Test func theSheetsOwnSourceNeverSaysDispatchToAPerson() throws {

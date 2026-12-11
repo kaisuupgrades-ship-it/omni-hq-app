@@ -122,7 +122,7 @@ struct VoiceDiagnosticsWordingTests {
         let now = Date(timeIntervalSince1970: 1_791_688_365)   // 2026-10-11T03:12:45Z
         let events = [VoiceEvent(at: now.addingTimeInterval(-4), text: "audio session: diagnostics acquired"),
                       VoiceEvent(at: now.addingTimeInterval(-1), text: "diagnostics: test take ended 3000 ms, no speech heard")]
-        let text = VoiceReport.text(appName: "HQ", version: "1.0", build: "251", device: "iPhone17,1", system: "iOS 27.0", now: now,
+        let text = VoiceReport.text(appName: "Omni", version: "1.0", build: "251", device: "iPhone17,1", system: "iOS 27.0", now: now,
                                     rows: facts.rows, test: VoiceTestStatus.recorded(bytes: 96_044, mime: "audio/wav", input: "iPhone Microphone").reportLine,
                                     events: events, zone: zone)
         let lines = text.components(separatedBy: "\n")

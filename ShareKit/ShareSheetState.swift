@@ -44,7 +44,7 @@ nonisolated enum ShareSheetState {
     static let photoPrivacy = "Sent without location or camera details"
     static let blockedTitle = "Can’t Share Yet"
     static let tryAgain = "Try Again"
-    static let title = "HQ"
+    static let title = "Omni"
     static let placeholder = "Add a message"
     static let sendTo = "Send to"
 

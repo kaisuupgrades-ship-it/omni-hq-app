@@ -778,7 +778,7 @@ private let defaultKey = "ios-direct::default"
         rig.host.isReady = false
         await rig.runtime.route("search", id: "", epoch: epoch)
         #expect(rig.host.messages == [IntentsText.notReady()] && rig.host.searches == 0)
-        #expect(IntentsText.notReady(app: "HQ")
+        #expect(IntentsText.notReady(app: "Omni")
                 == "Omni isn’t connected to the computer running Hermes yet. This shortcut runs if it connects in the next few seconds; if not, try again once it’s connected.")
     }
 

@@ -340,7 +340,7 @@ private enum Ported {
         // The Settings test, plugins and credits keep their own words, bounded.
         expect(P.notification(kind: "test", who: nil, text: nil, title: "Hermes", body: "Notifications are working.") == NotificationCopy(title: "Hermes", body: "Notifications are working."), "test passes through")
         expect(P.notification(kind: "plugin", who: nil, text: nil, title: "Index", body: "3 new intents") == NotificationCopy(title: "Index", body: "3 new intents"), "plugin passes through")
-        expect(P.notification(kind: "plugin", who: nil, text: nil, title: " ", body: nil) == NotificationCopy(title: "HQ", body: "Notifications are working."), "empty plugin text falls back")
+        expect(P.notification(kind: "plugin", who: nil, text: nil, title: " ", body: nil) == NotificationCopy(title: "Omni", body: "Notifications are working."), "empty plugin text falls back")
         expect(P.notification(kind: "plugin", who: nil, text: nil, title: String(repeating: "x", count: 500), body: nil).title.count == 240, "pass-through is bounded")
         expect(P.notification(kind: "credits", who: nil, text: nil, title: "Credits", body: "Credits restored.").body == "Credits restored.", "credits keep their notice")
         // A plugin's and a credits notice's text is masked too, and Show Previews off keeps only the title.

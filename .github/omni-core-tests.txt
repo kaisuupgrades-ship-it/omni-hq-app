@@ -1,0 +1,17 @@
+# Unit-test suites CI runs on every push (Swift Testing suite type names in the HermesHQNativeTests target):
+# Omni's own suite and the upstream suites that cover what the fork changed. Run the full 5,000+ suite with
+# Actions › Build and test › Run workflow › tests: all.
+OmniEditionTests
+IdentityTests
+AppIconTests
+LicenseNoticesTests
+WhatsNewGateTests
+WhatsNewCatalogTests
+ShareSheetStateTests
+ShareFailureTests
+OnboardingCopyTests
+FirstRunCopyTests
+M9SettingsTests
+IntentsWordingTests
+DisplayNameTests
+KeychainVaultTests

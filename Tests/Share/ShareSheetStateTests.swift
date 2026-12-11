@@ -70,7 +70,7 @@ import Testing
         #expect(ShareSheetState.label(.sending) == "Sending…")
         #expect(ShareSheetState.sent(to: "Ivy") == "Sent to Ivy")
         #expect(ShareSheetState.preparing == "Preparing…")
-        #expect(ShareSheetState.title == "HQ" && ShareSheetState.placeholder == "Add a message" && ShareSheetState.sendTo == "Send to")
+        #expect(ShareSheetState.title == "Omni" && ShareSheetState.placeholder == "Add a message" && ShareSheetState.sendTo == "Send to")
         #expect(ShareSheetState.messagePlaceholder(imagesOnly: true) == ShareRules.defaultQuestion, "photos alone: the question they go with")
         #expect(ShareSheetState.messagePlaceholder(imagesOnly: false) == "Add a message")
         #expect(ShareSheetState.botsHeader(gateway: nil) == "Send to" && ShareSheetState.botsHeader(gateway: "  ") == "Send to")

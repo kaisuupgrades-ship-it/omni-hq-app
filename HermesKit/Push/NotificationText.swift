@@ -66,8 +66,8 @@ nonisolated enum NotificationText {
     static func notification(kind: String, who: NotificationWho?, text: String?, title: String? = nil, body: String? = nil, previews: Bool = true) -> NotificationCopy {
         let passed = { (value: String?, fallback: String) in value.map { String(redact(oneLine($0)).prefix(240)) }.flatMap { $0.isEmpty ? nil : $0 } ?? fallback }
         switch kind {
-        case "test": return NotificationCopy(title: passed(title, "HQ"), body: passed(body, "Notifications are working."))
-        case "plugin": return NotificationCopy(title: passed(title, "HQ"), body: previews ? passed(body, "Notifications are working.") : "Open Omni to see what’s new")
+        case "test": return NotificationCopy(title: passed(title, "Omni"), body: passed(body, "Notifications are working."))
+        case "plugin": return NotificationCopy(title: passed(title, "Omni"), body: previews ? passed(body, "Notifications are working.") : "Open Omni to see what’s new")
         case "credits": return NotificationCopy(title: passed(title, "Credits"), body: previews ? passed(body, "Your credit balance changed.") : "Your credit balance changed")
         default: break
         }
@@ -87,7 +87,7 @@ nonisolated enum NotificationText {
             return NotificationCopy(title: "", body: line)
         }
         let fallback = approval ? "Approval needed" : kind == "input" ? "Question" : reply ? "New reply" : kind == "turnError" ? "Reply failed"
-            : kind == "backgroundDone" ? "Background task" : "HQ"
+            : kind == "backgroundDone" ? "Background task" : "Omni"
         let heading = name.isEmpty ? fallback : name
         let subtitle = group.isEmpty && chat != heading ? chat : ""
         let shown = preview(text ?? "")

@@ -13,18 +13,21 @@ on:
         options: [client, full]
         default: client
       tests:
-        description: "Unit tests to run: all, omni (Omni's own suite only) or none"
+        description: "Unit tests: core (Omni's suite + the suites the fork touches, ~10 min), all (5,000+, ~2 h), none"
         type: choice
-        options: [all, omni, none]
-        default: all
+        options: [core, all, none]
+        default: core
 permissions:
   contents: read
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 env:
+  # Simulator builds are signed to run locally (ad hoc), so the app and its tests get their Keychain entitlement (an
+  # unsigned build fails every Keychain test with -34018).
+  SIM_SIGNING: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGNING_REQUIRED=NO
   OMNI_EDITION: ${{ inputs.edition || 'client' }}
-  OMNI_TESTS: ${{ inputs.tests || 'all' }}
+  OMNI_TESTS: ${{ inputs.tests || 'core' }}
 jobs:
   ios:
     # The app needs Xcode 27.2 (README). GitHub's `xcode-27` image has it (macOS 27, arm64); `macos-26` stops at 26.x.
@@ -54,7 +57,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -destination "platform=iOS Simulator,id=$SIM" \
-            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO OMNI_EDITION=$OMNI_EDITION build-for-testing -quiet 2>&1 \
+            -derivedDataPath build/dd $SIM_SIGNING OMNI_EDITION=$OMNI_EDITION build-for-testing -quiet 2>&1 \
             | grep -v '^note:' | tail -300
       - name: Check the built app is Omni's
         run: |
@@ -66,15 +69,18 @@ jobs:
         if: env.OMNI_TESTS != 'none'
         run: |
           set -o pipefail
-          ONLY=HermesHQNativeTests
-          [ "$OMNI_TESTS" = omni ] && ONLY=HermesHQNativeTests/OmniEditionTests
+          ONLY=(-only-testing:HermesHQNativeTests)
+          if [ "$OMNI_TESTS" = core ]; then
+            ONLY=()
+            while read -r t; do [[ -z $t || $t == \#* ]] || ONLY+=("-only-testing:HermesHQNativeTests/$t"); done < .github/omni-core-tests.txt
+          fi
           SKIPS=()
           # Upstream suites that are known not to hold for the Omni fork are listed in .github/omni-test-skips.txt.
           if [ "$OMNI_TESTS" = all ] && [ -f .github/omni-test-skips.txt ]; then
             while read -r t; do [[ -z $t || $t == \#* ]] || SKIPS+=("-skip-testing:HermesHQNativeTests/$t"); done < .github/omni-test-skips.txt
           fi
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -destination "platform=iOS Simulator,id=$SIM" \
-            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO OMNI_EDITION=$OMNI_EDITION -only-testing:$ONLY "${SKIPS[@]}" \
+            -derivedDataPath build/dd $SIM_SIGNING OMNI_EDITION=$OMNI_EDITION "${ONLY[@]}" "${SKIPS[@]}" \
             -resultBundlePath build/tests.xcresult test-without-building -quiet 2>&1 | grep -v '^note:' | tail -400
       - name: Failed tests
         if: failure()

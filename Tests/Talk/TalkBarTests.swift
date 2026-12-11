@@ -172,7 +172,7 @@ struct TalkBarStateTests {
     func copyWithEvents() {
         let zone = TimeZone(identifier: "UTC")!
         let at = Date(timeIntervalSince1970: 3600 * 10 + 61)
-        let notice = TalkDockState.stoppedNotice(title: "", message: String(format: TalkLoop.meterFailure, "HQ"), detail: nil)
+        let notice = TalkDockState.stoppedNotice(title: "", message: String(format: TalkLoop.meterFailure, "Omni"), detail: nil)
         let text = TalkDockState.copyText(TalkDockState.noticeText(notice),
                                           events: [VoiceEvent(at: at, text: "take ended: no level"), VoiceEvent(at: at, text: "conversation stopped")], zone: zone)
         #expect(text == "Voice Stopped\nThe microphone isn’t giving a level, so Omni can’t tell when you stop talking.\n"

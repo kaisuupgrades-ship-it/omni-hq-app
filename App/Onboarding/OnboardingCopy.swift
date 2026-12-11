@@ -34,7 +34,7 @@ nonisolated enum OnboardingCopy {
     /// The message for the person's own Hermes (`HERMES_CONNECT_PROMPT`). Text for an agent: straight apostrophes, and
     /// "the iPhone app" on every device, as the web's.
     static let hermesConnectPrompt = """
-        Please connect this computer to HQ, the iPhone app for Hermes, so I can reach you from anywhere and sign in with my Nous account.
+        Please connect this computer to Omni, the iPhone app for Hermes, so I can reach you from anywhere and sign in with my Nous account.
 
         Run this in your terminal, on this computer itself (if your terminal runs in a container, sandbox or another machine, stop and tell me):
         \(connectCommand) -s -- --agent
@@ -43,7 +43,7 @@ nonisolated enum OnboardingCopy {
 
         It uses Tailscale on this computer (free) to give it an address my phone can reach; my phone doesn't need Tailscale. Never send me files from this computer, and put any file path you mention in backticks.
 
-        When it says DONE, send me the address it prints and tell me to paste it into HQ and tap Sign in with Nous. If it says it can't run on this computer, tell me why.
+        When it says DONE, send me the address it prints and tell me to paste it into Omni and tap Sign in with Nous. If it says it can't run on this computer, tell me why.
         """
 
     /// `SETUP_COMMANDS`: placeholders only; the app never writes a real secret anywhere.
@@ -62,7 +62,7 @@ nonisolated enum OnboardingCopy {
 
     /// What Copy All Steps copies (`SETUP_STEPS_TEXT`; note the trailing newline).
     static let setupStepsText = """
-        HQ setup (type these on the computer where Hermes is installed)
+        Omni setup (type these on the computer where Hermes is installed)
 
         Before you start: Tailscale is installed and signed in on this computer and on your \(device), with the same account. In the Tailscale admin console (\(Links.tailscaleAdmin)), MagicDNS and HTTPS Certificates are on.
 
@@ -80,7 +80,7 @@ nonisolated enum OnboardingCopy {
         \(Setup.start)
         (Restart it whenever you change those lines.)
 
-        4. In HQ, enter the address from step 1 and the username and password from step 2.
+        4. In Omni, enter the address from step 1 and the username and password from step 2.
 
         More on sign-in, including a hashed password: \(Links.dashboard)
 
@@ -88,14 +88,14 @@ nonisolated enum OnboardingCopy {
 
     /// The Windows path's message for Hermes (`HERMES_SETUP_PROMPT`).
     static let hermesSetupPrompt = """
-        Please set up this computer so I can use Hermes from HQ, the iPhone app for Hermes. Use your terminal tools and do each step yourself; stop and ask me only for what you can't do. If your terminal runs somewhere other than this computer (a container, sandbox or remote machine), stop and tell me.
+        Please set up this computer so I can use Hermes from Omni, the iPhone app for Hermes. Use your terminal tools and do each step yourself; stop and ask me only for what you can't do. If your terminal runs somewhere other than this computer (a container, sandbox or remote machine), stop and tell me.
 
         1. Check that Tailscale is installed, running and signed in (tailscale status). If it isn't, tell me how to install it and sign in, and wait for me. Remind me to install Tailscale on my phone with the same account, and to turn on MagicDNS and HTTPS certificates in the Tailscale admin console (\(Links.tailscaleAdmin)).
 
         2. Run tailscale serve status. If nothing is being served, run: \(Setup.serve)
         If something is already served, don't replace it; run tailscale serve --bg --https=8443 9119 instead and use :8443 in the address. The address is https:// plus this computer's MagicDNS name (Self.DNSName in tailscale status --json, without the trailing dot), e.g. https://your-computer.your-tailnet.ts.net
 
-        3. Ask me for the username and password I want to type into HQ, or offer to generate a strong password. These are sign-in details for this computer's Hermes, not an AI provider login. Generate a secret with: \(Setup.secret)
+        3. Ask me for the username and password I want to type into Omni, or offer to generate a strong password. These are sign-in details for this computer's Hermes, not an AI provider login. Generate a secret with: \(Setup.secret)
 
         4. Back up ~/.hermes/.env, then set these four lines in it (replace any existing values for the same keys, don't duplicate them):
         \(Setup.env)
@@ -105,7 +105,7 @@ nonisolated enum OnboardingCopy {
 
         6. Check it: curl -sI on the address should answer, not "400 Invalid Host header". If it fails, fix it and check again.
 
-        When you're done, tell me in plain words the address and username to type into HQ, and anything I still have to do myself. Don't repeat the password back in the chat.
+        When you're done, tell me in plain words the address and username to type into Omni, and anything I still have to do myself. Don't repeat the password back in the chat.
         """
 
     // MARK: Welcome (`W:src/connection-onboarding.ts:47-57`)

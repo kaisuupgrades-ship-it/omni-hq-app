@@ -220,7 +220,7 @@ struct VoiceReportTests {
     func report() throws {
         let zone = try #require(TimeZone(identifier: "UTC"))
         let now = Date(timeIntervalSince1970: 1_791_688_365)      // 2026-10-11T03:12:45Z
-        let text = VoiceReport.text(appName: "HQ", version: "1.0", build: "251", device: "iPhone17,1", system: "iOS 27.0", now: now,
+        let text = VoiceReport.text(appName: "Omni", version: "1.0", build: "251", device: "iPhone17,1", system: "iOS 27.0", now: now,
                                     rows: [.init(name: "Microphone permission", value: "allowed"), .init(name: "Audio session", value: "not active")],
                                     test: "Recorded 94 KB (audio/wav) from “iPhone Microphone”.",
                                     events: [VoiceEvent(at: now.addingTimeInterval(-4), text: "session taken by diagnostics"),
