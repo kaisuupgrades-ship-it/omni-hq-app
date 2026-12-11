@@ -246,7 +246,7 @@ import Testing
 
     @Test func theMocksWords() {
         #expect(A.helloLead == "Ask from anywhere. Get a ping the moment it’s done.")
-        #expect(A.trust == "It stays on your computer. Only you get in.")
+        #expect(A.trust == "Private to you. Only your team gets in.")
         #expect(A.whereEyebrow == "Step 1 of 3" && A.noteEyebrow == "Step 2 of 3" && A.foundEyebrow == "Step 3 of 3")
         #expect(A.noteHeading == "Send your Omni Agent this note.")
         #expect(A.sentHeading == "Sent. Your Omni Agent is on it.")
