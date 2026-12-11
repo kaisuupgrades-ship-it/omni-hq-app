@@ -24,6 +24,11 @@ on:
         type: choice
         options: [lite, full]
         default: lite
+      compile:
+        description: "Swift compilation of the Release archive: incremental (parallel, much faster on CI) or wholemodule"
+        type: choice
+        options: [incremental, wholemodule]
+        default: incremental
       upload:
         description: "Upload to App Store Connect / TestFlight (off = archive and export only)"
         type: boolean
@@ -31,12 +36,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: testflight
+  group: testflight-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   archive:
     runs-on: xcode-27
-    timeout-minutes: 200
+    timeout-minutes: 340
     env:
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -126,6 +131,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath build/Omni.xcarchive \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OMNI_SIGNING=manual \
             OTHER_CODE_SIGN_FLAGS="--keychain $KC" CURRENT_PROJECT_VERSION="$BUILD" OMNI_EDITION="$OMNI_EDITION" \
+            SWIFT_COMPILATION_MODE="${{ inputs.compile || 'incremental' }}" \
             archive 2>&1 | grep -v '^note:' | tail -300
       - name: Export${{ inputs.upload && ' and upload to TestFlight' || '' }}
         run: |
