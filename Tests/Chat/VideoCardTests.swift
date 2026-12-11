@@ -135,4 +135,25 @@ struct VideoCardTests {
         #expect(videoBlock != nil)
         #expect((videoBlock?.frame.height ?? 0) > 150)
     }
+
+    @Test func videoCardUsesPadBehavioralStyleForCustomControls() {
+        let card = VideoCardView(frame: CGRect(x: 0, y: 0, width: 340, height: 240))
+        card.layoutIfNeeded()
+
+        func allDescendants(of view: UIView) -> [UIView] {
+            view.subviews + view.subviews.flatMap { allDescendants(of: $0) }
+        }
+        let descendants = allDescendants(of: card)
+        let sliders = descendants.compactMap { $0 as? UISlider }
+        let buttons = descendants.compactMap { $0 as? UIButton }
+
+        #expect(sliders.count == 1)
+        for slider in sliders {
+            #expect(slider.preferredBehavioralStyle == .pad)
+        }
+        #expect(buttons.count == 3)
+        for button in buttons {
+            #expect(button.preferredBehavioralStyle == .pad)
+        }
+    }
 }

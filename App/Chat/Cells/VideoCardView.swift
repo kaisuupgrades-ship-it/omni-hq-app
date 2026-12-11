@@ -125,11 +125,11 @@ final class VideoCardView: UIView {
 
     private let controlsBar = UIView()
     private let controlsGradient = CAGradientLayer()
-    private let playPauseButton = UIButton(type: .system)
-    private let scrubber = UISlider()
+    private let playPauseButton = UIButton(type: .system).hqPad()
+    private let scrubber = UISlider().hqPad()
     private let timeLabel = UILabel()
-    private let muteButton = UIButton(type: .system)
-    private let expandStageButton = UIButton(type: .system)
+    private let muteButton = UIButton(type: .system).hqPad()
+    private let expandStageButton = UIButton(type: .system).hqPad()
 
     private let rule = UIView()
     private let footerButton = UIControl()
