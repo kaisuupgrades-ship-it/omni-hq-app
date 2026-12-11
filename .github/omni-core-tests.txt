@@ -15,3 +15,6 @@ M9SettingsTests
 IntentsWordingTests
 DisplayNameTests
 KeychainVaultTests
+OmniSignInTests
+OnboardingModelTests
+OnboardingFlowTests
