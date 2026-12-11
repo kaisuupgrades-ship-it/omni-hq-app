@@ -141,7 +141,7 @@ import Testing
     #if !targetEnvironment(macCatalyst)
     @Test func liveSetATimerListItAndCancelIt() async throws {
         guard AlarmsAccess.permission == .allowed else { return }   // not authorized on this Simulator: nothing to verify
-        let label = "HQ test \(UUID().uuidString.prefix(8))"
+        let label = "Omni test \(UUID().uuidString.prefix(8))"
 
         let timer = await AlarmsAccess.answer(request("alarms.timer", ["seconds": 120, "label": .string(label)]), scopes: [])
         #expect(timer.status == .done)

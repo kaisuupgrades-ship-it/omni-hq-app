@@ -126,9 +126,9 @@ struct VoiceDiagnosticsWordingTests {
                                     rows: facts.rows, test: VoiceTestStatus.recorded(bytes: 96_044, mime: "audio/wav", input: "iPhone Microphone").reportLine,
                                     events: events, zone: zone)
         let lines = text.components(separatedBy: "\n")
-        #expect(lines[0] == "HQ voice diagnostics")
+        #expect(lines[0] == "Omni voice diagnostics")
         #expect(lines[1] == "Time: 2026-10-11T03:12:45Z")
-        #expect(lines[2] == "App: HQ 1.0 (251) · iPhone17,1 · iOS 27.0")
+        #expect(lines[2] == "App: Omni 1.0 (251) · iPhone17,1 · iOS 27.0")
         #expect(lines[3] == "Microphone permission: allowed")
         #expect(lines[4] == "Audio session: not active")
         #expect(lines[12] == "Voice memo recording: no")
@@ -139,9 +139,9 @@ struct VoiceDiagnosticsWordingTests {
         #expect(lines[17] == "  03:12:44 diagnostics: test take ended 3000 ms, no speech heard")
         #expect(lines.count == 18)
         // Before any test, and with nothing logged.
-        let empty = VoiceReport.text(appName: "HQ Native", version: "1.0", build: "1", device: "iPhone17,1", system: "iOS 27.0", now: now,
+        let empty = VoiceReport.text(appName: "Omni Native", version: "1.0", build: "1", device: "iPhone17,1", system: "iOS 27.0", now: now,
                                      rows: facts.rows, test: nil, events: [], zone: zone)
-        #expect(empty.hasPrefix("HQ Native voice diagnostics\n"))
+        #expect(empty.hasPrefix("Omni Native voice diagnostics\n"))
         #expect(empty.hasSuffix("Recent audio events:\n  None yet."))
         #expect(!empty.contains("Test:"))
     }

@@ -59,8 +59,8 @@ struct CardWireTests {
         ]
         let units = ChatFind.units(messages)
         #expect(units.first { $0.messageId == "u1" }?.text == "Pay $140.39")
-        #expect(!units.contains { $0.text.contains("Hermes HQ") })
-        #expect(ChatFind.matches("Hermes HQ", in: messages).isEmpty)
+        #expect(!units.contains { $0.text.contains("Omni") })
+        #expect(ChatFind.matches("Omni", in: messages).isEmpty)
         #expect(ChatFind.matches("exactly", in: messages).isEmpty)
         #expect(ChatFind.matches("$140.39", in: messages).map(\.rowId) == ["u1|b0"])
 

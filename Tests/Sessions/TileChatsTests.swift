@@ -25,17 +25,17 @@ import Testing
 
     @Test func ordinaryChatsAreNot() {
         for preview in [nil, "", "   ", "hello", "Make me a dashboard for revenue", "Can you change my tile?",
-                        "What's on my Hermes HQ Dashboard tile?", "Reply with exactly OK"] {
+                        "What's on my Omni Dashboard tile?", "Reply with exactly OK"] {
             #expect(!TileChats.isTileChat(preview: preview), "\(preview ?? "nil")")
         }
-        #expect(TileChats.isTileChat(preview: "  Make me a live tile for my Hermes HQ Dashboard showing: x"), "spaces before")
+        #expect(TileChats.isTileChat(preview: "  Make me a live tile for my Omni Dashboard showing: x"), "spaces before")
     }
 
     @Test func noListShowsATileChat() {
         let tile = SidebarSessionRow(id: "t1", profile: "otto", title: "Weekly revenue dashboard",
-                                     preview: "Make me a live tile for my Hermes HQ Dashboard showing: Rev...")
+                                     preview: "Make me a live tile for my Omni Dashboard showing: Rev...")
         let change = SidebarSessionRow(id: "t2", profile: "otto", title: "Add weekly tcv total",
-                                       preview: "Change my Hermes HQ Dashboard tile /home/h/tcv.html: add the...")
+                                       preview: "Change my Omni Dashboard tile /home/h/tcv.html: add the...")
         let plain = SidebarSessionRow(id: "c1", profile: "otto", title: "Revenue question", preview: "How was revenue this week?")
         #expect(SessionRules.isBotChat(tile) && SessionRules.isBotChat(change))
         #expect(!SessionRules.isBotChat(plain))
@@ -47,8 +47,8 @@ import Testing
         // The gateway's search answers hidden chats too: a hit with a tile's first message (its row's preview) or the
         // gateway's hidden flag is left out; an ordinary hit stays.
         let data = try JSONValue.object(["results": .array([
-            ["session_id": "t1", "title": "Weekly revenue", "snippet": "revenue", "preview": "Make me a live tile for my Hermes HQ Dashboard showing: Rev..."],
-            ["session_id": "t2", "snippet": "revenue", "first_message": "Change my Hermes HQ Dashboard tile /home/h/rev.html: bars"],
+            ["session_id": "t1", "title": "Weekly revenue", "snippet": "revenue", "preview": "Make me a live tile for my Omni Dashboard showing: Rev..."],
+            ["session_id": "t2", "snippet": "revenue", "first_message": "Change my Omni Dashboard tile /home/h/rev.html: bars"],
             ["session_id": "h1", "snippet": "revenue", "hidden": true],
             ["session_id": "c1", "title": "Revenue question", "snippet": "revenue", "preview": "How was revenue this week?"],
         ])]).encoded()
@@ -58,8 +58,8 @@ import Testing
     }
 
     @Test func onlyListedTileChatsAreHiddenOnce() {
-        var listed = SidebarSessionRow(id: "t1", profile: "otto", preview: "Make me a live tile for my Hermes HQ Dashboard showing: x")
-        var hidden = SidebarSessionRow(id: "t2", profile: "otto", preview: "Change my Hermes HQ Dashboard tile /x.html: y")
+        var listed = SidebarSessionRow(id: "t1", profile: "otto", preview: "Make me a live tile for my Omni Dashboard showing: x")
+        var hidden = SidebarSessionRow(id: "t2", profile: "otto", preview: "Change my Omni Dashboard tile /x.html: y")
         hidden.hidden = true
         listed.hidden = false
         let plain = SidebarSessionRow(id: "c1", profile: "otto", preview: "hello")
@@ -81,8 +81,8 @@ import Testing
 
     nonisolated private static let rows: [JSONValue] = [
         srow("c1", preview: "How was revenue this week?", lastActive: 1_791_000_300),
-        srow("t1", preview: "Make me a live tile for my Hermes HQ Dashboard showing: Revenue", lastActive: 1_791_000_200),
-        srow("t2", preview: "Change my Hermes HQ Dashboard tile /home/h/rev.html: bars", lastActive: 1_791_000_100),
+        srow("t1", preview: "Make me a live tile for my Omni Dashboard showing: Revenue", lastActive: 1_791_000_200),
+        srow("t2", preview: "Change my Omni Dashboard tile /home/h/rev.html: bars", lastActive: 1_791_000_100),
     ]
 
     private func hides(_ client: BotsFakeGatewayClient) -> [(id: String, body: JSONValue?)] {

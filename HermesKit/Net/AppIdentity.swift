@@ -19,15 +19,19 @@ nonisolated struct AppIdentity: Sendable, Equatable {
     var displayName: String
 
     /// The APNs topic the push relay (push.getdispatchapp.com) and the hermes-hq-push plugin accept (plugin TOPIC).
-    static let pushTopic = "com.charlesmcdowell.dispatch"
+    /// [omni] Omni's own topic: push needs the add-on configured with Omni's APNs key (SETUP.md); the public relay
+    /// only serves the upstream app.
+    static let pushTopic = "co.omniaiagency.hq"
 
-    static let native = AppIdentity(kind: .native, bundleId: "com.charlesmcdowell.hermeshq.native",
-                                    keychainService: "ai.hermes.hqnative.gateway", signedOutKey: "hqnative.vault.signedOut",
-                                    urlScheme: "hermeshq-native", appGroup: nil, displayName: "HQ")
+    /// [omni] Both identities are Omni's: `native` is the lite build (no extensions, no push entitlement), `original`
+    /// the full shipping build (extensions, App Group, push).
+    static let native = AppIdentity(kind: .native, bundleId: "co.omniaiagency.hq",
+                                    keychainService: "co.omniaiagency.hq.gateway", signedOutKey: "omni.vault.signedOut",
+                                    urlScheme: "omni", appGroup: nil, displayName: "Omni")
     /// The web app's own values (build 240): an update keeps people signed in and registered for push.
-    static let original = AppIdentity(kind: .original, bundleId: "com.charlesmcdowell.dispatch",
-                                      keychainService: "ai.hermes.ios.gateway", signedOutKey: "dispatch.vault.signedOut",
-                                      urlScheme: "hermes", appGroup: "group.com.charlesmcdowell.dispatch", displayName: "HQ")
+    static let original = AppIdentity(kind: .original, bundleId: "co.omniaiagency.hq",
+                                      keychainService: "co.omniaiagency.hq.gateway", signedOutKey: "omni.vault.signedOut",
+                                      urlScheme: "omni", appGroup: "group.co.omniaiagency.hq", displayName: "Omni")
 
     /// This build's identity, from Info.plist (a test host without the keys reads as `native`).
     static let current: AppIdentity = from(Bundle.main.infoDictionary ?? [:], bundleId: Bundle.main.bundleIdentifier)
@@ -46,5 +50,5 @@ nonisolated struct AppIdentity: Sendable, Equatable {
     }
 
     /// Pushed alerts can reach this build: only the original topic is accepted by the relay and the plugin.
-    var canPush: Bool { bundleId == Self.pushTopic }
+    var canPush: Bool { kind == .original && bundleId == Self.pushTopic }
 }

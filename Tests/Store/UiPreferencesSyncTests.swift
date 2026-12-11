@@ -450,7 +450,7 @@ struct UiPreferencesSyncTests {
         #expect(!prefs.isHidden(provider: "openai-codex", model: "gpt-6.2-sol-fast"), "fast sibling follows base family")
         #expect(!prefs.isHidden(provider: "openai-codex", model: "gpt-6.2-astra"), "unseen model defaults visible")
         #expect(prefs.isHidden(provider: "openai-codex", model: "gpt-6-luna"))
-        #expect(prefs.providerName("openai-codex") == "My Codex", "HQ custom provider rename preserved")
+        #expect(prefs.providerName("openai-codex") == "My Codex", "Omni custom provider rename preserved")
 
         // Export back to Desktop: idempotent!
         let exported = DesktopModelVisibility.exportFromProviderPrefs(

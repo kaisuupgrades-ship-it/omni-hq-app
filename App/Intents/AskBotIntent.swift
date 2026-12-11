@@ -51,7 +51,7 @@ nonisolated enum AskRoster {
 struct AskBotIntent: AppIntent {
     static let title: LocalizedStringResource = "Ask Bot"
     static let description: IntentDescription? = IntentDescription(
-        "Send a message, and any files, to your selected bot’s chat without opening HQ. Turn on Wait for Reply to get the bot’s answer for the next action.",
+        "Send a message, and any files, to your selected bot’s chat without opening Omni. Turn on Wait for Reply to get the bot’s answer for the next action.",
         categoryName: "Chat")
     /// Runs without bringing the app forward: the point of an automation.
     static let supportedModes: IntentModes = .background
@@ -87,11 +87,11 @@ struct AskBotIntent: AppIntent {
         case .text(let text):
             return .result(value: text, dialog: IntentDialog(stringLiteral: text.isEmpty ? "\(target.name) finished without a written reply." : text))
         case .asking:
-            throw AskBotError.message("\(target.name) is asking you something. Open HQ to answer.")
+            throw AskBotError.message("\(target.name) is asking you something. Open Omni to answer.")
         case .stillWorking:
             throw AskBotError.message("\(target.name) got your message and is still working on it. The reply will be in the chat.")
         case .failed(let said):
-            throw AskBotError.message(said.isEmpty ? "\(target.name) couldn’t finish replying. Open the chat in HQ to see why." : said)
+            throw AskBotError.message(said.isEmpty ? "\(target.name) couldn’t finish replying. Open the chat in Omni to see why." : said)
         }
     }
 
@@ -143,15 +143,15 @@ nonisolated enum AskBotError: Error, LocalizedError, CustomLocalizedStringResour
     static func words(_ failure: ShareFailure, bot: String) -> AskBotError {
         let name = bot.isEmpty ? "this bot" : bot
         return switch failure {
-        case .signedOut: .message("Open HQ and sign in to your gateway, then run the shortcut again.")
-        case .needsApp: .message("Open HQ once to finish updating, then run the shortcut again.")
-        case .noRoster, .otherAccount: .message("Open HQ once so it knows your bots, then run the shortcut again.")
-        case .locked: .message("Unlock your \(DeviceWord.name) so HQ can read your sign-in.")
-        case .keychain: .message("HQ couldn’t read your sign-in. Open HQ, then run the shortcut again.")
-        case .noChat: .message("Open \(name)’s chat in HQ once, then run the shortcut again.")
+        case .signedOut: .message("Open Omni and sign in to your gateway, then run the shortcut again.")
+        case .needsApp: .message("Open Omni once to finish updating, then run the shortcut again.")
+        case .noRoster, .otherAccount: .message("Open Omni once so it knows your bots, then run the shortcut again.")
+        case .locked: .message("Unlock your \(DeviceWord.name) so Omni can read your sign-in.")
+        case .keychain: .message("Omni couldn’t read your sign-in. Open Omni, then run the shortcut again.")
+        case .noChat: .message("Open \(name)’s chat in Omni once, then run the shortcut again.")
         case .nothingToSend: .message("There’s nothing to send. Add a message or a file.")
         case .refused(let detail) where detail.isEmpty: .message("Your gateway didn’t accept the message.")
-        case .unconfirmed: .message("HQ couldn’t confirm the message arrived. Check \(name)’s chat before running the shortcut again.")
+        case .unconfirmed: .message("Omni couldn’t confirm the message arrived. Check \(name)’s chat before running the shortcut again.")
         case .cancelled: .message("Sending was cancelled.")
         default: .message(failure.message)
         }

@@ -1,0 +1,33 @@
+Omni
+====
+
+Omni is based on Hermes HQ by Charles McDowell, modified by AI Enterprise Solutions LLC, licensed GPL-3.0.
+
+  Upstream:      Hermes HQ, https://github.com/mrcharlesiv/hermes-hq-app
+                 Copyright (c) 2026 Charles McDowell
+                 forked at commit 1f9cdcbce730f364f3b2cda60b3aa6e5977109f9
+  Modified by:   AI Enterprise Solutions LLC (Omni AI Agency)
+                 159 N Wolcott St STE 133, Casper, WY 82601
+  Modified on:   2026-12-11 and later (see the git history of this repository)
+  Source:        https://github.com/kaisuupgrades-ship-it/omni-hq-app
+  License:       GNU General Public License v3.0 (LICENSE). This program comes with ABSOLUTELY NO WARRANTY; see
+                 sections 15 and 16 of the license.
+
+Summary of the modifications (GPL-3.0 section 5(a)):
+
+  - New name ("Omni") and icon; bundle identifiers moved to co.omniaiagency.*, App Group group.co.omniaiagency.hq,
+    URL scheme "omni", development team placeholder OMNI_TEAM_ID (project.yml, App/Identity/*.entitlements,
+    ShareExtension/*.entitlements, HermesKit/Net/AppIdentity.swift).
+  - User-visible "Hermes HQ" / "HQ" app names replaced with "Omni" (references to the Hermes Agent backend and to the
+    upstream protocol markers are unchanged).
+  - App icons, alternate icons and the launch icon replaced with Omni's mark.
+  - Client edition compile flag OMNI_CLIENT_EDITION (App/Omni/OmniEdition.swift) that hides the Terminal and the
+    gateway restart / Update Hermes actions; on by default.
+  - Settings > About shows this notice and links to the source, the upstream project, and Omni's support and privacy
+    pages; upstream App Store, TestFlight, website and Discord links removed from the app.
+  - GitHub Actions workflows for the iOS Simulator build and a manual TestFlight upload; upstream CLA and Windows
+    release workflows removed. The Windows app under windows/ is unchanged and not built.
+
+"Hermes HQ" and the Hermes HQ icons are not covered by the GPL and are not used for Omni (TRADEMARKS.md). "Hermes" and
+"Hermes Agent" are associated with Nous Research. Omni is not affiliated with or endorsed by the Hermes HQ project or
+by Nous Research. Third-party components keep their own licenses (App/Resources/Licenses/).

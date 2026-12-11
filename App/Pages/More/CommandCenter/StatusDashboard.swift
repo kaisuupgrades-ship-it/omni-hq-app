@@ -206,7 +206,7 @@ struct StatusDashboard: View {
                 Button("Try Again") { model.retryStatus() }.hqMacBordered().fixedSize()
                     .accessibilityIdentifier("more.page.retry")
             }
-            if !model.readOnly {
+            if !model.readOnly, OmniEdition.allowsGatewayMaintenance {   // [omni] client edition: no restart
                 // [macpass-tools] Mac full pass 2026-11-14 (round 3): a finished restart's words stand BESIDE the button,
                 // not in its place; "Gateway Restarted" took the button away until the page was opened again.
                 if !model.restart.isBusy {
@@ -392,7 +392,7 @@ struct StatusDashboard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("command-center.update")
-                        if canUpdate {
+                        if canUpdate, OmniEdition.allowsGatewayMaintenance {   // [omni] client edition: no update
                             Button("Update Hermes…") { model.askUpdate() }
                                 .hqMacBordered().fixedSize()
                                 .disabled(!model.canStartAction)

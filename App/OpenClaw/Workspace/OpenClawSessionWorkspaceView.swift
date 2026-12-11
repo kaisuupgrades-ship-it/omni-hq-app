@@ -1037,7 +1037,7 @@ private struct OpenClawSessionFilesTab: View {
                 }
                 OpenClawSessionFileEditorBody(model: model, binary: editor.binary)
                     .frame(minHeight: dp(360))
-                OCHint("Saving sends the file hash; if it is missing HQ asks you to re-open the file.")
+                OCHint("Saving sends the file hash; if it is missing Omni asks you to re-open the file.")
             }
         } else {
             OCCard {

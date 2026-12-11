@@ -11,8 +11,10 @@
 import Foundation
 
 nonisolated enum WhatsNewGate {
-    /// Hermes HQ's public App Store numeric ID (`com.charlesmcdowell.dispatch`).
-    static let appStoreID = "6816242629"
+    /// [omni] Omni's App Store numeric ID: a placeholder until Omni has its own App Store record (SETUP.md). The review
+    /// screen stays off (`reviewAvailable`) until it is set, so nothing links to another app's App Store page.
+    static let appStoreID = "0000000000"
+    static let reviewAvailable = false
 
     /// Deep link directly to the App Store "Write a Review" sheet for Hermes HQ.
     static let writeReviewURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")!
@@ -67,7 +69,7 @@ nonisolated enum WhatsNewGate {
 
     /// Whether this build can show the App Store review screen (iOS & iPadOS; Mac builds ship via Sparkle DMG).
     static func supportsReviewScreen(isMac: Bool) -> Bool {
-        !isMac
+        !isMac && reviewAvailable
     }
 
     // MARK: - Persistence helpers

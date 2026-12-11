@@ -1,44 +1,68 @@
 <div align="center">
 
-<img src=".github/readme/icon.png" width="112" alt="Hermes HQ app icon">
+<img src=".github/readme/icon.png" width="112" alt="Omni app icon">
 
-# Hermes HQ
+# Omni
 
-**Your Hermes agents, in your pocket.**
+**Omni AI Agency's iPhone app for your Hermes agent.**
 
-A fast, native iPhone, iPad and Mac app for [Hermes Agent](https://github.com/NousResearch/hermes-agent):
-chat with your bots, approve what they want to run from the lock screen, talk to them out loud, and watch their
-jobs, tasks and browsers, all against the Hermes running on your own computer.
-
-[![App Store](https://img.shields.io/badge/App_Store-iPhone-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/us/app/id6816242629)
-[![TestFlight](https://img.shields.io/badge/TestFlight-public_beta-0D96F6?logo=apple&logoColor=white)](https://testflight.apple.com/join/vUsk6C3U)
-[![Mac](https://img.shields.io/badge/Mac-download-555?logo=apple&logoColor=white)](https://gethermeshq.com/download/Hermes-HQ.dmg)
-<br>
+[![Build and test](https://github.com/kaisuupgrades-ship-it/omni-hq-app/actions/workflows/build.yml/badge.svg)](https://github.com/kaisuupgrades-ship-it/omni-hq-app/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black)
-![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![Platforms](https://img.shields.io/badge/iPhone_·_iPad_·_Mac-native-black)
-
-<img src=".github/readme/hero.png" alt="Hermes HQ on iPhone: the Bots list, a chat with tool steps, an approval card, live Talk and the Jobs page" width="100%">
 
 </div>
 
+Omni is the app [Omni AI Agency](https://www.omniaiagency.co) gives its clients to chat with, approve and follow the
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) Omni runs for them.
+
+## Based on Hermes HQ
+
+**Omni is based on Hermes HQ by Charles McDowell, modified by AI Enterprise Solutions LLC, licensed GPL-3.0.**
+
+- Upstream project: <https://github.com/mrcharlesiv/hermes-hq-app> (forked with its full history at upstream commit
+  `1f9cdcbce730f364f3b2cda60b3aa6e5977109f9`).
+- Modified by AI Enterprise Solutions LLC, 159 N Wolcott St STE 133, Casper, WY 82601, starting **2026-12-11**.
+- License: [GNU General Public License v3.0](LICENSE). The upstream copyright notices are kept. See [NOTICE](NOTICE) for
+  what was changed.
+- "Hermes HQ" and its icons belong to the upstream maintainer ([TRADEMARKS.md](TRADEMARKS.md)); Omni uses its own name
+  and icon and is not affiliated with or endorsed by the Hermes HQ project or by Nous Research.
+- The app shows this notice and links to this source under Settings › About (and its Open-Source Licenses page).
+
+## What's different from Hermes HQ
+
+- **Name, icon and identifiers:** display name *Omni*, bundle IDs `co.omniaiagency.hq` (+ `.notifications`, `.share`,
+  `.talk`), App Group `group.co.omniaiagency.hq`, URL scheme `omni`, Omni's black-and-white mark as every app icon.
+- **Client edition (default):** the `OMNI_CLIENT_EDITION` compile flag (`OMNI_EDITION = client` in `project.yml`) hides
+  the Terminal and Status & Maintenance's *Restart Gateway* / *Update Hermes*. Build the operator edition with
+  `xcodebuild … OMNI_EDITION=full`. See `App/Omni/OmniEdition.swift`.
+- **Links:** Support and Privacy point to `https://www.omniaiagency.co/support` and `/privacy`; the upstream App Store,
+  TestFlight, website and Discord links are removed from the app; the App Store review prompt is off until Omni has its
+  own App Store record.
+- **CI:** `.github/workflows/build.yml` builds for the iOS Simulator on GitHub's `xcode-27` runner (Xcode 27.2) and
+  runs the unit tests; `.github/workflows/testflight.yml` (manual) archives, signs and uploads to TestFlight.
+
+Setting up signing, push and TestFlight: **[SETUP.md](SETUP.md)**.
+
+## Build it
+
+You need a Mac with Xcode 27.2+ and XcodeGen, or just push to GitHub and let Actions build it.
+
+```sh
+xcodegen generate
+xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative \
+  -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO build            # client edition
+xcodebuild ... OMNI_EDITION=full build                                                         # operator edition
+```
+
 ---
 
-<p align="center">
-<a href="#why-hermes-hq">Why</a> ·
-<a href="#tour">Tour</a> ·
-<a href="#get-started">Get started</a> ·
-<a href="#add-ons">Add-ons</a> ·
-<a href="#things-to-try">Things to try</a> ·
-<a href="#privacy">Privacy</a> ·
-<a href="#build-it-yourself">Build it yourself</a> ·
-<a href="#how-the-code-is-laid-out">Code layout</a> ·
-<a href="#faq">FAQ</a> ·
-<a href="#contributing">Contributing</a>
-</p>
+# Upstream documentation (Hermes HQ)
 
-## Why Hermes HQ
+The rest of this file is Hermes HQ's README as of the fork, kept for its build and architecture notes. Where it says
+"Hermes HQ" or "HQ" it means the upstream app; its App Store, TestFlight and download links are the upstream
+maintainer's, not Omni's.
+
+## Why Hermes HQ (upstream)
 
 Hermes is open-source agent software you run on a computer you control. It's great at the desk. Hermes HQ is for
 everywhere else.
@@ -296,8 +320,9 @@ Under the GPLv3, yes, as long as your version stays open source, and with its ow
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Pull requests need a
-one-time [Contributor License Agreement](CLA.md): you keep your copyright, and the official app can ship your work.
+*(Upstream's contribution terms, kept for reference. Omni's own changes live in this repository; the CLA in CLA.md
+applies to contributions to the upstream Hermes HQ project, not to Omni.)* Bug reports, ideas and pull requests for
+Hermes HQ itself go to [the upstream repository](https://github.com/mrcharlesiv/hermes-hq-app).
 Found a security problem? Report it privately through
 [GitHub's security advisories](https://github.com/mrcharlesiv/hermes-hq-app/security/advisories/new), not an issue.
 

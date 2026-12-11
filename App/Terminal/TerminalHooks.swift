@@ -11,12 +11,14 @@ import UIKit
 
     /// Whether a Terminal page can be opened for the currently signed-in gateway.
     static var canOpen: Bool {
+        guard OmniEdition.allowsTerminal else { return false }   // [omni] client edition: no Terminal
         guard let context = MorePages.context, !context.account.isOpenClaw else { return false }
         return context.client is any GatewayTerminalSockets
     }
 
     /// A Terminal page for the signed-in gateway; nil while none is signed in, or its client can't open the socket.
     static func page(presented: Bool, initialCommand: String? = nil) -> TerminalViewController? {
+        guard OmniEdition.allowsTerminal else { return nil }   // [omni] client edition: no Terminal
         guard let context = MorePages.context, let sockets = context.client as? any GatewayTerminalSockets else { return nil }
         return TerminalViewController(account: context.account, client: context.client, sockets: sockets,
                                       presented: presented, initialCommand: initialCommand)
@@ -33,6 +35,7 @@ import UIKit
 
 extension MorePages {
     static func installTerminal() {
+        guard OmniEdition.allowsTerminal else { return }   // [omni] client edition: no More › Terminal row (no factory)
         factories["terminal"] = { _ in TerminalHooks.page(presented: false) }
     }
 }
@@ -51,6 +54,7 @@ extension AppModel {
             }
         }
         #endif
+        guard OmniEdition.allowsTerminal else { return }   // [omni] client edition: no Bot Info › Terminal row
         guard !Self.terminalInstalled else { return }
         Self.terminalInstalled = true
         BotComputerHooks.terminalRow = { _, host in AnyView(TerminalInfoRow(host: host)) }

@@ -15,7 +15,7 @@ import Testing
         #expect(sha(text) == "fb7b7a4dc80eae6c0a0ca41068874f2e22e22d494d9345c3f59009aca11c6107")
         #expect(sha(text) == ScreenSetupPrompt.sha256)
         #expect(!text.lowercased().contains("dispatch"))
-        #expect(text.hasPrefix("Set up live Mac screen sharing for me in Hermes HQ on the computer running Hermes for this chat."))
+        #expect(text.hasPrefix("Set up live Mac screen sharing for me in Omni on the computer running Hermes for this chat."))
         #expect(text.contains("If this Mac still has the older screen plugin or helper app from before the rename, the installer carries their settings over and removes them so only one helper runs (macOS keeps the existing permissions); if it reports it could not remove the old plugin, run the removal command it reports yourself."))
         #expect(ScreenSetupPrompt.paragraphs.count == 5)
         #expect(ScreenSetupPrompt.queueTitle == "Set up live screen sharing on my Mac and verify it.")

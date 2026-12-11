@@ -36,8 +36,8 @@ import Testing
     @Test func photoPreviewHidesDefaultCaptionAndTurnContext() {
         let memory = "<memory-context>\n[System note: recalled memory, NOT new user input]\n- demo preference\n</memory-context>"
         let notes = [
-            "(Hermes HQ: if you use your browser and meet a sign-in, sign in yourself: browser_vault fill a saved login. Enter codes securely.)",
-            "(Hermes HQ: for websites use your own browser tools, which the user can watch in Watch Browser. Sign in yourself.)",
+            "(Omni: if you use your browser and meet a sign-in, sign in yourself: browser_vault fill a saved login. Enter codes securely.)",
+            "(Omni: for websites use your own browser tools, which the user can watch in Watch Browser. Sign in yourself.)",
         ]
         for note in notes {
             let context = memory + "\n\n" + note + "\n\n[Proactivity]\nTask: Demo task · abc123"
@@ -62,7 +62,7 @@ import Testing
 
     @Test func taskGlimpseHidesPhotoScaffolding() {
         let context = "\n<memory-context>\nDemo memory\n</memory-context>\n"
-            + "(Hermes HQ: for websites use your own browser tools. Sign in yourself.)\n[Proactivity]\nTask: Demo task · abc123"
+            + "(Omni: for websites use your own browser tools. Sign in yourself.)\n[Proactivity]\nTask: Demo task · abc123"
         for caption in ["", AttachmentSender.defaultQuestion, "Look at this"] {
             let message = ChatMessage(id: "photo", role: .user, parts: [.text(caption + context)], timestamp: nil, rowId: nil)
             #expect(TodoSheetModel.glimpseText(message, hasPhoto: true) == (caption == "Look at this" ? caption : "Photo"))

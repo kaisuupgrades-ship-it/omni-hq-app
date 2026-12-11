@@ -89,7 +89,7 @@ struct LicenseNoticesTests {
     }
 
     @Test func theWordsAreTheWebs() {
-        #expect(LicenseNotices.intro == "This app is built on Hermes Agent by Nous Research and the open-source software below. Tap one to read its license.")
+        #expect(LicenseNotices.intro == "Omni is based on Hermes HQ (GPL-3.0) and built on Hermes Agent by Nous Research and the open-source software below. Tap one to read its license.")
         #expect(LicenseNotices.failure == "The licenses couldn’t load.")
     }
 }

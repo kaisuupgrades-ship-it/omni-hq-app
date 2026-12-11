@@ -1,11 +1,9 @@
 {
   "fill-specializations": [
     {
-      "value": "system-dark"
-    },
-    {
-      "appearance": "dark",
-      "value": "system-dark"
+      "value": {
+        "solid": "srgb:0.00000,0.00000,0.00000,1.00000"
+      }
     }
   ],
   "groups": [
@@ -14,18 +12,14 @@
         {
           "image-name-specializations": [
             {
-              "value": "halo-dark.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "halo-dark.svg"
+              "value": "omni-dark.svg"
             },
             {
               "appearance": "tinted",
-              "value": "halo-dark.svg"
+              "value": "omni-dark.svg"
             }
           ],
-          "name": "Halo",
+          "name": "Omni",
           "glass-specializations": [
             {
               "value": false

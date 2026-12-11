@@ -1035,7 +1035,7 @@ final class AppModel: AppServices {
         // [diagnostics] §14: only claim a background task when performance logging is enabled and actually has bytes
         // waiting to upload — avoids holding the app awake for up to 20 s on every switch away when nothing is queued.
         if LogUploader.isEnabled && LogUploader.shared.pendingBytes > 0 {
-            let upload = BackgroundTime.begin("Hermes HQ performance log")
+            let upload = BackgroundTime.begin("Omni performance log")
             LogUploader.shared.kick("background", force: true) { Task { @MainActor in upload.end() } }
             DispatchQueue.main.asyncAfter(deadline: .now() + 20) { upload.end() }
         }
@@ -1054,7 +1054,7 @@ final class AppModel: AppServices {
         HistoryFlights.shared.removeAll()
         // Debounced transcript writes reach the disk before the app may be killed (a relaunch paints from them).
         // [diagnostics] §14: `BackgroundTime` always ends, by its owner or when iOS takes the time back.
-        let task = BackgroundTime.begin("Hermes HQ cache flush")
+        let task = BackgroundTime.begin("Omni cache flush")
         if let account { AttachmentCenter.existing(account.id)?.flush() }   // [attachments] drafts reach the disk
         QueueStash.shared.flush()                                          // verify round 3: queued messages too
         LostSends.shared.flush()                                           // [sessions-m9]

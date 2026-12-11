@@ -378,13 +378,13 @@ nonisolated enum CrashCapture {
             let path = log.directory.appendingPathComponent("signal-\(DiagnosticLog.fileStamp(Date()))-pending.txt").path
             let fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
             if fd >= 0 {
-                let header = "Fatal signal in Hermes HQ \(version)\n\(binaryImageNote())\nBacktrace of the thread that died:\n"
+                let header = "Fatal signal in Omni \(version)\n\(binaryImageNote())\nBacktrace of the thread that died:\n"
                 _ = header.withCString { write(fd, $0, strlen($0)) }
                 signalFD = fd
             }
             // An earlier launch's empty signal file means that launch did not die of a signal.
             cleanEmptySignalFiles(except: path)
-            StabilityCounts.countCaughtCrashes(log.crashRecords())   // [diagnostics] "Crashes caught by Hermes HQ"
+            StabilityCounts.countCaughtCrashes(log.crashRecords())   // [diagnostics] "Crashes caught by Omni"
             LogUploader.shared.collectCrashRecords()
             if let last = log.crashRecords().first {
                 let defaults = UserDefaults.standard

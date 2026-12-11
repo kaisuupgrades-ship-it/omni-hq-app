@@ -146,7 +146,7 @@ struct MemoControllerTests {
         #expect(MemoNotice.savedAsDraft(bot: "Ivy").detail == nil)
         #expect(GroupRoomSession.memoRefusal(.refused(.noMembers(room: "Team")), room: "Team") == "Team has no members to send to.")
         #expect(GroupRoomSession.memoRefusal(.ignored, room: "Team") == "The group chat closed before it went.")
-        #expect(MemoNotice.appName == AppIdentity.current.displayName)   // "Hermes HQ" on every identity
+        #expect(MemoNotice.appName == AppIdentity.current.displayName)   // "Omni" on every identity
     }
 
     #if targetEnvironment(simulator)

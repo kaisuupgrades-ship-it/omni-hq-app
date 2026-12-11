@@ -367,7 +367,7 @@ final class ProactivityBetaModel {
                     profile: profile
                 )
             } catch where CapabilitiesStore.isCautionScanBlock(error) {
-                AppLog.note("proactivity", "install: retrying first-party HQ plugin past caution scan")
+                AppLog.note("proactivity", "install: retrying first-party Omni plugin past caution scan")
                 result = try await capabilities.plugin(
                     .install(identifier: ProactivityBeta.pluginSource, force: true, enable: true, ref: nil),
                     profile: profile

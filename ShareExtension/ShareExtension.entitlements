@@ -6,7 +6,7 @@
 	     (ShareKit/ShareStore.swift, docs/spec/3x-share.md §5.1). -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.charlesmcdowell.dispatch</string>
+		<string>group.co.omniaiagency.hq</string>
 	</array>
 	<!-- The app's own default Keychain access group (its application identifier), where AccountVault keeps the signed-in
 	     accounts' sessions. Listing it here lets the extension read that item and write a renewed session back; the

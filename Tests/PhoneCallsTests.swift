@@ -170,15 +170,15 @@ nonisolated final class PhoneCallsTests: XCTestCase {
     }
 
     @MainActor func testCreatesTheAssistantWithRequiredFieldsAndAnIdempotencyKey() async throws {
-        samplehostStub.reset { _ in (200, ["id": "assistant-new", "name": "Hermes HQ Caller", "model": "default"]) }
+        samplehostStub.reset { _ in (200, ["id": "assistant-new", "name": "Omni Caller", "model": "default"]) }
         let made = try await api().createAssistant(idempotencyKey: "op-1")
-        XCTAssertEqual(made, samplehostAssistant(id: "assistant-new", name: "Hermes HQ Caller"))
+        XCTAssertEqual(made, samplehostAssistant(id: "assistant-new", name: "Omni Caller"))
         let seen = try XCTUnwrap(samplehostStub.seen.first)
         XCTAssertEqual(seen.method, "POST")
         XCTAssertEqual(seen.path, "/v2/ai/assistants")
         XCTAssertEqual(seen.headers["Idempotency-Key"], "op-1")
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: seen.body ?? Data()) as? [String: Any])
-        XCTAssertEqual(body["name"] as? String, "Hermes HQ Caller")
+        XCTAssertEqual(body["name"] as? String, "Omni Caller")
         XCTAssertFalse((body["instructions"] as? String ?? "").isEmpty)
         XCTAssertEqual(body["enabled_features"] as? [String], ["telephony"])
         XCTAssertEqual(body["greeting"] as? String, "")
@@ -258,16 +258,16 @@ nonisolated final class PhoneCallsTests: XCTestCase {
             case ("PATCH", "/v2/phone_numbers/num-1"):
                 return (200, ["data": ["id": "num-1", "phone_number": "+12125550100", "status": "active",
                                        "connection_id": seen.json["connection_id"] as? String ?? "",
-                                       "connection_name": "Hermes HQ Voice"]])
+                                       "connection_name": "Omni Voice"]])
             default:
                 return (404, ["errors": [["code": "404", "title": "Not found"]]])
             }
         }
         let texmlNumber = samplehostNumber(id: "num-1", phone_number: "+12125550100", status: "active",
-                                       connection_id: "texml-auto-1", connection_name: "Hermes HQ Caller")
+                                       connection_id: "texml-auto-1", connection_name: "Omni Caller")
         let result = try await api().provisionVoiceConnection(for: texmlNumber)
         XCTAssertEqual(result.app.id, "cc-created")
-        XCTAssertEqual(result.app.application_name, "Hermes HQ Voice")
+        XCTAssertEqual(result.app.application_name, "Omni Voice")
         XCTAssertEqual(result.updatedNumber?.connection_id, "cc-created")
         let profilePost = try XCTUnwrap(samplehostStub.seen.first { $0.method == "POST" && $0.path == "/v2/outbound_voice_profiles" })
         XCTAssertEqual(profilePost.json["whitelisted_destinations"] as? [String], ["US"])

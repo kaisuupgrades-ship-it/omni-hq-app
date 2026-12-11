@@ -27,16 +27,16 @@ nonisolated enum OpenClawSafetyPolicy {
     static func denylistedReason(method: String, params: JSONValue) -> String? {
         let trimmed = method.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed == "gateway.stop.request" {
-            return "Stopping the OpenClaw gateway host process is disabled from HQ."
+            return "Stopping the OpenClaw gateway host process is disabled from Omni."
         }
         if trimmed.hasPrefix("gateway.suspend.") {
-            return "Suspending the OpenClaw gateway host process is disabled from HQ."
+            return "Suspending the OpenClaw gateway host process is disabled from Omni."
         }
         if trimmed.hasPrefix("push.web.") {
             return "Browser Web Push subscriptions are not supported on native Apple clients."
         }
         if trimmed == "environments.destroy", params["force"]?.bool == true {
-            return "Force-destroying cloud worker environments with attached sessions is disabled from HQ."
+            return "Force-destroying cloud worker environments with attached sessions is disabled from Omni."
         }
         return nil
     }

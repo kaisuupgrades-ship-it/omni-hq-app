@@ -29,7 +29,7 @@ nonisolated enum RealBrowserProfile {
         var message: String {
             switch self {
             case .managedLocalCDP:
-                "HQ’s managed browser is still overriding this setting, so Hermes isn’t using your default browser’s logins yet."
+                "Omni’s managed browser is still overriding this setting, so Hermes isn’t using your default browser’s logins yet."
             case .customCDP:
                 "A custom browser address (browser.cdp_url) is overriding this setting, so Hermes isn’t using your default browser’s logins."
             case .cloudProvider:

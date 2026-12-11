@@ -31,7 +31,7 @@ enum AttachOutcome {
 }
 
 enum AttachmentPipeline {
-    static func beginBackground() -> BackgroundTime { BackgroundTime.begin("HQ send with attachments") }
+    static func beginBackground() -> BackgroundTime { BackgroundTime.begin("Omni send with attachments") }
 
     static func endBackground(_ time: BackgroundTime?) { time?.end() }
 }

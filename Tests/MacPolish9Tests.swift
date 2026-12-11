@@ -94,7 +94,7 @@ import UIKit
     // MARK: #49 A hang line keeps the app's own frames readable
 
     @Test func hangFramesAreNotTakenForIds() {
-        let line = "main thread stalled 851 ms in libsystem_kernel.dylib mach_msg2_trap ← QuartzCore _ZN2CA11Transaction6commitEv ← Hermes HQ.debug.dylib +0x1a2b3c4 ← Hermes HQ +0x83e4dc0"
+        let line = "main thread stalled 851 ms in libsystem_kernel.dylib mach_msg2_trap ← QuartzCore _ZN2CA11Transaction6commitEv ← Omni.debug.dylib +0x1a2b3c4 ← Omni +0x83e4dc0"
         #expect(AppLog.logged(line, code: true) == line, "no frame turned into a #tag")
         #expect(AppLog.logged(line, code: false) != line, "an ordinary line still tags id-like words")
         let chat = "resume 20251027_101010_ab12cd"

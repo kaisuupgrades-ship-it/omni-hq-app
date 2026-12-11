@@ -1039,8 +1039,8 @@ private let allStates: [ThemeState] = SkinCatalog.all.flatMap { skin in
     @Test func targetsAreSignedInOnesWithTheOneInUseFirst() {
         let rows = [row("alpha"), row("beta", session: false), row("gamma", current: true), row("delta")]
         #expect(DesktopThemeInstall.targets(rows).map(\.id) == ["gamma", "alpha", "delta"], "E6: no session, not listed")
-        #expect(DesktopThemeInstall.description(targets: [row("studio")]).hasPrefix("Adds two themes to the Hermes desktop app on studio: Hermes HQ"))
-        #expect(DesktopThemeInstall.description(targets: rows).hasPrefix("Adds two themes to the Hermes desktop app: Hermes HQ"))
+        #expect(DesktopThemeInstall.description(targets: [row("studio")]).hasPrefix("Adds two themes to the Hermes desktop app on studio: Omni"))
+        #expect(DesktopThemeInstall.description(targets: rows).hasPrefix("Adds two themes to the Hermes desktop app: Omni"))
     }
 
     private actor Recorder {

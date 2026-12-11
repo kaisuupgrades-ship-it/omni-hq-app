@@ -214,7 +214,7 @@ struct PhoneSetupCheckView: View {
                     .accessibilityIdentifier("phone.check." + row.id)
                 }
             } footer: {
-                Text("HQ reads these from samplehost with your key. Checking changes nothing.")
+                Text("Omni reads these from samplehost with your key. Checking changes nothing.")
             }
             if let optimizeError {
                 Section { Text(optimizeError).foregroundStyle(Color.hqRed) }

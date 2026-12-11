@@ -330,7 +330,7 @@ struct PasswordsPageView: View {
         } header: { HQSectionLabel {
             Text("Keys")
         } } footer: { HQSectionFooter {
-            Text("Kept in Hermes’s settings on \(HostWord.phrase). HQ shows them hidden.")
+            Text("Kept in Hermes’s settings on \(HostWord.phrase). Omni shows them hidden.")
         } }
     }
 

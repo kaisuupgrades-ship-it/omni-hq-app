@@ -10,13 +10,13 @@ import Testing
     @Test func storesTheNewChatSheetsProjectsWithoutHomeOrFolderlessOnes() {
         let entries = [
             SessionProjectEntry(key: SessionProjects.homeKey, label: "Home"),
-            SessionProjectEntry(key: "/Users/me/Projects/hq", label: "Hermes  HQ"),
+            SessionProjectEntry(key: "/Users/me/Projects/hq", label: "Hermes  Omni"),
             SessionProjectEntry(key: "id:app/42", label: "No Folder"),
             SessionProjectEntry(key: "/Users/me/Projects/hq", label: "Twice"),
             SessionProjectEntry(key: "~/scratch", label: "Scratch", isFolder: true),
         ]
         let records = ProjectShortcutCatalog.records(entries, account: account)
-        #expect(records == [ProjectShortcutRecord(key: "/Users/me/Projects/hq", name: "Hermes HQ", account: account),
+        #expect(records == [ProjectShortcutRecord(key: "/Users/me/Projects/hq", name: "Omni", account: account),
                             ProjectShortcutRecord(key: "~/scratch", name: "Scratch", account: account)])
         let box = IntentsDefaults()
         #expect(ProjectShortcutCatalog.store(records, box.defaults))

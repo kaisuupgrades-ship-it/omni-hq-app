@@ -510,7 +510,7 @@ private struct OCSystemsHostDesktop: View {
             if model.desktopSetupEnabled {
                 OCHint("Sign in with a macOS account allowed in System Settings → General → Sharing. Open Live Workspace to connect.")
             } else {
-                OCHint("Turn on desktop access to open this Mac's screen from HQ.")
+                OCHint("Turn on desktop access to open this Mac's screen from Omni.")
                 if model.isAdmin {
                     Button("Enable Host Desktop") { Task { await model.enableHostDesktop() } }
                         .ocButton(.outline, fullWidth: true)

@@ -250,7 +250,7 @@ struct OpenClawGuidedSetupContent: View {
 
     var body: some View {
         OpenClawModelsSectionHead("On this gateway",
-                                  hint: "What HQ found on this gateway. Activate a ready model, or sign in to finish one.") {
+                                  hint: "What Omni found on this gateway. Activate a ready model, or sign in to finish one.") {
             Button {
                 Task { await setup.detect() }
             } label: {

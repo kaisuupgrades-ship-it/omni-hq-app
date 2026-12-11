@@ -96,7 +96,7 @@ import Testing
 
     @Test func liveCreateListUpdateAndCleanUpARealReminder() async throws {
         guard RemindersAccess.permission == .allowed else { return }   // no grant on this Simulator: nothing to verify
-        let title = "HQ test \(UUID().uuidString.prefix(8))"
+        let title = "Omni test \(UUID().uuidString.prefix(8))"
 
         let create = await RemindersAccess.answer(request("reminders.create", ["title": .string(title), "priority": "low"]), scopes: ["write"])
         #expect(create.status == .done)

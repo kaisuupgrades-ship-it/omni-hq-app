@@ -1,4 +1,6 @@
 name: HermesHQNative
+# [omni] Omni (AI Enterprise Solutions LLC) is a modified version of Hermes HQ by Charles McDowell (GPL-3.0); see NOTICE
+# and SETUP.md. Omni's identity: bundle IDs under co.omniaiagency, App Group group.co.omniaiagency.hq, display name Omni.
 # The App Store identity (docs/parity-240.md, "Moving HQ Native into the same App Store record"): `native` (default) =
 # HQ Native's own record; `original` = the Hermes HQ record the web app shipped in (com.charlesmcdowell.dispatch: push,
 # the web app's Keychain sign-in, hermes:// links, the notification extension). Pick it when generating:
@@ -12,7 +14,7 @@ include:
   - path: project-appstore.yml
     enable: ${HQ_APP_STORE}
 options:
-  bundleIdPrefix: com.charlesmcdowell
+  bundleIdPrefix: co.omniaiagency
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -21,36 +23,43 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    DEVELOPMENT_TEAM: 2Y6UGK7GET
+    DEVELOPMENT_TEAM: OMNI_TEAM_ID   # [omni] placeholder: your 10-character Apple Team ID (SETUP.md)
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     MARKETING_VERSION: "1.0.8"
     CURRENT_PROJECT_VERSION: "5"
     # Identity tables: HQ_X = $(HQ_X_$(HQ_IDENTITY)). project-original.yml sets HQ_IDENTITY_CHOICE.
     HQ_IDENTITY: $(HQ_IDENTITY_CHOICE:default=native)
-    HQ_APP_BUNDLE_ID_native: com.charlesmcdowell.hermeshq.native
-    HQ_APP_BUNDLE_ID_original: com.charlesmcdowell.dispatch
+    HQ_APP_BUNDLE_ID_native: co.omniaiagency.hq
+    HQ_APP_BUNDLE_ID_original: co.omniaiagency.hq
     HQ_APP_BUNDLE_ID: $(HQ_APP_BUNDLE_ID_$(HQ_IDENTITY))
-    HQ_DISPLAY_NAME_native: HQ   # owner: the name is HQ on every identity (renamed from Hermes HQ, 2026-12-09)
-    HQ_DISPLAY_NAME_original: HQ
+    HQ_DISPLAY_NAME_native: Omni   # [omni] the fork's own name (TRADEMARKS.md)
+    HQ_DISPLAY_NAME_original: Omni
     HQ_DISPLAY_NAME: $(HQ_DISPLAY_NAME_$(HQ_IDENTITY))
-    "HQ_DISPLAY_NAME[sdk=macosx*]": HQ   # [mac] owner: the Mac app is "HQ" whichever identity it's built as
+    "HQ_DISPLAY_NAME[sdk=macosx*]": Omni   # [omni]
     "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES   # [mac] notarization (the website's download) needs it
-    HQ_URL_SCHEME_native: hermeshq-native
-    HQ_URL_SCHEME_original: hermes
+    HQ_URL_SCHEME_native: omni
+    HQ_URL_SCHEME_original: omni
     HQ_URL_SCHEME: $(HQ_URL_SCHEME_$(HQ_IDENTITY))
-    HQ_URL_NAME_native: com.charlesmcdowell.hermeshq.native
-    HQ_URL_NAME_original: com.charlesmcdowell.dispatch.session
+    HQ_URL_NAME_native: co.omniaiagency.hq
+    HQ_URL_NAME_original: co.omniaiagency.hq.session
     HQ_URL_NAME: $(HQ_URL_NAME_$(HQ_IDENTITY))
-    HQ_KEYCHAIN_SERVICE_native: ai.hermes.hqnative.gateway
-    HQ_KEYCHAIN_SERVICE_original: ai.hermes.ios.gateway
+    HQ_KEYCHAIN_SERVICE_native: co.omniaiagency.hq.gateway
+    HQ_KEYCHAIN_SERVICE_original: co.omniaiagency.hq.gateway
     HQ_KEYCHAIN_SERVICE: $(HQ_KEYCHAIN_SERVICE_$(HQ_IDENTITY))
-    HQ_SIGNED_OUT_KEY_native: hqnative.vault.signedOut
-    HQ_SIGNED_OUT_KEY_original: dispatch.vault.signedOut
+    HQ_SIGNED_OUT_KEY_native: omni.vault.signedOut
+    HQ_SIGNED_OUT_KEY_original: omni.vault.signedOut
     HQ_SIGNED_OUT_KEY: $(HQ_SIGNED_OUT_KEY_$(HQ_IDENTITY))
     HQ_APP_GROUP_native: ""
-    HQ_APP_GROUP_original: group.com.charlesmcdowell.dispatch
+    HQ_APP_GROUP_original: group.co.omniaiagency.hq
     HQ_APP_GROUP: $(HQ_APP_GROUP_$(HQ_IDENTITY))
+    # [omni] Edition: `client` (default, what Omni ships to clients) compiles OMNI_CLIENT_EDITION, which hides the
+    # Terminal and Status & Maintenance's Restart Gateway / Update Hermes (App/Omni/OmniEdition.swift). Build the full
+    # operator edition with `xcodebuild ... OMNI_EDITION=full`.
+    OMNI_EDITION: client
+    OMNI_SWIFT_FLAGS_client: -DOMNI_CLIENT_EDITION
+    OMNI_SWIFT_FLAGS_full: ""
+    OTHER_SWIFT_FLAGS: $(inherited) $(OMNI_SWIFT_FLAGS_$(OMNI_EDITION))
     # Device family table, as the identity table: project-appstore.yml sets HQ_DEVICES_CHOICE = iphone.
     HQ_DEVICES: $(HQ_DEVICES_CHOICE:default=universal)
     HQ_DEVICE_FAMILY_universal: "1,2"
@@ -181,7 +190,7 @@ targets:
         "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": App/Identity/HermesHQ-$(HQ_IDENTITY)-mac.entitlements
         # [mac] The Finder, Dock and Activity Monitor read the file and process name: "HQ.app". The Swift module
         # keeps its name on both (the tests' imports and Info.plist's $(PRODUCT_MODULE_NAME).SceneDelegate).
-        "PRODUCT_NAME[sdk=macosx*]": HQ
+        "PRODUCT_NAME[sdk=macosx*]": Omni
         PRODUCT_MODULE_NAME: HermesHQNative
         # [rename] New Mac copies are "HQ.app". Copies installed before the rename stay "Hermes HQ.app" on disk:
         # Sparkle updates them in place. The Finder, Dock and Spotlight show a bundle's localized CFBundleDisplayName
@@ -189,7 +198,7 @@ targets:
         # one is the OLD file name: an old copy shows App/Resources/en.lproj/InfoPlist.strings' "HQ", and a new
         # "HQ.app" shows its file name, HQ. Nothing on screen reads the plain value. iOS: the plain name.
         HQ_BUNDLE_DISPLAY_NAME: $(HQ_DISPLAY_NAME)
-        "HQ_BUNDLE_DISPLAY_NAME[sdk=macosx*]": Hermes HQ
+        "HQ_BUNDLE_DISPLAY_NAME[sdk=macosx*]": Omni
       configs:
         Release:
           LD_EXPORT_SYMBOLS: NO
@@ -278,7 +287,7 @@ targets:
     sources: [TestSupport/ShareProbe]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.charlesmcdowell.hqshareprobe
+        PRODUCT_BUNDLE_IDENTIFIER: co.omniaiagency.hqshareprobe
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES   # a SwiftUI app without it shows nothing

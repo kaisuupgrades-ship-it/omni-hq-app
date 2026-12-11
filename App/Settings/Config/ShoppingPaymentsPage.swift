@@ -315,7 +315,7 @@ struct ShoppingPaymentsPageView: View {
             return "Checking Stripe Link on your gateway…"
         }
         if !model.linkWallet.supported {
-            return "Update the Hermes HQ Push plugin on your Hermes computer to connect Stripe Link here."
+            return "Update the Omni Push plugin on your Hermes computer to connect Stripe Link here."
         }
         return model.linkWallet.summaryLine
     }

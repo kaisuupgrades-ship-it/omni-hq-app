@@ -700,7 +700,7 @@ nonisolated struct TodoLogbookGroup: Identifiable, Hashable, Sendable {
 nonisolated enum TodoRunnerJobs {
     /// [goals step 4] "Goal check-in" (hermes-hq-push 0.9.66): one per bot that leads a goal with a check-in.
     static let names: Set<String> = ["Task prep", "Task check", "Task ideas", "Goal check-in"]
-    static let taken = " (Hermes HQ)"
+    static let taken = " (Omni)"
     static let openings = ["Work through Tasks prep.", "Find task ideas for the user.", "Run your goals' weekly check-in."]
 
     static func isOne(_ job: CronJob) -> Bool {

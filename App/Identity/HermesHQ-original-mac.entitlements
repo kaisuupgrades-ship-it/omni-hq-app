@@ -16,7 +16,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.charlesmcdowell.dispatch</string>
+		<string>group.co.omniaiagency.hq</string>
 	</array>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
@@ -39,10 +39,10 @@
 	<true/>
 	<key>com.apple.security.personal-information.calendars</key>
 	<true/>
-	<!-- [autofill] Share gethermeshq.com with password managers on native login fields. -->
+	<!-- [autofill] [omni] Share www.omniaiagency.co (needs /.well-known/apple-app-site-association there, SETUP.md) with password managers on native login fields. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>webcredentials:gethermeshq.com</string>
+		<string>webcredentials:www.omniaiagency.co</string>
 	</array>
 </dict>
 </plist>

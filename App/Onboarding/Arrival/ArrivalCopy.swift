@@ -17,7 +17,7 @@ extension OnboardingCopy {
 
         static let whereEyebrow = "Step 1 of 3"
         /// The heading is today's (`Start.heading`).
-        static let whereLead = "HQ connects to the Hermes you already use."
+        static let whereLead = "Omni connects to the Hermes you already use."
         static let computerTitle = "On my computer"
         static let computerText = "A Mac, Linux, Windows or a server."
         /// The Hermes Cloud row is today's words (`Cloud.title`, `Cloud.text`).
@@ -39,7 +39,7 @@ extension OnboardingCopy {
         static var next: [(title: String, text: String)] {
             [("Hermes sets itself up", "About five minutes. Nothing for you to do."),
              ("It sends you a link", "In the same chat you sent the note to."),
-             ("\(DeviceWord.Tap) the link", "It opens HQ, ready to sign in.")]
+             ("\(DeviceWord.Tap) the link", "It opens Omni, ready to sign in.")]
         }
         /// Today's two ways on from the note (`LetHermes.haveAddress`, `LetHermes.myself`).
         static let haveAddress = OnboardingCopy.LetHermes.haveAddress
@@ -82,13 +82,13 @@ extension OnboardingCopy {
         /// For the person's own Hermes, sent with no bubble once the chat has opened: it writes the first message
         /// itself. Text for an agent: straight apostrophes, as the setup message's.
         static var greetingPrompt: String {
-            "I've just connected you to Hermes HQ, the \(device) app for Hermes, for the first time, and I'm looking at this chat on my \(device) right now. "
+            "I've just connected you to Omni, the \(device) app for Hermes, for the first time, and I'm looking at this chat on my \(device) right now. "
                 + "Say hello in one or two short sentences, in your own voice, and use my name if you know it. "
                 + "Tell me I can ask you anything from here and that you'll let me know when it's done. "
                 + "Don't use any tools, don't list what you can do, and don't mention this message."
         }
         static let pingTitle = "Get a Ping When It’s Done"
-        static var pingBody: String { "HQ can tell you the moment Hermes finishes or needs you. \(DeviceWord.system) asks next." }
+        static var pingBody: String { "Omni can tell you the moment Hermes finishes or needs you. \(DeviceWord.system) asks next." }
         static let pingOn = "Turn On"
         static let pingsOn = "Pings are on."
         /// Each goes out as a typed message would.

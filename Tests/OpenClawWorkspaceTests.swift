@@ -97,7 +97,7 @@ struct OpenClawWorkspaceTests {
         #expect(OpenClawWorkspaceParser.fallbackDisplayName(forKey: "agent:main:discord:group:guild-9") == "Discord Group")
     }
 
-    @Test("MainTabController uses native HQ SessionsViewController (Chats) with no separate Bots tab on OpenClaw")
+    @Test("MainTabController uses native Omni SessionsViewController (Chats) with no separate Bots tab on OpenClaw")
     @MainActor
     func mainTabControllerUsesNativeHQChatsTab() {
         let openClawAccount = GatewayAccount(

@@ -194,7 +194,7 @@ struct TalkControllerTests {
     @Test func theStartNoticesUseTheSpecsWords() {
         let denied = TalkWiring.startNotice(.microphoneDenied, name: "Ivy", app: "HQ")
         #expect(denied.title == "Microphone Access Is Off")
-        #expect(denied.message == "Turn on Microphone for HQ in Settings to talk with Ivy.")
+        #expect(denied.message == "Turn on Microphone for Omni in Settings to talk with Ivy.")
         #expect(denied.action == .openSettings)
         #expect(denied.tone == .warning)
         let off = TalkWiring.startNotice(.speechToTextOff, name: "Ivy", app: "HQ")
@@ -212,7 +212,7 @@ struct TalkControllerTests {
         #expect(none.message == "No microphone was found.")
         #expect(none.action == nil)
         let away = TalkWiring.startNotice(.notOnScreen, name: "Ivy", app: "HQ")
-        #expect(away.message == "Talk starts while HQ is on screen, then keeps going when you leave. Tap Talk to start again.")
+        #expect(away.message == "Talk starts while Omni is on screen, then keeps going when you leave. Tap Talk to start again.")
         #expect(away.tone == .info)
     }
 

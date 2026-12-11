@@ -182,6 +182,7 @@ final class CommandCenterModel {
     }
 
     func askRestart() {
+        guard OmniEdition.allowsGatewayMaintenance else { return }   // [omni] client edition
         guard canStartAction else { return }
         GatewayRestart.confirm(from: host) { [weak self] in
             guard let self, self.canStartAction else { return }
@@ -193,6 +194,7 @@ final class CommandCenterModel {
 
     /// [update-flow] The Update sheet: it names this gateway, checks, and asks before anything changes.
     func askUpdate() {
+        guard OmniEdition.allowsGatewayMaintenance else { return }   // [omni] client edition
         guard !readOnly, online, !restart.isBusy, !maintenance.isBusy else { return }
         AppLog.note("command-center", "update hermes")
         HermesUpdateCenter.shared.update(context.account, from: host)
@@ -417,7 +419,12 @@ struct CommandCenterSystem: View {
         .padding(.vertical, platform.error == nil ? 0 : dp(6))
     }
 
+    /// [omni] The client edition leaves out Restart Gateway and Update Hermes (OmniEdition).
     @ViewBuilder var restartRow: some View {
+        if OmniEdition.allowsGatewayMaintenance { fullRestartRow }
+    }
+
+    @ViewBuilder private var fullRestartRow: some View {
         if model.restart.phase == .idle, DeviceWord.isMac {
             // Uniform 1-line Gateway row matching Recent Logs below it; restart explanation lives in tooltip & hint.
             let note = "Restarting stops replies for a moment."
@@ -464,6 +471,10 @@ struct CommandCenterSystem: View {
     }
 
     @ViewBuilder private func updateSection(_ status: GatewayStatusReport) -> some View {
+        if OmniEdition.allowsGatewayMaintenance { fullUpdateSection(status) }
+    }
+
+    @ViewBuilder private func fullUpdateSection(_ status: GatewayStatusReport) -> some View {
         Section {
             updateRows(stacked: typeSize.isAccessibilitySize)
         } header: { HQSectionLabel {
@@ -481,6 +492,10 @@ struct CommandCenterSystem: View {
     }
 
     @ViewBuilder func updateRows(stacked: Bool) -> some View {
+        if OmniEdition.allowsGatewayMaintenance { fullUpdateRows(stacked: stacked) }
+    }
+
+    @ViewBuilder private func fullUpdateRows(stacked: Bool) -> some View {
         let check = model.update
         // [update-flow] An update shows whenever one is out: the sheet says when this gateway can't apply it itself
         // (and what to run instead), rather than the row hiding the button.

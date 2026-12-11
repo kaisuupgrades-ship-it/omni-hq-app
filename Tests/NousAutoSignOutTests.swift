@@ -436,7 +436,7 @@ extension HermesCloudTests {
         }
         #expect(await login.isSignedIn, "an HTML 403 wiped the Portal login")
         #expect(keychain.read()?.refreshToken == "ref-1")
-        #expect(events.value == ["hold:Hermes HQ Portal renewal", "release"])
+        #expect(events.value == ["hold:Omni Portal renewal", "release"])
 
         // 2. HTML 401 wall on /mcp keeps the Portal login intact (doesn't call login.signOut()).
         let client = HermesCloudClient(login: login, session: session)

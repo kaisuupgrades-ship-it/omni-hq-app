@@ -247,14 +247,14 @@ import UIKit
             saveRecord(onQuit: false)
             set(.restarting)
         }
-        step(.install, .active, detail: terminated ? "Installing" : "Closing HQ")
+        step(.install, .active, detail: terminated ? "Installing" : "Closing Omni")
         if !terminated, hasSheets { clearSheets { retry() } }
         // If the app is still here a while later, something (an unsaved window, a sheet) kept it open.
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))
             guard let self, self.phase == .restarting else { return }
             self.stuck = true
-            self.step(.install, .failed, detail: "HQ didn’t close")
+            self.step(.install, .failed, detail: "Omni didn’t close")
             AppLog.note("mac", "updates: the app didn't close for the install")
             self.show()
         }
@@ -307,7 +307,7 @@ import UIKit
             step(.unpack, .done)
             set(.restarting)
             saveRecord(onQuit: false)
-            step(.install, .active, detail: "Closing HQ")
+            step(.install, .active, detail: "Closing Omni")
             let reply = choose
             choose = nil
             Task { @MainActor in
@@ -360,7 +360,7 @@ import UIKit
         restartAsked = true
         saveRecord(onQuit: false)
         set(.restarting)
-        step(.install, .active, detail: "Closing HQ")
+        step(.install, .active, detail: "Closing Omni")
         DiagnosticLog.shared.flush()
         let reply = install
         install = nil
@@ -386,14 +386,14 @@ import UIKit
 
     func tryQuitAgain() {
         stuck = false
-        step(.install, .active, detail: "Closing HQ")
+        step(.install, .active, detail: "Closing Omni")
         let retry = retryQuit
         clearSheets { retry?() }
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))
             guard let self, self.phase == .restarting else { return }
             self.stuck = true
-            self.step(.install, .failed, detail: "HQ didn’t close")
+            self.step(.install, .failed, detail: "Omni didn’t close")
         }
     }
 
@@ -674,11 +674,11 @@ import UIKit
         switch phase {
         case .idle, .checking: "Checking for Updates…"
         case .found: critical ? "Important Update" : "Update Available"
-        case .working: "Updating HQ"
+        case .working: "Updating Omni"
         case .ready: "Ready to Restart"
-        case .restarting: stuck ? "HQ Didn’t Close" : "Restarting…"
+        case .restarting: stuck ? "Omni Didn’t Close" : "Restarting…"
         case .onQuit: "Updates When You Quit"
-        case .upToDate: "HQ Is Up to Date"
+        case .upToDate: "Omni Is Up to Date"
         case .failed(let headline, _): headline
         case .updated: "Updated to \(target ?? "the New Version")"
         case .didntFinish: "The Update Didn’t Finish"
@@ -690,18 +690,18 @@ import UIKit
         case .idle, .checking: "Looking at gethermeshq.com"
         case .found:
             isInfoOnly ? "This update is on the website. Learn More opens it."
-                : staged ? "It’s downloaded. HQ restarts to finish, in about 10 seconds."
-                : [size.map { MacAppUpdateWords.size($0) }, "HQ restarts by itself to finish"].compactMap { $0 }.joined(separator: " · ")
-        case .working: "Keep working meanwhile. You’ll get a few seconds’ warning before HQ restarts."
-        case .ready: "HQ closes and reopens by itself. Chats and drafts stay as they are."
+                : staged ? "It’s downloaded. Omni restarts to finish, in about 10 seconds."
+                : [size.map { MacAppUpdateWords.size($0) }, "Omni restarts by itself to finish"].compactMap { $0 }.joined(separator: " · ")
+        case .working: "Keep working meanwhile. You’ll get a few seconds’ warning before Omni restarts."
+        case .ready: "Omni closes and reopens by itself. Chats and drafts stay as they are."
         case .restarting:
-            stuck ? "Something kept it open. Try again, or quit HQ yourself: the update installs as it closes."
-                : "HQ closes now and opens again by itself in a few seconds."
-        case .onQuit: "\(target ?? "The update") installs the next time you quit HQ."
+            stuck ? "Something kept it open. Try again, or quit Omni yourself: the update installs as it closes."
+                : "Omni closes now and opens again by itself in a few seconds."
+        case .onQuit: "\(target ?? "The update") installs the next time you quit Omni."
         case .upToDate(let line): line
         case .failed(_, let line): line
         case .updated: updatedFrom.map { "From \($0). Everything’s where you left it." } ?? "Everything’s where you left it."
-        case .didntFinish: "HQ is still on \(current). Try again, or download the newest copy from gethermeshq.com."
+        case .didntFinish: "Omni is still on \(current). Try again, or download the newest copy from gethermeshq.com."
         }
     }
 
@@ -742,7 +742,7 @@ import UIKit
         case .download: "Download"
         case .unpack: "Check and Unpack"
         case .install: "Install"
-        case .reopen: "Reopen HQ"
+        case .reopen: "Reopen Omni"
         }
     }
 
@@ -750,7 +750,7 @@ import UIKit
         switch id {
         case .download: nil
         case .unpack: "Its signature is checked first"
-        case .install: "HQ closes for a moment"
+        case .install: "Omni closes for a moment"
         case .reopen: "It opens again by itself"
         }
     }
@@ -800,7 +800,7 @@ import UIKit
             set(.download, .done, "52.8 MB · 9 s", from: 14, to: 5)
             set(.unpack, .done, "3 s", from: 5, to: 2)
             if state == "ready" { countdown = 4 } else {
-                set(.install, state == "stuck" ? .failed : .active, state == "stuck" ? "HQ didn’t close" : "Closing HQ", from: 1)
+                set(.install, state == "stuck" ? .failed : .active, state == "stuck" ? "Omni didn’t close" : "Closing Omni", from: 1)
                 stuck = state == "stuck"
             }
         case "onquit": phase = .onQuit

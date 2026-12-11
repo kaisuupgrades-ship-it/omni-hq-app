@@ -119,7 +119,7 @@ import Testing
         )
         #expect(mac == .none)
         #expect(!WhatsNewGate.supportsReviewScreen(isMac: true))
-        #expect(WhatsNewGate.supportsReviewScreen(isMac: false))
+        #expect(WhatsNewGate.supportsReviewScreen(isMac: false) == WhatsNewGate.reviewAvailable)   // [omni]
 
         let debug = WhatsNewGate.evaluateLaunch(
             releaseID: "1.0.6",
@@ -175,7 +175,7 @@ import Testing
         }
 
         let url = WhatsNewGate.writeReviewURL.absoluteString
-        #expect(url.contains("id6816242629"))
+        #expect(url.contains("id\(WhatsNewGate.appStoreID)"))   // [omni]
         #expect(url.contains("action=write-review"))
     }
 

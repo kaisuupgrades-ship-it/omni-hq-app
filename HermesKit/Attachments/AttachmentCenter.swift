@@ -446,7 +446,7 @@ import UIKit
         let priority: Float = urgent.contains(id) ? URLSessionTask.highPriority : 0.5
         // Kept going when the app leaves the foreground; if iOS ends the time, the upload stops and waits for the next
         // foreground (nothing is lost: spec §6.6).
-        let background = BackgroundTime.begin("HQ attachment upload") { [weak self] in
+        let background = BackgroundTime.begin("Omni attachment upload") { [weak self] in
             guard let self, self.current?.id == id else { return }
             self.pausedForBackground = true
             AppLog.trace("offline", "attachment upload \(AppLog.tag(id)) paused: background time ran out, \(self.queue.count) still waiting")

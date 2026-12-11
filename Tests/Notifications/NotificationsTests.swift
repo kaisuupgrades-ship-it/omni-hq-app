@@ -73,7 +73,7 @@ private func environment(keys: [Data], face: Data? = nil, locked: Bool = false, 
         let content = Vectors.content("approval").mutableCopy() as! UNMutableNotificationContent
         content.categoryIdentifier = NotificationHub.approvalCategory   // even if a plugin put one outside
         let shown = NotificationOpener.process(content, environment: environment(keys: [PushSeal.makeKey()], recorder: recorder))
-        #expect(shown.title == "Hermes HQ" && shown.body == "New notification" && shown.categoryIdentifier.isEmpty)   // the title the add-on sealed it under
+        #expect(shown.title == "Omni" && shown.body == "New notification" && shown.categoryIdentifier.isEmpty)   // the title the add-on sealed it under
         #expect(recorder.outcomes == ["noKey"])
         #expect(!PushPolicy.mayAnswer("approve", delivered: shown.userInfo) && PushPolicy.mayAnswer("deny", delivered: shown.userInfo))
     }
@@ -161,8 +161,8 @@ enum UIImageForTests {
         #expect(NotificationText.shownCommand("Wants to run: git push") == "git push")
         #expect(NotificationText.shownCommand("Ivy needs your approval") == "")
         #expect(PushRegistrar.failureWords(.failed, resolved: false, command: "git push", app: "HQ")
-                == "Your answer to “git push” wasn’t sent. Open HQ to review it.")
-        #expect(PushRegistrar.failureWords(.failed, resolved: false, app: "HQ") == "Couldn’t answer that request. Open HQ to review it.")
+                == "Your answer to “git push” wasn’t sent. Open Omni to review it.")
+        #expect(PushRegistrar.failureWords(.failed, resolved: false, app: "HQ") == "Couldn’t answer that request. Open Omni to review it.")
         #expect(PushRegistrar.failureWords(.stale, resolved: false, command: "ls", app: "HQ") == PushRegistrar.otherGatewayWords)
     }
 
@@ -856,12 +856,12 @@ enum UIImageForTests {
 
 @Suite(.serialized) struct IdentityTests {
     @Test func identityComesFromInfoPlist() {
-        let original = AppIdentity.from(["HQIdentity": "original", "HQKeychainService": "ai.hermes.ios.gateway", "HQSignedOutKey": "dispatch.vault.signedOut",
-                                         "HQAppGroup": "group.com.charlesmcdowell.dispatch", "CFBundleDisplayName": "HQ",
-                                         "CFBundleURLTypes": [["CFBundleURLSchemes": ["hermes"]]]], bundleId: "com.charlesmcdowell.dispatch")
+        let original = AppIdentity.from(["HQIdentity": "original", "HQKeychainService": "co.omniaiagency.hq.gateway", "HQSignedOutKey": "omni.vault.signedOut",
+                                         "HQAppGroup": "group.co.omniaiagency.hq", "CFBundleDisplayName": "Omni",
+                                         "CFBundleURLTypes": [["CFBundleURLSchemes": ["omni"]]]], bundleId: "co.omniaiagency.hq")
         #expect(original == .original && original.canPush)
-        let native = AppIdentity.from(["HQIdentity": "native", "HQAppGroup": ""], bundleId: "com.charlesmcdowell.hermeshq.native")
-        #expect(native.kind == .native && native.appGroup == nil && !native.canPush && native.keychainService == "ai.hermes.hqnative.gateway")
+        let native = AppIdentity.from(["HQIdentity": "native", "HQAppGroup": ""], bundleId: "co.omniaiagency.hq")
+        #expect(native.kind == .native && native.appGroup == nil && !native.canPush && native.keychainService == "co.omniaiagency.hq.gateway")
         #expect(AppIdentity.from([:], bundleId: nil) == .native, "a test host without the keys is native")
         #expect(AppIdentity.current.keychainService == AccountVault.app.service)
     }

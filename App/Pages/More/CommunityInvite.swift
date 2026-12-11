@@ -8,6 +8,8 @@ import UIKit
 
 @MainActor
 enum HQCommunity {
+    /// [omni] The upstream project's Discord is not Omni's support channel.
+    static let omniHidesCommunity = true
     /// The server's permanent invite (never expires; checked 2026-11-23 against Discord's invite API: "Hermes HQ").
     static let discordInvite = URL(string: "https://discord.gg/KP9cDXD6ET")!
     /// Discord's blurple.
@@ -36,6 +38,8 @@ enum HQCommunity {
 
     /// The card's More section. `-HQDebugDiscordCard YES` shows it again for screenshots and tests.
     static func registerMoreCard() {
+        // [omni] The Discord card invites to the upstream Hermes HQ community, not Omni's: Omni doesn't show it.
+        guard !omniHidesCommunity else { return }
         if UserDefaults.standard.bool(forKey: "HQDebugDiscordCard") { cardClosed = false }
         PagesTabs.registerMoreSection(MoreSection(id: sectionID, header: nil) {
             guard !cardClosed else { return [] }

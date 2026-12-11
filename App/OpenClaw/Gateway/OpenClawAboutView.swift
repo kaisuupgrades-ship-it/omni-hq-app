@@ -79,7 +79,7 @@ final class OpenClawAboutModel {
 
     func copyDiagnosticsSummary() {
         var lines: [String] = [
-            "HQ: \(appVersionText)",
+            "Omni: \(appVersionText)",
             "Gateway Host: \(account.baseURL.host ?? account.baseURL.absoluteString)",
         ]
         if let sv = handshake?.serverVersion, !sv.isEmpty { lines.append("Gateway Server Version: \(sv)") }

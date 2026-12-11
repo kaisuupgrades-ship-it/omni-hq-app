@@ -262,7 +262,7 @@ nonisolated enum VoiceSettingsCatalog {
             "Your speech to text, the bot’s reply, then text to speech."
         }
     }
-    static var engineNote: String { "GPT-Live needs an OpenAI key on the bot’s gateway; Grok Live needs the HQ add-on and your Grok login on the computer. If either can’t start, or the connection drops, Talk carries on with Standard. \(DeviceWord.onlyHere)" }
+    static var engineNote: String { "GPT-Live needs an OpenAI key on the bot’s gateway; Grok Live needs the Omni add-on and your Grok login on the computer. If either can’t start, or the connection drops, Talk carries on with Standard. \(DeviceWord.onlyHere)" }
     static let micButtonTitle = "Mic Button"
     static func micButtonChoice(_ mode: MicButtonMode) -> String {
         switch mode {

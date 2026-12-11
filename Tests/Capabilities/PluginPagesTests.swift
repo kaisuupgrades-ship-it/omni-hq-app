@@ -24,7 +24,7 @@ import WebKit
 
     @Test func readsPagesOnly() throws {
         let pages = PluginDashboardPage.read(Data(list.utf8))
-        #expect(pages.map(\.name) == ["memory-wiki", "plain"], "hidden tabs, overrides of a built-in page, pages HQ draws itself (Kanban) and rows without an entry or tab are not pages")
+        #expect(pages.map(\.name) == ["memory-wiki", "plain"], "hidden tabs, overrides of a built-in page, pages Omni draws itself (Kanban) and rows without an entry or tab are not pages")
         let wiki = try #require(pages.first)
         #expect(wiki.label == "Memory Wiki")
         #expect(wiki.tabPath == "/memory-wiki")

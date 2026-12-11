@@ -66,7 +66,7 @@ extension CloudGatewayFlow {
 
 extension CloudCopy {
     static let panelTitle = "Hermes Cloud"
-    static let panelSignInTitle = "Control this agent from HQ"
+    static let panelSignInTitle = "Control this agent from Omni"
     static let panelSignInDetail = "Stop it, restart it, change its size and more, right here. Sign in to Nous Portal once to turn these on."
     static let panelSignIn = "Sign In to Nous Portal"
     static let panelChecking = "Checking Nous…"

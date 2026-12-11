@@ -236,8 +236,8 @@ struct VoiceReportTests {
           03:12:41 session taken by diagnostics
           03:12:44 take ended 3000 ms
         """)
-        let empty = VoiceReport.text(appName: "HQ Native", version: "1", build: "2", device: "d", system: "s", now: now, rows: [], test: nil, events: [], zone: zone)
-        #expect(empty.hasPrefix("HQ Native voice diagnostics\n") && empty.hasSuffix("Recent audio events:\n  None yet."))
+        let empty = VoiceReport.text(appName: "Omni Native", version: "1", build: "2", device: "d", system: "s", now: now, rows: [], test: nil, events: [], zone: zone)
+        #expect(empty.hasPrefix("Omni Native voice diagnostics\n") && empty.hasSuffix("Recent audio events:\n  None yet."))
         #expect(VoiceReport.line(VoiceEvent(at: now, text: "x"), zone: zone) == "03:12:45  x")
     }
 

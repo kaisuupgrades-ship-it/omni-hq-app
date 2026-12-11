@@ -175,7 +175,7 @@ struct TalkBarStateTests {
         let notice = TalkDockState.stoppedNotice(title: "", message: String(format: TalkLoop.meterFailure, "HQ"), detail: nil)
         let text = TalkDockState.copyText(TalkDockState.noticeText(notice),
                                           events: [VoiceEvent(at: at, text: "take ended: no level"), VoiceEvent(at: at, text: "conversation stopped")], zone: zone)
-        #expect(text == "Voice Stopped\nThe microphone isn’t giving a level, so HQ can’t tell when you stop talking.\n"
+        #expect(text == "Voice Stopped\nThe microphone isn’t giving a level, so Omni can’t tell when you stop talking.\n"
                 + "Recent voice events:\n  10:01:01  take ended: no level\n  10:01:01  conversation stopped")
         #expect(TalkDockState.copyText("only", events: []) == "only")
     }

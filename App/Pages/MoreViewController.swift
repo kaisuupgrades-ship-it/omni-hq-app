@@ -501,8 +501,9 @@ final class MoreViewController: UIViewController, UICollectionViewDelegate {
 /// footer, not rows: they open Safari, so they aren't pages for search, the tab bar or the Mac's sidebar.
 final class MoreLinksFooter: UICollectionReusableView {
     static let kind = "more.links"
-    static let website = URL(string: "https://gethermeshq.com")!
-    static let github = URL(string: "https://github.com/mrcharlesiv/hermes-hq-app")!
+    // [omni] Omni's website and Omni's public source (GPL-3.0); the upstream Discord isn't Omni's.
+    static let website = OmniLinks.website
+    static let github = OmniLinks.source
 
     /// A pill's words, its glyph (an SF Symbol, or the app's own Discord mark) and where it goes.
     private struct Link {
@@ -516,7 +517,6 @@ final class MoreLinksFooter: UICollectionReusableView {
     private static let links = [
         Link(title: "Website", symbol: "globe", url: website, id: "more.link.website"),
         Link(title: "GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: github, id: "more.link.github"),
-        Link(title: "Discord", asset: "Platforms/discord", url: HQCommunity.discordInvite, id: "more.link.discord"),
     ]
 
     private let stack = UIStackView()

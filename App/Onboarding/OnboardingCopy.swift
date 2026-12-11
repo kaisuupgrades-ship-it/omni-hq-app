@@ -116,8 +116,8 @@ nonisolated enum OnboardingCopy {
         static let lead = "Chat with your agents, see what they’re working on, and get a ping when they’re done, right from your \(device)."
         static let points: [(symbol: String, title: String, text: String)] = [
             ("desktopcomputer", "Hermes stays on your computer.", "Your agents, chats and files stay there."),
-            (device == "iPad" ? "ipad" : device == "Mac" ? "laptopcomputer" : "iphone", "HQ connects your \(device) to it.", "Set it up once; it takes a few minutes."),
-            ("lock", "Only you can get in.", "HQ never stores your password."),
+            (device == "iPad" ? "ipad" : device == "Mac" ? "laptopcomputer" : "iphone", "Omni connects your \(device) to it.", "Set it up once; it takes a few minutes."),
+            ("lock", "Only you can get in.", "Omni never stores your password."),
         ]
         static let start = "Get Started"
         /// Title case like every other first-run button (UX study #79; the web says "I already have an address").
@@ -131,7 +131,7 @@ nonisolated enum OnboardingCopy {
     /// nobody has to read past choices that aren't theirs. The Hermes Cloud row is `Cloud`'s, drawn by the view.
     enum Start {
         static let heading = "Where is your Hermes?"
-        static let lead = "HQ connects to the Hermes you already use. Pick where yours runs."
+        static let lead = "Omni connects to the Hermes you already use. Pick where yours runs."
         typealias Choice = (id: String, symbol: String, title: String, text: String, step: OnboardingStep)
         static let choices = choices(onMac: DeviceWord.isMac)
         /// [mac] On the Mac, "On this Mac" comes first and goes straight to the form at `localAddress` (no Tailscale, no
@@ -167,7 +167,7 @@ nonisolated enum OnboardingCopy {
 
     enum GetHermes {
         static let heading = "Get Hermes first."
-        static let lead = "Hermes is the AI agent that HQ talks to. There are two ways to get one."
+        static let lead = "Hermes is the AI agent that Omni talks to. There are two ways to get one."
         static let cloudTitle = "Start one on Hermes Cloud"
 /// What it costs, said before the tap. [app-store-review] Guideline 3.1.1: no price in the App Store build.
         static var cloudText: String {
@@ -283,10 +283,10 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
             lead3: "When the setup is done, \(terminal) shows a QR code. It holds \(mac ? "your Mac’s" : "that computer’s") address, so you don’t have to type it.",
             steps3: [
                 "Open the **Camera** app and point it at the QR code on the screen.",
-                "\(DeviceWord.Tap) **Open in HQ**.",
+                "\(DeviceWord.Tap) **Open in Omni**.",
                 "\(DeviceWord.Tap) **Sign in with Nous**, with the same Nous account you used \(mac ? "on your Mac" : "there").",
             ],
-            note3: "\(mac ? (onMac ? "Keep the other Mac on and awake" : "Keep your Mac on and awake") : "Keep that computer on"): HQ can reach Hermes only while it is.")
+            note3: "\(mac ? (onMac ? "Keep the other Mac on and awake" : "Keep your Mac on and awake") : "Keep that computer on"): Omni can reach Hermes only while it is.")
         guard onMac else { return copy }
         // [mac] A Mac has no Camera app to scan with: the address the setup prints under its QR code is the way on,
         // and the button to the form leads.
@@ -364,14 +364,14 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
         /// The first run's quiet line under its cards (beside "Behind Cloudflare Access?").
         static let quiet = "Connect over SSH?"
         static let heading = "Connect over SSH."
-        static let lead = "HQ opens an SSH connection to the computer running Hermes and reaches Hermes through it. There’s nothing to install or set up there: Hermes only has to be running."
+        static let lead = "Omni opens an SSH connection to the computer running Hermes and reaches Hermes through it. There’s nothing to install or set up there: Hermes only has to be running."
         static let hostLabel = "Computer"
         static let hostPlaceholder = "server.example.com"
         static let userLabel = "User Name"
         static let userPlaceholder = "The name you SSH in with"
         static let passwordLabel = "Password"
         static let passwordPlaceholder = "Only needed the first time"
-        static let passwordNote = "HQ signs in with it once and adds this \(device)’s own key on that computer, so it never needs the password again. The password isn’t saved."
+        static let passwordNote = "Omni signs in with it once and adds this \(device)’s own key on that computer, so it never needs the password again. The password isn’t saved."
         static let keyTitle = "Add this \(device)’s key yourself instead"
         static let keyLead = "Add this line to the file ~/.ssh/authorized_keys on that computer, then leave the password empty."
         static let copyKey = "Copy Key"
@@ -387,7 +387,7 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
         static let connect = "Connect"
         static let checking = "Checking…"
         static let connecting = "Connecting…"
-        static let footnote = "Hermes has to be running on that computer: start it there with `hermes serve`. Keep that computer on, as HQ reaches Hermes only while it is."
+        static let footnote = "Hermes has to be running on that computer: start it there with `hermes serve`. Keep that computer on, as Omni reaches Hermes only while it is."
         static let trustTitle = "Connect to This Computer?"
         /// Shown once per computer, before anything but the handshake is sent to it.
         static func trustMessage(host: String, kind: String, fingerprint: String) -> String {

@@ -2012,7 +2012,7 @@ private struct OpenClawLiveSessionsList: View {
                     ForEach(model.terminals) { row in sessionRow(row) }
                 }
             }
-            OCHint("Attaching to a session someone else has open detaches their view. HQ asks first.")
+            OCHint("Attaching to a session someone else has open detaches their view. Omni asks first.")
         }
         .confirmationDialog(
             "Take over terminal \"\(takeover?.title ?? "")\"?",
@@ -2174,7 +2174,7 @@ private struct OpenClawLiveDesktopTab: View {
                 .disabled(model.busy)
                 .accessibilityLabel("Release desktop session")
         }
-        OCHint("The desktop is released when you leave this page or put HQ in the background.")
+        OCHint("The desktop is released when you leave this page or put Omni in the background.")
             .frame(maxWidth: .infinity, alignment: .center)
             .multilineTextAlignment(.center)
     }
@@ -2283,7 +2283,7 @@ private struct OpenClawLiveDesktopTab: View {
     @ViewBuilder private var picture: some View {
         if connected {
             OCEmpty("Desktop session open",
-                    message: "The gateway is holding this desktop for you. HQ does not draw the screen yet; the session's details are below.",
+                    message: "The gateway is holding this desktop for you. Omni does not draw the screen yet; the session's details are below.",
                     systemImage: "display")
                 .frame(maxWidth: .infinity, minHeight: wide ? dp(320) : nil)
                 .ocCardBack()

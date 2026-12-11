@@ -137,7 +137,7 @@ nonisolated enum SignInCopy {
         "keychain-unavailable": "\(device) couldn’t open your saved sign-in. Try again.",
         "gateway-error": "Couldn’t sign in. Check the Hermes address and try again.",
         "tailscale-off": "Turn on Tailscale to reach your Hermes, then try again.",
-        "gateway-outdated": "\(HostWord.sentence) runs a version of Hermes that’s too old for HQ. Update Hermes on it, then try again.",
+        "gateway-outdated": "\(HostWord.sentence) runs a version of Hermes that’s too old for Omni. Update Hermes on it, then try again.",
         "host-rejected": "Hermes doesn’t accept connections at this address yet. On the computer running Hermes, set HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env to this exact address, restart the Hermes dashboard, then try again.",
         "nous-unavailable": "This Hermes doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below.",
         "nous-cancelled": "",
@@ -212,7 +212,7 @@ nonisolated enum SignInCopy {
         static let addressLabel = "OpenClaw Address"
         static var addressPlaceholder: String { DeviceWord.isMac ? "ws://127.0.0.1:18789" : "wss://my-mac.tail1234.ts.net" }
         static let subtitle = "Scan a QR code, paste a setup code from /pair qr, or connect manually."
-        static let footnote = "Hermes HQ signs each OpenClaw connection with an Ed25519 key stored in the \(DeviceWord.system) Keychain."
+        static let footnote = "Omni signs each OpenClaw connection with an Ed25519 key stored in the \(DeviceWord.system) Keychain."
         static let howToPairTitle = "How to pair"
         static let pairChatLead = "In your OpenClaw chat, run:"
         static let pairChatCommand = "/pair qr"
@@ -240,7 +240,7 @@ nonisolated enum SignInCopy {
         static var pairingTitle: String { "Pairing Approval" }
         static var pairingBody: String { "Approve this \(DeviceWord.name) on your OpenClaw gateway using either command:" }
         static let pairingChatCommand = "/pair approve"
-        static let pairingAutoNote = "Hermes HQ checks automatically when you return to the app."
+        static let pairingAutoNote = "Omni checks automatically when you return to the app."
         static let pairingConfirm = "Resume After Approval"
         static let scanAgain = "Scan QR Code Again"
         static func approveCommand(requestId: String?) -> String {
@@ -261,7 +261,7 @@ nonisolated enum SignInCopy {
     enum OwnLogin {
         static let subtitleOnly = "This Hermes uses its own sign-in page. Use the account it was set up with."
         static let subtitleBoth = "This Hermes has its own sign-in page, and a username and password."
-        static let footnote = "You sign in on your own sign-in page, in a secure sheet; HQ never sees that password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
+        static let footnote = "You sign in on your own sign-in page, in a secure sheet; Omni never sees that password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
         static let messages: [String: String] = [
             "nous-failed": "The sign-in didn’t finish. Try again.",
             "not-owner": "This account isn’t allowed in. Sign in with the one this Hermes was set up for.",
@@ -302,8 +302,8 @@ nonisolated enum SignInCopy {
 
     static func footnote(_ ways: SignInWays?) -> String {
         ways == .nous
-            ? "Nous handles the sign-in in a secure sheet; HQ never sees your Nous password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
-            : "HQ keeps your session in \(DeviceWord.system) Keychain to reconnect. Your password is never stored."
+            ? "Nous handles the sign-in in a secure sheet; Omni never sees your Nous password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
+            : "Omni keeps your session in \(DeviceWord.system) Keychain to reconnect. Your password is never stored."
     }
 }
 

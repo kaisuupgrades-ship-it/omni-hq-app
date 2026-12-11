@@ -145,7 +145,7 @@ import UIKit
         for document in settings { document.checkNow() }
         let hasSyncPending = sync?.hasPending == true
         guard hasSyncPending || uiPrefs != nil else { return }
-        let time = BackgroundTime.begin("Hermes HQ sync")
+        let time = BackgroundTime.begin("Omni sync")
         let syncRef = sync
         let uiPrefsRef = uiPrefs
         Task { @MainActor in

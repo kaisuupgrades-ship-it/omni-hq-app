@@ -160,7 +160,7 @@ struct FeelAndTrustTests {
 
     @Test func notificationOpenerPreservesOpenedContentOnExpiry() {
         let sealed = UNMutableNotificationContent()
-        sealed.title = "Hermes HQ"
+        sealed.title = "Omni"
         sealed.body = "New notification"
         sealed.categoryIdentifier = NotificationHub.approvalCategory
         sealed.userInfo = ["seal": ["v": 1]]

@@ -13,9 +13,9 @@ nonisolated enum TileChats {
     /// How TileMaker's asks begin (`TileMaker.prompt`, `changePrompt`, `rolledBackPrompt`): a chat whose first message
     /// starts with one was made for a tile. Kept to their first words, which fit the gateway's 60-character preview.
     static let openings = [
-        "Make me a live tile for my Hermes HQ Dashboard",
-        "Change my Hermes HQ Dashboard tile",
-        "I rolled my Hermes HQ tile",
+        "Make me a live tile for my Omni Dashboard",
+        "Change my Omni Dashboard tile",
+        "I rolled my Omni tile",
     ]
 
     /// A chat's first message (the gateway's `preview`) is one of the app's asks for a tile.

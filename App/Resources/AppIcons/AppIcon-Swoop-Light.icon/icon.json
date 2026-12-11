@@ -2,13 +2,7 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "srgb:1.00000,0.95294,0.83922,1.00000"
-      }
-    },
-    {
-      "appearance": "dark",
-      "value": {
-        "solid": "srgb:1.00000,0.95294,0.83922,1.00000"
+        "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
       }
     }
   ],
@@ -18,18 +12,14 @@
         {
           "image-name-specializations": [
             {
-              "value": "swoop-light.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "swoop-light.svg"
+              "value": "omni-light.svg"
             },
             {
               "appearance": "tinted",
-              "value": "swoop-tinted.svg"
+              "value": "omni-dark.svg"
             }
           ],
-          "name": "Swoop",
+          "name": "Omni",
           "glass-specializations": [
             {
               "value": false

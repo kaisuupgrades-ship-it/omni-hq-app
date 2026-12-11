@@ -99,8 +99,8 @@ private enum Ported {
                "0.9.42 and 0.9.43 (a login or code card can name another site's tab left open) is offered the update")
         expect(!PushPolicy.current(["seal": true, "replies": "watcher", "ownChats": true, "quietStandIns": true, "desktopOpens": true, "askCards": true, "pagePreviews": true, "warmup": true, "desktopForward": true, "gatewayLogins": true, "namedSites": true, "deviceAccess": true, "deviceAccessKinds": true, "liveSteps": true, "liveEnds": true, "liveQuick": true, "terminal": true, "tasks": true, "pluginVersion": "0.9.44"]),
                "0.9.44 (the daily Task ideas run is turned away on a newer Hermes) is offered the update")
-        expect((cases.first?["outer"] as? [String: Any]).flatMap { ($0["aps"] as? [String: Any])?["alert"] as? [String: String] } == ["title": "Hermes HQ", "body": "New notification"],
-               "a sealed alert the phone can't open says Hermes HQ")
+        expect((cases.first?["outer"] as? [String: Any]).flatMap { ($0["aps"] as? [String: Any])?["alert"] as? [String: String] } == ["title": "Omni", "body": "New notification"],
+               "a sealed alert the phone can't open says Omni")
         expect(PushPolicy.routes(preferring: nil) == ["/api/plugins/hermes-hq-push", "/api/plugins/dispatch-push"]
                && PushPolicy.routes(preferring: PushPolicy.route) == PushPolicy.routes(preferring: nil)
                && PushPolicy.routes(preferring: "/api/plugins/dispatch-push") == ["/api/plugins/dispatch-push", "/api/plugins/hermes-hq-push"],
@@ -345,7 +345,7 @@ private enum Ported {
         expect(P.notification(kind: "credits", who: nil, text: nil, title: "Credits", body: "Credits restored.").body == "Credits restored.", "credits keep their notice")
         // A plugin's and a credits notice's text is masked too, and Show Previews off keeps only the title.
         expect(P.notification(kind: "plugin", who: nil, text: nil, title: "Deploy", body: "export DB_PASSWORD=Summer2024!") == NotificationCopy(title: "Deploy", body: "export DB_PASSWORD=••••"), "plugin text is masked")
-        expect(P.notification(kind: "plugin", who: nil, text: nil, title: "Index", body: "3 private intents", previews: false) == NotificationCopy(title: "Index", body: "Open HQ to see what’s new"), "plugin with previews off: its title only")
+        expect(P.notification(kind: "plugin", who: nil, text: nil, title: "Index", body: "3 private intents", previews: false) == NotificationCopy(title: "Index", body: "Open Omni to see what’s new"), "plugin with previews off: its title only")
         expect(P.notification(kind: "credits", who: nil, text: nil, title: "Credits", body: "$40 left on card 4242", previews: false).body == "Your credit balance changed", "credits with previews off")
         expect(P.notification(kind: "turnDone", who: NotificationWho(sender: String(repeating: "y", count: 200), bot: true), text: "x").title.count == 60, "sender is bounded")
         expect(P.notification(kind: "turnDone", who: NotificationWho(sender: "Ivy", chat: "Deploy with sk-proj-4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c", bot: true), text: "x").subtitle == "Deploy with ••••", "chat titles are masked too")

@@ -773,7 +773,7 @@ import UserNotifications
                 if kind == .cloud { return Self.cloudUnchanged(name: name, version: version) }
                 return note ?? "The update finished, but \(name) still reports the same version."
             case .unconfirmed:
-                return kind == .cloud ? "Nous restarted \(name), but HQ couldn’t read its Hermes version, so it can’t say whether it changed."
+                return kind == .cloud ? "Nous restarted \(name), but Omni couldn’t read its Hermes version, so it can’t say whether it changed."
                     : "The update finished, but \(name) didn’t answer with its version. Check Status & Maintenance in a minute."
             case .failed(let reason): return reason
             }

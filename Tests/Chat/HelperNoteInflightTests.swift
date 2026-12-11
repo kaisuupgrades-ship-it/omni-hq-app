@@ -125,8 +125,8 @@ struct HelperNoteInflightTests {
     @Test func photoResumeUsesTheSameCleanTextAsHistory() throws {
         for caption in [AttachmentSender.defaultQuestion, "Look at this"] {
             for note in [
-                "(Hermes HQ: for websites use your own browser tools. Sign in yourself.)",
-                "(Hermes HQ: if you use your browser and meet a sign-in, sign in yourself: browser_vault fill a saved login.)",
+                "(Omni: for websites use your own browser tools. Sign in yourself.)",
+                "(Omni: if you use your browser and meet a sign-in, sign in yourself: browser_vault fill a saved login.)",
             ] {
                 let h = try ChatHarness()
                 let s = h.make()

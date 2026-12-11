@@ -10,7 +10,7 @@ struct SessionStripTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     func bot(working: Bool = false, unread: Bool = false, canonical: String? = "bc") -> Bot {
-        Bot(id: "hermes-hq", name: "Hermes HQ", role: nil, preview: nil, lastActive: now, isWorking: working, unread: unread,
+        Bot(id: "hermes-hq", name: "Omni", role: nil, preview: nil, lastActive: now, isWorking: working, unread: unread,
             pinned: false, pinOrder: nil, sectionName: nil, hidden: false, canonicalSessionId: canonical, head: nil)
     }
 
@@ -32,7 +32,7 @@ struct SessionStripTests {
     func order() {
         let shown = entries([chat("old", ago: 3600), chat("new", ago: 60), chat("mid", ago: 600)], current: "mid")
         #expect(shown.map(\.id) == ["bc", "new", "mid", "old"])
-        #expect(shown[0].isBotChat && shown[0].title == "Hermes HQ")
+        #expect(shown[0].isBotChat && shown[0].title == "Omni")
         #expect(shown.filter(\.current).map(\.id) == ["mid"])
     }
 
@@ -175,7 +175,7 @@ struct SessionStripTests {
 
     @Test("The Mac strip draws whenever the bot has other chats or live tabs, or on a child session so Bot Chat stays reachable")
     func macDrawsStripRules() {
-        let botEntry = SessionStripEntry(id: "bc", title: "Hermes HQ", isBotChat: true, working: false, unread: false, current: true)
+        let botEntry = SessionStripEntry(id: "bc", title: "Omni", isBotChat: true, working: false, unread: false, current: true)
         let session = SessionStripEntry(id: "a", title: "Chat a", isBotChat: false, working: false, unread: false, current: false)
         #expect(!SessionStripRules.macDrawsStrip(bot: botEntry, sessions: [], otherCount: 0, onBotChat: true))
         #expect(SessionStripRules.macDrawsStrip(bot: botEntry, sessions: [], otherCount: 2, onBotChat: true))

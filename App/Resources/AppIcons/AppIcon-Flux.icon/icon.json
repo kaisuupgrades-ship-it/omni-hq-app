@@ -2,14 +2,12 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "srgb:0.90588,0.92941,0.95686,1.00000"
+        "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
       }
     },
     {
       "appearance": "dark",
-      "value": {
-        "solid": "srgb:0.06275,0.08235,0.11765,1.00000"
-      }
+      "value": "system-dark"
     }
   ],
   "groups": [
@@ -18,18 +16,18 @@
         {
           "image-name-specializations": [
             {
-              "value": "flux-light.svg"
+              "value": "omni-light.svg"
             },
             {
               "appearance": "dark",
-              "value": "flux-dark.svg"
+              "value": "omni-dark.svg"
             },
             {
               "appearance": "tinted",
-              "value": "flux-tinted.svg"
+              "value": "omni-dark.svg"
             }
           ],
-          "name": "Flux",
+          "name": "Omni",
           "glass-specializations": [
             {
               "value": false

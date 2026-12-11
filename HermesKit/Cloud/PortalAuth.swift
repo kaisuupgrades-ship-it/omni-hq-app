@@ -320,7 +320,7 @@ actor PortalLogin {
         if let renewal { return try await renewal.value.accessToken }
         let auth = self.auth, keychain = self.keychain, hold = self.hold
         let task = Task<PortalCredentials, Error> {
-            let release = await hold("Hermes HQ Portal renewal")
+            let release = await hold("Omni Portal renewal")
             do {
                 let renewed = try await auth.renew(saved)
                 // Signed out or replaced by a new sign-in meanwhile: this rotation is not the login any more.

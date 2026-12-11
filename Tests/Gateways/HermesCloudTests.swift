@@ -389,7 +389,7 @@ nonisolated final class PortalStub: URLProtocol, @unchecked Sendable {
         #expect(CloudCopy.priceChange(from: CloudPrices.size("pro"), to: CloudPrices.size("standard")) == "Saves about $0.48 a day: $0.60 instead of $1.08.")
         #expect(CloudCopy.priceChange(from: nil, to: CloudPrices.size("pro")) == nil)
         #expect(CloudCopy.stopDetail(CloudPrices.size("pro")) == "Saves about $0.95 a day. Everything on it is kept.")
-        #expect(CloudCopy.stopMessage("A", size: CloudPrices.size("pro"), current: true).contains("HQ is using it now"))
+        #expect(CloudCopy.stopMessage("A", size: CloudPrices.size("pro"), current: true).contains("Omni is using it now"))
         #expect(CloudCopy.spendLine(CloudSpend(toDate: 3.24, monthly: 32.7)) == "$3.24 so far · about $33 a month")
         #expect(CloudCopy.spendLine(nil) == nil)
         let stopped = CloudAgent(id: "a", name: "Night Shift", status: "stopped", dashboardURL: nil, gatewayState: "down")

@@ -840,7 +840,7 @@ final class PagesTabs {
                 self.jobsStore?.appDidEnterBackground()
                 self.madeKanban?.appDidEnterBackground()
                 self.madeArtifacts?.index.save()
-                let task = BackgroundTime.begin("Hermes HQ pages cache")   // [diagnostics] §14: always ends
+                let task = BackgroundTime.begin("Omni pages cache")   // [diagnostics] §14: always ends
                 DispatchQueue.global(qos: .utility).async {
                     PagesCache.flush()
                     DispatchQueue.main.async { task.end() }
@@ -870,7 +870,7 @@ final class PagesTabs {
         madeKanban?.reset()
         madeArtifacts?.reset()
         TasksHub.signedOut()   // [tasks]
-        TileWidgetWriter.shared.signedOut()   // [tile-widgets] the widgets say "Open Hermes HQ"; every picture goes
+        TileWidgetWriter.shared.signedOut()   // [tile-widgets] the widgets say "Open Omni"; every picture goes
         TasksWidgetWriter.shared.signedOutAsync()   // [tasks-widget] and no task stays where the widget reads
         if let account { Self.forgetDefaults(account) }
     }

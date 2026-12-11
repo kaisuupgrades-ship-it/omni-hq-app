@@ -86,7 +86,7 @@ nonisolated enum Hydration {
         pattern: #"^(?:\[(?:screenshot(?: detail=(?:low|high|auto))?|image)\]|data:image/[A-Za-z0-9.+-]+;base64,[A-Za-z0-9+/=]{64,})"#)
 
     private static func mayHaveTurnContext(_ text: String) -> Bool {
-        text.contains("(Hermes HQ: ")
+        text.contains("(Omni: ")
             || text.contains("[Proactivity")
             || text.contains("[Hermes HQ ")
             || text.contains("[System: This conversation is now being answered on a different interface: ")

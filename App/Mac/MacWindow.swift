@@ -10,7 +10,7 @@ nonisolated(unsafe) private var pageBarKey: UInt8 = 0
 nonisolated(unsafe) private var pageBarWatchKey: UInt8 = 0
 
 @MainActor enum MacWindow {
-    static let supportPage = URL(string: "https://gethermeshq.com/support")!
+    static let supportPage = OmniLinks.support   // [omni]
     static let support = #selector(AppDelegate.hqOpenSupport(_:))
 
     /// No title text over the app's own bars (each pane already says where you are) and no toolbar row. The window
@@ -181,7 +181,7 @@ nonisolated(unsafe) private var pageBarWatchKey: UInt8 = 0
         for menu: UIMenu.Identifier in [.file, .edit] {
             builder.replaceChildren(ofMenu: menu) { children in children.filter { ($0 as? UIMenu)?.children.isEmpty != true } }
         }
-        builder.replaceChildren(ofMenu: .help) { _ in [UICommand(title: "HQ Support", action: support)] }
+        builder.replaceChildren(ofMenu: .help) { _ in [UICommand(title: "Omni Support", action: support)] }
     }
 
     /// A page that leaves its bar to the system (Settings and its pages, Bot Profiles, Status & Maintenance…): on the iPad

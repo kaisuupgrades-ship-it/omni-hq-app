@@ -88,7 +88,7 @@ struct TalkDockStateTests {
     func paused() {
         let cases: [(TalkPauseCause, String)] = [
             (.interrupted, "A call or Siri took the microphone. Your chat with Ivy is saved."),
-            (.background, "Voice stops when HQ leaves the screen. Your chat with Ivy is saved."),
+            (.background, "Voice stops when Omni leaves the screen. Your chat with Ivy is saved."),
             (.silence, "Paused after 2 minutes of silence. Your chat with Ivy is saved."),
             (.routeLost, "The headset or microphone disconnected. Your chat with Ivy is saved."),
         ]
@@ -109,11 +109,11 @@ struct TalkDockStateTests {
         #expect(notice.title == "Microphone failed" && notice.message == "Could not start microphone recording." && notice.action == .tryAgain)
         notice = TalkDockState.stoppedNotice(title: "Microphone failed", message: "Microphone failed.")
         #expect(notice.message == "Microphone failed.", "a message that is only the title stays whole")
-        notice = TalkDockState.stoppedNotice(title: "", message: "HQ can’t use the microphone. Allow Microphone for HQ in iOS Settings.")
+        notice = TalkDockState.stoppedNotice(title: "", message: "Omni can’t use the microphone. Allow Microphone for Omni in iOS Settings.")
         #expect(notice.title == "Voice Stopped" && notice.action == .openSettings && notice.action.title == "Open Settings")
         notice = TalkDockState.stoppedNotice(title: "Voice Stopped", message: "Something", detail: "Microphone access is off")
         #expect(notice.action == .openSettings)
-        #expect(TalkDockState.stoppedNotice(title: "", message: "The microphone isn’t giving a level, so HQ can’t tell when you stop talking.").action == .tryAgain)
+        #expect(TalkDockState.stoppedNotice(title: "", message: "The microphone isn’t giving a level, so Omni can’t tell when you stop talking.").action == .tryAgain)
     }
 
     @Test("noticeText: title, message, detail, one per line")

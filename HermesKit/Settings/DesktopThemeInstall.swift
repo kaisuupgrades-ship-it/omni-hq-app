@@ -79,7 +79,7 @@ nonisolated enum DesktopThemeInstall {
         }
     }
 
-    static let addedNote = "Added. In the desktop app, open Settings › Appearance › Theme and pick Hermes HQ or Nous High Contrast."
+    static let addedNote = "Added. In the desktop app, open Settings › Appearance › Theme and pick Omni or Nous High Contrast."
     // UX study #60: one short sentence each; the install steps show once the link is copied, or with the link if copying fails.
     static let elsewhereNote = "Hermes app on another computer? Copy the link to add the themes there."
     static let copiedNote = "Copied. In that Hermes app’s Settings, open Plugins › Manage plugins › Install from Git and paste the link."
@@ -88,7 +88,7 @@ nonisolated enum DesktopThemeInstall {
     /// `targets[0].title` is the computer's name on this phone (its address only when it has no name).
     static func description(targets: [GatewayAccountRow]) -> String {
         let place = targets.count == 1 ? " on \(targets[0].title)" : ""
-        return "Adds two themes to the Hermes desktop app\(place): Hermes HQ, this app’s look, and Nous High Contrast."
+        return "Adds two themes to the Hermes desktop app\(place): Omni, this app’s look, and Nous High Contrast."
     }
 
     /// Saved computers this phone is signed in to: the one in use first, then the saved order

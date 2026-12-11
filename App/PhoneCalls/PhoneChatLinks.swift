@@ -15,7 +15,7 @@ import UIKit
 // MARK: - The result message (item 9)
 
 nonisolated struct PhoneResultMessage: Equatable, Sendable {
-    static let header = "Phone call result (sent by Hermes HQ, not typed by the person)"
+    static let header = "Phone call result (sent by Omni, not typed by the person)"
     /// About this many characters of transcript; the end is kept.
     static let transcriptLimit = 6000
     static let cutMark = "[the start of the transcript was cut]"
@@ -207,7 +207,7 @@ nonisolated enum PhoneChatNote {
     /// The note, with the app's own link scheme. Tells the agent to pass full context in `goal`, include `&self=1`
     /// when calling the user themselves, and craft a warm `&greeting=` spoken right on pickup.
     static func text(scheme: String = AppIdentity.current.urlScheme) -> String {
-        "(Hermes HQ: this person can place AI phone calls from the app. The voice assistant on the phone cannot see your "
+        "(Omni: this person can place AI phone calls from the app. The voice assistant on the phone cannot see your "
             + "full chat history or memory, so pack every needed detail into goal. To propose a call, put a markdown link "
             + "on its own line in your reply: [Call +12125550142](\(scheme)://phone-call?to=%2B12125550142&name="
             + "<URL-encoded person or place name>&goal=<URL-encoded full context and instructions in plain words>"
@@ -222,7 +222,7 @@ nonisolated enum PhoneChatNote {
 
     /// Older note shapes kept only for stripping historical user bubbles cleanly.
     static func legacyRound1Text(scheme: String = AppIdentity.current.urlScheme) -> String {
-        "(Hermes HQ: this person can place AI phone calls from the app. The voice assistant on the phone cannot see this "
+        "(Omni: this person can place AI phone calls from the app. The voice assistant on the phone cannot see this "
             + "chat history or memory, so pack every needed detail into goal. To propose a call, put a markdown link on "
             + "its own line in your reply: [Call +12125550142](\(scheme)://phone-call?to=%2B12125550142&name="
             + "<URL-encoded person or place name>&goal=<URL-encoded full context and instructions in plain words>). "
@@ -235,7 +235,7 @@ nonisolated enum PhoneChatNote {
     }
 
     static func legacyText(scheme: String = AppIdentity.current.urlScheme, includesName: Bool = true) -> String {
-        "(Hermes HQ: this person can place AI phone calls from the app. To propose one, put a markdown link on its own "
+        "(Omni: this person can place AI phone calls from the app. To propose one, put a markdown link on its own "
             + "line in your reply: [Call +12125550142](\(scheme)://phone-call?to=%2B12125550142&goal=<URL-encoded goal in "
             + "plain words>). Use the full number with + and country code. "
             + (includesName ? "Optional &name=<URL-encoded person or place name>. " : "")
@@ -568,7 +568,7 @@ nonisolated enum PhoneAlert: Equatable, Sendable {
             content.interruptionLevel = .timeSensitive
         case let .stillGoing(account, session, profile, call):
             content.title = "Phone Call"
-            content.body = "Your call is still going. Open HQ to follow it and answer questions."
+            content.body = "Your call is still going. Open Omni to follow it and answer questions."
             content.userInfo = [alertKey: call, "account": account, "session": session, "profile": profile ?? ""]
         }
         return content

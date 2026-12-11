@@ -1,52 +1,103 @@
+# [omni] Builds Omni for the iOS Simulator (no signing) on GitHub's hosted Xcode 27 runner and runs the unit tests.
+# The default edition is the client edition (OMNI_CLIENT_EDITION); run it by hand with edition=full for the operator build.
 name: Build and test
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Omni edition to build (client = what clients get)"
+        type: choice
+        options: [client, full]
+        default: client
+      tests:
+        description: "Unit tests to run: all, omni (Omni's own suite only) or none"
+        type: choice
+        options: [all, omni, none]
+        default: all
 permissions:
   contents: read
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+env:
+  OMNI_EDITION: ${{ inputs.edition || 'client' }}
+  OMNI_TESTS: ${{ inputs.tests || 'all' }}
 jobs:
   ios:
-    runs-on: macos-26
-    timeout-minutes: 90
+    # The app needs Xcode 27.2 (README). GitHub's `xcode-27` image has it (macOS 27, arm64); `macos-26` stops at 26.x.
+    runs-on: xcode-27
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
-      - name: Pick Xcode 27 or newer
+      - name: Pick Xcode 27.2 (or the newest 27.x)
         run: |
           ls -d /Applications/Xcode*.app
-          # The app needs Xcode 27.2 or later (README). Until GitHub's runners have it, skip with a notice.
-          XCODE=$(ls -d /Applications/Xcode_2[7-9]*.app /Applications/Xcode_[3-9][0-9]*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$XCODE" ]; then
-            echo "::notice::No Xcode 27 or later on this runner yet; build and tests skipped."
-            echo "SKIP=1" >> "$GITHUB_ENV"
-          else
-            echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
-            echo "Using $XCODE"
-          fi
+          XCODE=/Applications/Xcode_27.2.app
+          [ -d "$XCODE" ] || XCODE=$(ls -d /Applications/Xcode_2[7-9]*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "::error::No Xcode 27 or later on this runner"; exit 1; }
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$XCODE/Contents/Developer xcodebuild -version
       - name: Generate the project
-        if: env.SKIP != '1'
         run: |
-          brew install xcodegen
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
           xcodegen generate
       - name: Pick a simulator
-        if: env.SKIP != '1'
         run: |
           SIM=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r in sorted(d, reverse=True) if "iOS" in r for x in d[r] if x["name"].startswith("iPhone")))')
           echo "SIM=$SIM" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$SIM"
-      - name: Build
-        if: env.SKIP != '1'
+      - name: Build (${{ env.OMNI_EDITION }} edition)
         run: |
           set -o pipefail
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -destination "platform=iOS Simulator,id=$SIM" \
-            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build-for-testing -quiet 2>&1 | grep -v '^note:' | tail -200
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO OMNI_EDITION=$OMNI_EDITION build-for-testing -quiet 2>&1 \
+            | grep -v '^note:' | tail -300
+      - name: Check the built app is Omni's
+        run: |
+          APP=build/dd/Build/Products/Debug-iphonesimulator/HermesHQNative.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = co.omniaiagency.hq
       - name: Unit tests
-        if: env.SKIP != '1'
+        if: env.OMNI_TESTS != 'none'
         run: |
           set -o pipefail
+          ONLY=HermesHQNativeTests
+          [ "$OMNI_TESTS" = omni ] && ONLY=HermesHQNativeTests/OmniEditionTests
+          SKIPS=()
+          # Upstream suites that are known not to hold for the Omni fork are listed in .github/omni-test-skips.txt.
+          if [ "$OMNI_TESTS" = all ] && [ -f .github/omni-test-skips.txt ]; then
+            while read -r t; do [[ -z $t || $t == \#* ]] || SKIPS+=("-skip-testing:HermesHQNativeTests/$t"); done < .github/omni-test-skips.txt
+          fi
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -destination "platform=iOS Simulator,id=$SIM" \
-            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO -only-testing:HermesHQNativeTests test-without-building \
-            -quiet 2>&1 | grep -v '^note:' | tail -200
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO OMNI_EDITION=$OMNI_EDITION -only-testing:$ONLY "${SKIPS[@]}" \
+            -resultBundlePath build/tests.xcresult test-without-building -quiet 2>&1 | grep -v '^note:' | tail -400
+      - name: Failed tests
+        if: failure()
+        run: |
+          [ -d build/tests.xcresult ] || exit 0
+          xcrun xcresulttool get test-results tests --path build/tests.xcresult --format json > build/tests.json 2>/dev/null || true
+          python3 - <<'EOF' || true
+          import json
+          d = json.load(open('build/tests.json'))
+          out = []
+          def walk(n, path):
+              p = path + [n.get('name', '')]
+              if n.get('nodeType') == 'Test Case' and n.get('result') == 'Failed':
+                  out.append('/'.join(p[-2:]))
+              for c in n.get('children', []) or []: walk(c, p)
+          for n in d.get('testNodes', []): walk(n, [])
+          print(len(out), 'failed'); print('\n'.join(sorted(set(out))))
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: |
+            build/tests.xcresult
+            build/tests.json
+          retention-days: 7

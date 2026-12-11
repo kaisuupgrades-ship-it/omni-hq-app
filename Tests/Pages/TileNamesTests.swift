@@ -152,7 +152,7 @@ struct TileNamesTests {
 
     @Test func aChangeKeepsTheTile() {
         let prompt = TileMaker.changePrompt(path: "/home/h/dashboards/revenue.html", what: "make it a bar chart")
-        #expect(prompt.hasPrefix("Change my Hermes HQ Dashboard tile /home/h/dashboards/revenue.html: make it a bar chart"))
+        #expect(prompt.hasPrefix("Change my Omni Dashboard tile /home/h/dashboards/revenue.html: make it a bar chart"))
         #expect(prompt.contains("hq-tile-job"))
         #expect(TileMaker.pagePath(in: prompt) == "/home/h/dashboards/revenue.html")
     }

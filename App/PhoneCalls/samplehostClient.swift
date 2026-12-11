@@ -446,8 +446,8 @@ nonisolated enum PhoneLimits {
     /// Default webhook URL for a Voice API (Call Control) application created by Hermes HQ. Never resolves (RFC 2606
     /// `.invalid`), so call events stay in samplehost and are read directly with `GET /v2/call_events`.
     static let voiceWebhookURL = "https://voice-events.invalid/hermes-hq"
-    static let voiceAppName = "Hermes HQ Voice"
-    static let voiceProfileName = "Hermes HQ Outbound"
+    static let voiceAppName = "Omni Voice"
+    static let voiceProfileName = "Omni Outbound"
 }
 
 /// The ask_owner tool and the per-call instructions.
@@ -463,7 +463,7 @@ nonisolated enum PhoneAskOwner {
     static let name = "ask_owner"
     static let answerPrefix = "The owner answered"
     /// The assistant the app makes for an account that has none (Settings > Phone Calls > Create Assistant).
-    static let assistantName = "Hermes HQ Caller"
+    static let assistantName = "Omni Caller"
     /// Its stored instructions; every call replaces them with `instructions(purpose:)`.
     static let baseInstructions = "You are a polite voice assistant placing short phone calls on behalf of the owner of this "
         + "account. Each call gives you its purpose. Be honest that you are an AI assistant if asked."

@@ -460,7 +460,7 @@ struct ChatSections: View {
                 .accessibilityIdentifier("settings.tips")
                 .revealRow(ChatSettingsRows.tips, revealed)
                 #if targetEnvironment(macCatalyst)
-                let shareHelp = "To send files, links and text to a bot from other apps' Share menus, switch on HQ in System Settings › General › Login Items & Extensions › Sharing."
+                let shareHelp = "To send files, links and text to a bot from other apps' Share menus, switch on Omni in System Settings › General › Login Items & Extensions › Sharing."
                 HStack(spacing: dp(12)) {
                     SettingsRowLabel(title: "Share Menu", systemImage: "square.and.arrow.up")
                     Spacer(minLength: 16)
@@ -489,7 +489,7 @@ struct ChatSections: View {
             #if targetEnvironment(macCatalyst)
             if !model.isOpenClaw {
                 let desktopSyncHelp = model.desktopSyncFolder.map {
-                    "Syncing model lists and favorites with \($0) (and to your other HQ devices)."
+                    "Syncing model lists and favorites with \($0) (and to your other Omni devices)."
                 } ?? "Choose your ~/.hermes folder to sync model lists and favorites with Hermes Desktop on this Mac. Hermes Cloud and Webapp gateways sync automatically."
                 HStack(spacing: dp(12)) {
                     SettingsRowLabel(title: "Sync with Hermes Desktop", systemImage: "arrow.triangle.2.circlepath")

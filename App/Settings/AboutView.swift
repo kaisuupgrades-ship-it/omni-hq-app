@@ -46,7 +46,7 @@ struct AboutView: View {
             } header: { HQSectionLabel {
                 Text(AppIdentity.current.displayName)
             } } footer: { HQSectionFooter {
-                Text("Your personal agent, based on Hermes Agent by Nous Research (MIT).")
+                Text("Your personal agent, based on Hermes Agent by Nous Research (MIT). \(OmniLinks.notice)")
             } }
             Section {
                 NavRow(title: "What’s New") {
@@ -55,14 +55,19 @@ struct AboutView: View {
                 .accessibilityIdentifier("about.whats-new")
                 .revealRow("about.whats-new", revealed)
                 if WhatsNewGate.supportsReviewScreen(isMac: DeviceWord.isMac) {
-                    NavRow(title: "Rate HQ") {
+                    NavRow(title: "Rate Omni") {
                         WhatsNewCoordinator.shared.showReview(from: router.presenter)
                     }
                     .accessibilityIdentifier("about.rate")
                     .revealRow("about.rate", revealed)
                 }
-                LinkRow(title: "Support", url: URL(string: "https://gethermeshq.com/support")!)
-                LinkRow(title: "Privacy Policy", url: URL(string: "https://gethermeshq.com/privacy")!)
+                LinkRow(title: "Support", url: OmniLinks.support)          // [omni] placeholder pages (SETUP.md)
+                LinkRow(title: "Privacy Policy", url: OmniLinks.privacy)
+                // [omni] GPL-3.0: where this app's complete source is, and the project it is based on.
+                LinkRow(title: "Source Code (GPL-3.0)", url: OmniLinks.source)
+                    .accessibilityIdentifier("about.omni-source")
+                LinkRow(title: "Based on Hermes HQ", url: OmniLinks.upstream)
+                    .accessibilityIdentifier("about.omni-upstream")
                 NavRow(title: "Open-Source Licenses") {
                     router.push("Open-Source Licenses", LicensesView(router: router))
                 }

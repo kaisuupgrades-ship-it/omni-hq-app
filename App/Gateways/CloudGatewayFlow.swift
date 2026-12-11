@@ -156,16 +156,16 @@ enum CloudCopy {
     static let moreLabel = "More"
 
     static let heading = "Hermes, in the cloud"
-    static let lead = "Nous runs a Hermes for you, around the clock. Make one here and HQ signs you in."
+    static let lead = "Nous runs a Hermes for you, around the clock. Make one here and Omni signs you in."
     static var points: [(symbol: String, title: String, text: String)] {
         #if APP_STORE
         // [app-store-review] Guideline 3.1.1: no price or "paid from your credit" wording in the App Store build.
         [("bolt.fill", "Always on", "It keeps working when your computer sleeps, or when you don’t have one."),
-         ("wand.and.stars", "Nothing to set up", "No terminal, no Tailscale, no address to type. HQ signs you in."),
+         ("wand.and.stars", "Nothing to set up", "No terminal, no Tailscale, no address to type. Omni signs you in."),
          ("creditcard.fill", "Runs on your Nous account", costNote)]
         #else
         [("bolt.fill", "Always on", "It keeps working when your computer sleeps, or when you don’t have one."),
-         ("wand.and.stars", "Nothing to set up", "No terminal, no Tailscale, no address to type. HQ signs you in."),
+         ("wand.and.stars", "Nothing to set up", "No terminal, no Tailscale, no address to type. Omni signs you in."),
          ("creditcard.fill", startsAt, "Paid from your Nous credit for the time it runs. \(CloudPrices.dollars(CloudPrices.stoppedPerDay)) a day while stopped.")]
         #endif
     }
@@ -188,7 +188,7 @@ enum CloudCopy {
     static let open = "Open"
 
     static let firstHeading = "Make your first agent"
-    static let firstLead = "Pick a name and a size. Nous runs it, and HQ signs you in when it’s ready."
+    static let firstLead = "Pick a name and a size. Nous runs it, and Omni signs you in when it’s ready."
     static let name = "Name"
     static let namePlaceholder = "Research Bot"
     static let nameTaken = "You already have an agent with this name."

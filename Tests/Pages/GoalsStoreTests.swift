@@ -212,7 +212,7 @@ struct GoalsStoreTests {
         var notices: [String] = []
         s.onNotice = { notices.append($0) }
         #expect(await s.addGoal(GoalWire.newGoal(title: "Run a 10K")) == nil)
-        #expect(s.addGoalFailure == "Goals need the newest HQ add-on on your computer (0.9.74 or later).")
+        #expect(s.addGoalFailure == "Goals need the newest Omni add-on on your computer (0.9.74 or later).")
         #expect(client.log.allSatisfy { $0.method == "GET" }, "nothing sent to an add-on that can't keep it")
         #expect(notices.count == 1)
 
