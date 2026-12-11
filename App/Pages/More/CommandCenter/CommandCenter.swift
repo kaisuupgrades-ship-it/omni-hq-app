@@ -478,7 +478,7 @@ struct CommandCenterSystem: View {
         Section {
             updateRows(stacked: typeSize.isAccessibilitySize)
         } header: { HQSectionLabel {
-            Text("Hermes")
+            Text("Omni Agent")
         } } footer: { HQSectionFooter {
             if let message = updateFootnote { Text(message) }
         } }
@@ -556,7 +556,7 @@ struct CommandCenterSystem: View {
                 HStack(spacing: dp(12)) {
                     if !DeviceWord.isMac { MaintenanceMark(symbol: "arrow.up.circle", tint: tint) }
                     VStack(alignment: .leading, spacing: dp(4)) {
-                        Text("Update Hermes")
+                        Text("Update Omni Agent")
                             .foregroundStyle(tint ? Color.hqTint : Color.hqLabel)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(status)
@@ -570,7 +570,7 @@ struct CommandCenterSystem: View {
                 HStack(spacing: 0) {
                     HStack(spacing: dp(12)) {
                         if !DeviceWord.isMac { MaintenanceMark(symbol: "arrow.up.circle", tint: tint) }
-                        Text("Update Hermes")
+                        Text("Update Omni Agent")
                             .foregroundStyle(tint ? Color.hqTint : Color.hqLabel)
                             .lineLimit(1)
                     }

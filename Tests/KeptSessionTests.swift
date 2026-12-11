@@ -43,7 +43,7 @@ nonisolated struct GatewayRefusalTests {
         #expect(ConnectionState.offline(reason: "blocked").userMessage == GatewayFailure.blocked.message)
         #expect(GatewayFailure.blocked.message.contains("still signed in"))
         let screen = OfflineCopy.screen(reason: "blocked", hasAddress: true)
-        #expect(screen.title == "Something Is Blocking Hermes" && screen.recovery.contains("still signed in"))
+        #expect(screen.title == "Something Is Blocking Omni Agent" && screen.recovery.contains("still signed in"))
     }
 }
 

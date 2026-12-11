@@ -86,7 +86,7 @@ struct JobBlueprintTests {
 
     @Test func fieldHelpAndPlaceholder() {
         let list = Blueprint.list(Self.catalog)
-        #expect(JobBlueprints.fieldHelp(list[0].fields[0]) == "Times follow the clock on the computer running Hermes.")
+        #expect(JobBlueprints.fieldHelp(list[0].fields[0]) == "Times follow the clock on the computer running Omni Agent.")
         #expect(JobBlueprints.fieldHelp(list[0].fields[1]) == nil, "the deliver slot's rows explain themselves")
         #expect(JobBlueprints.fieldHelp(list[1].fields[0]) == nil, "a text field's hint is its placeholder")
         #expect(JobBlueprints.fieldHelp(list[1].fields[2]) == "Hours between checks — be gentle with rate limits")

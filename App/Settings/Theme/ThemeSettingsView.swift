@@ -77,7 +77,7 @@ struct ThemeSettingsView: View {
     /// [mac] The Mac has no text size setting for this app, so UI Scale is its text size, in both looks.
     static let macScaleNote = "Makes text, faces and rows larger or smaller, in both looks. View › Make Text Bigger (⌘+) and Make Text Smaller (⌘−) change it too. Set on this Mac only."
     // UX study #70: plain words for "Desktop palettes only. The selected mode is applied on top."
-    static let gridNote = "Themes include the Hermes desktop app's themes and app-only options. Light or Dark (set in Appearance) applies on top."
+    static let gridNote = "Themes include the agent’s desktop app's themes and app-only options. Light or Dark (set in Appearance) applies on top."
     /// [openclaw-themes] The grid on OpenClaw's side holds OpenClaw's own themes only.
     static let openClawGridNote = "Themes are OpenClaw’s own, from its Control UI. Light or Dark (set in Appearance) applies on top."
     static func gridNote(_ side: ThemeSide) -> String { side == .openClaw ? openClawGridNote : gridNote }
@@ -131,7 +131,7 @@ struct ThemeSettingsView: View {
                         Section {
                             DesktopThemeRows(model: installer)
                         } header: { HQSectionLabel {
-                            Text("Hermes Desktop App")
+                            Text("Omni Agent Desktop App")
                         } }
                     } else if state.side == .openClaw {
                         OpenClawThemeSyncSection(model: openClawThemeSync)
@@ -155,7 +155,7 @@ struct ThemeSettingsView: View {
         let look = state.side.lookName   // [openclaw-themes]
         let standard = ThemeState.defaultDesktopRadius
         guard state.isPortalDesktop else { return "Corners sets the border radius across \(look) (\(standard) pt is the default)." }
-        return "Corners adjusts roundness (\(standard) pt uses the Hermes desktop app’s defaults)."
+        return "Corners adjusts roundness (\(standard) pt uses the agent’s desktop app’s defaults)."
     }
 
     static func desktopChatsNote(_ state: ThemeState) -> String {
@@ -163,12 +163,12 @@ struct ThemeSettingsView: View {
         // [portal] With Corners left alone, messages and the text box keep the desktop app's own two corners. Keyed
         // as the text box is drawn (`ThemeState.portalOwnCorners`, `appliedComposerCorners`): a corner picked here,
         // the desktop's own 6 pt included, rounds both alike until Reset.
-        let own = "the Hermes desktop app’s own \(ThemeState.portalSurfaceRadius) pt for messages and \(ThemeState.portalComposerRadius) pt for the text box"
+        let own = "the agent’s desktop app’s own \(ThemeState.portalSurfaceRadius) pt for messages and \(ThemeState.portalComposerRadius) pt for the text box"
         let follows = state.portalOwnCorners ? "Uses \(own) unless changed here."
             : state.portalOwnShape ? "Set here to \(state.appliedDesktopCorners) pt for messages and the text box alike. Reset goes back to \(own)."
             : "Follows \(look)’s Corners (\(state.desktopRadius) pt) unless changed here."
         let base = "How round your messages and the text box are. \(follows)"
-        let flat = state.side == .openClaw ? "OpenClaw is the Control UI’s flat box" : "Hermes is the desktop app’s flat box"
+        let flat = state.side == .openClaw ? "OpenClaw is the Control UI’s flat box" : "The desktop app’s flat box"
         return ThemeState.textBoxIsFixed ? base
             : "\(base) Liquid Glass is the \(DeviceWord.name)’s own text box, rounded to match; \(flat)."
     }

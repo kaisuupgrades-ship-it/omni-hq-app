@@ -248,10 +248,10 @@ import Testing
         #expect(A.helloLead == "Ask from anywhere. Get a ping the moment it’s done.")
         #expect(A.trust == "It stays on your computer. Only you get in.")
         #expect(A.whereEyebrow == "Step 1 of 3" && A.noteEyebrow == "Step 2 of 3" && A.foundEyebrow == "Step 3 of 3")
-        #expect(A.noteHeading == "Send your Hermes this note.")
-        #expect(A.sentHeading == "Sent. Hermes is on it.")
-        #expect(A.foundHeading == "Found your Hermes.")
-        #expect(A.hereHeading == "Hermes is here.")
+        #expect(A.noteHeading == "Send your Omni Agent this note.")
+        #expect(A.sentHeading == "Sent. Your Omni Agent is on it.")
+        #expect(A.foundHeading == "Found your Omni Agent.")
+        #expect(A.hereHeading == "Your Omni Agent is here.")
         #expect(A.next.count == 3)
         #expect(A.next[2].title == "\(DeviceWord.Tap) the link", "tap through DeviceWord")
     }
@@ -282,9 +282,11 @@ import Testing
     }
 
     @Test func todaysWordsAreUntouched() {
-        #expect(OnboardingCopy.Welcome.start == "Get Started")
-        #expect(OnboardingCopy.Welcome.haveAddress == "I Already Have an Address")
-        #expect(OnboardingCopy.Start.heading == "Where is your Hermes?")
+        // [omni-sign-in] The welcome has one button: Sign in with Omni (the other ways are under the form's Other Ways).
+        #expect(OnboardingCopy.Welcome.signIn == "Sign in with Omni")
+        #expect(OnboardingCopy.Welcome.headingLine1 + " " + OnboardingCopy.Welcome.headingLine2 == "Your Omni Agent, wherever you are.")
+        #expect(A.trust == "Private to you. Only your team gets in.")
+        #expect(OnboardingCopy.Start.heading == "Where is your Omni Agent?")
         #expect(OnboardingCopy.LetHermes.haveAddress == A.haveAddress)
     }
 }
@@ -318,7 +320,7 @@ import Testing
 
     @Test func theCardAndTheStarters() {
         #expect(A.pingTitle == "Get a Ping When It’s Done")
-        #expect(A.pingBody.hasPrefix("Omni can tell you the moment Hermes finishes or needs you."))
+        #expect(A.pingBody.hasPrefix("Omni can tell you the moment your Omni Agent finishes or needs you."))
         #expect(A.pingBody.hasSuffix(" asks next."))
         #expect(A.pingOn == "Turn On")
         #expect(A.starters == ["What can you do for me?", "What are you working on?", "Show me around"])

@@ -268,14 +268,14 @@ struct BrowserWireTests {
         #expect(BrowserHealth.popupsUpdate(drifted, offered: nil) == nil, "no update offer for an add-on that is off")
         let copy = BrowserEmptyCopy.addOnOff(drifted)
         #expect(copy.title == "Browser Add\u{2011}on Is Off")
-        #expect(copy.body == "This version of Hermes changed something the browser add\u{2011}on needs: browser tools unavailable. Add\u{2011}on 3.13.1 fixes this. Update it to watch your bots’ browsers again.")
+        #expect(copy.body == "This version of Omni Agent changed something the browser add\u{2011}on needs: browser tools unavailable. Add\u{2011}on 3.13.1 fixes this. Update it to watch your bots’ browsers again.")
         #expect(copy.action == .update)
         #expect(BrowserEmptyCopy.updateButton == "Update the Add\u{2011}on")
 
         // 3.13.1 off all the same: no update to offer, the old words stand.
         let currentOff = try JSONValue.parse(json(["installed": false, "protocol": 3, "drift": ["x changed"], "version": "3.13.1"]))
         #expect(BrowserHealth.setup(currentOff) == .drift)
-        #expect(BrowserEmptyCopy.addOnOff(currentOff).body == "This version of Hermes changed something the browser add\u{2011}on needs: x changed. Reinstalling won’t help \u{2014} an add\u{2011}on update for this Hermes is on the way.")
+        #expect(BrowserEmptyCopy.addOnOff(currentOff).body == "This version of Omni Agent changed something the browser add\u{2011}on needs: x changed. Reinstalling won’t help \u{2014} an add\u{2011}on update for this Omni Agent is on the way.")
         #expect(BrowserEmptyCopy.addOnOff(currentOff).action == nil)
 
         // A missing package is still something an install fixes: today's update page.
@@ -297,7 +297,7 @@ struct BrowserWireTests {
         // No words as text: still off, and the sentence stands without them.
         let quiet = try JSONValue.parse(json(["installed": false, "protocol": 3, "drift": [1]]))
         #expect(BrowserHealth.setup(quiet) == .drift && BrowserHealth.driftWords(quiet) == nil)
-        #expect(BrowserEmptyCopy.addOnOff(quiet).body.hasPrefix("This version of Hermes changed something the browser add\u{2011}on needs. Add\u{2011}on 3.13.1 fixes this."),
+        #expect(BrowserEmptyCopy.addOnOff(quiet).body.hasPrefix("This version of Omni Agent changed something the browser add\u{2011}on needs. Add\u{2011}on 3.13.1 fixes this."),
                 "no version: older than 3.13.1, so the update is offered")
     }
 
@@ -360,7 +360,7 @@ struct BrowserWireTests {
         #expect(BrowserEmptyCopy.noBrowser(.some(nil), name: "Wren").body.contains("Update the browser add-on"))
         #expect(BrowserEmptyCopy.noBrowser(.some(OwnBrowser(status: "no_chrome")), name: "Wren").title == "Chrome Isn’t Installed")
         let port = BrowserEmptyCopy.noBrowser(.some(OwnBrowser(status: "port_taken", error: "Port 9222 is busy.")), name: "Wren").body
-        #expect(port.hasPrefix("Another app on the computer running Hermes") && port.hasSuffix("\n\nPort 9222 is busy."),
+        #expect(port.hasPrefix("Another app on the computer running Omni Agent") && port.hasSuffix("\n\nPort 9222 is busy."),
                 "plain words first, the plugin's detail under them")
         #expect(!BrowserEmptyCopy.noBrowser(.some(OwnBrowser(status: "config_error")), name: "Wren").body.contains("config.yaml"))
         let off = BrowserEmptyCopy.noBrowser(.some(OwnBrowser(status: "off")), name: "Wren")

@@ -177,8 +177,8 @@ struct ModelLoadTests {
         #expect(ModelLoad.words(for: MenusError.offline, offline: false) == "You’re offline.")
         #expect(ModelLoad.words(for: RPCError(code: 5033, message: "x", data: nil), offline: true) == "You’re offline.")
         #expect(ModelLoad.words(for: RPCError.timedOut("model.options", after: .seconds(30)), offline: false)
-                == "The computer running Hermes didn’t answer in time.")
-        #expect(ModelLoad.words(for: RPCError.connectionLost("model.options"), offline: false) == "The computer running Hermes didn’t answer in time.")
+                == "The computer running Omni Agent didn’t answer in time.")
+        #expect(ModelLoad.words(for: RPCError.connectionLost("model.options"), offline: false) == "The computer running Omni Agent didn’t answer in time.")
         #expect(ModelLoad.words(for: RPCError(code: 5033, message: " model inventory failed \n", data: nil), offline: false)
                 == "model inventory failed")
         #expect(ModelLoad.words(for: RPCError(code: 5033, message: "  ", data: nil), offline: false) == nil)
@@ -192,9 +192,9 @@ struct ModelLoadTests {
     @Test func theCommandsSheetSaysOfflineAndNamesTheComputer() {
         #expect(CommandsLoad.words(for: MenusError.offline) == "You’re offline.")
         #expect(CommandsLoad.words(for: RPCError.timedOut("commands.catalog", after: .seconds(30)))
-                == "The computer running Hermes didn’t answer in time.")
+                == "The computer running Omni Agent didn’t answer in time.")
         #expect(CommandsLoad.words(for: RPCError(code: 5000, message: "boom", data: nil))
-                == "The computer running Hermes didn’t send its list of commands. Show Details has the reason.")
+                == "The computer running Your Omni Agent didn’t send its list of commands. Show Details has the reason.")
     }
 }
 
@@ -210,7 +210,7 @@ struct MenusErrorWordsTests {
         #expect(!html.contains("<") && !html.contains("502"), "\(html)")
         let json = MenusError.text(HTTPError(status: 500, body: #"{"ok":false,"trace":"Traceback…"}"#))
         #expect(!json.contains("{") && !json.contains("500"), "\(json)")
-        #expect(MenusError.text(HTTPError(status: 500, body: nil)) == "The computer running Hermes couldn’t do that. Try again.")
+        #expect(MenusError.text(HTTPError(status: 500, body: nil)) == "The computer running Omni Agent couldn’t do that. Try again.")
         struct Odd: Error { let field = 7 }
         #expect(MenusError.text(Odd()) == "Something went wrong. Try again.")
         // Show Details keeps everything.

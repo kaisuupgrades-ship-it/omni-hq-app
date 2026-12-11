@@ -38,7 +38,7 @@ nonisolated struct MarketSkill: Sendable, Hashable, Identifiable, Codable {
 
     static func sourceWord(_ source: String) -> String {
         switch source {
-        case "built-in", "bundled": "Built into Hermes"
+        case "built-in", "bundled": "Built into Omni Agent"
         case "optional", "official": "Nous"
         case "HuggingFace": "Hugging Face"
         default: source

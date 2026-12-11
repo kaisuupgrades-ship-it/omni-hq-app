@@ -1066,9 +1066,9 @@ import Synchronization
         }
     }
 
-    static let approvalOffline = "Hermes is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again."
+    static let approvalOffline = "Your Omni Agent is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again."
     static let approvalFailed = "Couldn’t send your answer."
-    static let offline = "Hermes is offline right now. Reconnect, then send it again."
+    static let offline = "Your Omni Agent is offline right now. Reconnect, then send it again."
     static let clarifyFailed = "Couldn’t send your answers."
 
     /// [v0.23.4] Tells the gateway the approval card is visible on screen (`approval.received`) so it confirms the request is still pending.

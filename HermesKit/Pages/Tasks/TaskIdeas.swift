@@ -124,7 +124,7 @@ nonisolated enum TaskIdeasSummary {
     static func activeBotsLabel(active: [String], bots: [(id: String, name: String)]) -> String {
         let names = active.map { id in bots.first { $0.id == id }?.name ?? id }
         switch names.count {
-        case 0: return bots.first?.name ?? "Hermes"
+        case 0: return bots.first?.name ?? "Omni Agent"
         case 1: return names[0]
         case 2: return "\(names[0]) & \(names[1])"
         default: return "\(names[0]), \(names[1]) +\(names.count - 2)"

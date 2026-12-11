@@ -754,7 +754,7 @@ struct FavoriteChatSessionCard: View {
         let session = model.session(id: tile.sessionId, profile: tile.bot)
         let bot = model.bot(session?.profile ?? tile.bot)
         let title = tile.name.isEmpty ? (session?.title ?? tile.sessionTitle ?? "Chat") : tile.name
-        let botLabel = bot?.name ?? tile.botName ?? "Hermes"
+        let botLabel = bot?.name ?? tile.botName ?? "Omni Agent"
         let snippet: String = {
             if let input = session?.inputDetail, !input.isEmpty { return input }
             if let step = session?.step, !step.isEmpty { return LiveSteps.line(step) }
@@ -1440,7 +1440,7 @@ struct FavoriteInlineAskCard: View {
         let _ = Theme.touch()
         let profile = tile.bot ?? model.bots.first?.id ?? "default"
         let bot = model.bot(profile)
-        let botName = bot?.name ?? tile.botName ?? "Hermes"
+        let botName = bot?.name ?? tile.botName ?? "Omni Agent"
         let title = tile.name.isEmpty ? "Ask \(botName)" : tile.name
         let state = model.inlineAskByTile[tile.id]
 

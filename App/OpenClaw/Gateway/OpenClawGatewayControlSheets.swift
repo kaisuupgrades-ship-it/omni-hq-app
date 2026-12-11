@@ -107,7 +107,7 @@ struct OpenClawSetupCodeSheet: View {
                         .font(Font.hq(.subheadline, weight: .semibold))
                         .foregroundStyle(Color.hqLabel)
                         .multilineTextAlignment(.leading)
-                    if profile == .voiceNode { OCChip("HQ", mono: true) }
+                    if profile == .voiceNode { OCChip("Omni", mono: true) }
                 }
                 Text(typeHint(profile))
                     .font(Font.hq(.caption))

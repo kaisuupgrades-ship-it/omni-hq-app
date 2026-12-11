@@ -14,7 +14,7 @@ enum GatewayRestart {
     }
 
     /// Stress test 2026-10-28 #10: this Hermes has no status route for the restart.
-    static let untrackedText = "Restart sent. This Hermes doesn’t report a restart’s progress, so it can’t be followed here."
+    static let untrackedText = "Restart sent. This Omni Agent doesn’t report a restart’s progress, so it can’t be followed here."
 
     /// What the row says for `phase`: nil at rest.
     static func words(_ phase: GatewayActionRun.Phase) -> (text: String, isError: Bool, isBusy: Bool)? {

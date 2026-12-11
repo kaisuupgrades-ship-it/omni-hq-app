@@ -34,7 +34,7 @@ extension PluginCatalogEntry {
     static let gbrain = hq(
         name: gbrainPluginName, title: "GBrain", category: .memory, beta: true, requiresHermes: ">=0.22",
         description: """
-        Browse, search and recall from your local GBrain knowledge graph right inside Hermes HQ, and give your bots \
+        Browse, search and recall from your local GBrain knowledge graph right inside Omni, and give your bots \
         read-only (or opt-in read/write) access to your brain pages, timeline, backlinks and saved facts. Also works \
         as an optional read-only background source during check-ins.
         """ + " Disclosure — " + gbrainDisclosure,
@@ -45,7 +45,7 @@ extension PluginCatalogEntry {
                            description: String, tools: [String], addsPage: Bool, setupNote: String?) -> PluginCatalogEntry {
         PluginCatalogEntry(
             name: name, description: description, repo: hqRepo, sha: "", subdir: name, tier: hqTier, category: category,
-            maintainer: "HQ", version: "", requiresHermes: requiresHermes, platforms: [], providesTools: tools, requiresEnv: [],
+            maintainer: "Omni", version: "", requiresHermes: requiresHermes, platforms: [], providesTools: tools, requiresEnv: [],
             docsURL: URL(string: "\(hqRepo)/tree/main/\(name)#readme"), image: nil, stars: nil, addedAt: nil, updatedAt: nil,
             readmeURL: URL(string: "https://raw.githubusercontent.com/mrcharlesiv/hermes-hq-plugins/main/\(name)/README.md"),
             shownTitle: title, beta: beta, addsPage: addsPage, setupNote: setupNote)
@@ -58,5 +58,5 @@ extension PluginCatalogEntry {
     }
 
     /// Under a list of them.
-    static let hermesHQFooter = "Made by Omni. These are not in the Hermes Marketplace, so Nous has not reviewed them."
+    static let hermesHQFooter = "Made by Omni. These are not in the Omni Agent Marketplace, so Nous has not reviewed them."
 }

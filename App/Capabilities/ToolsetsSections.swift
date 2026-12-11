@@ -47,7 +47,7 @@ struct ToolsetsSections: View {
             }
         } else if model.toolsTooOld {
             Section {
-                Text("This gateway’s Hermes is too old to list tools here. Update Hermes on \(HostWord.updateTarget).")
+                Text("This gateway’s Omni Agent is too old to list tools here. Update Omni Agent on \(HostWord.updateTarget).")
                     .foregroundStyle(Color.hqLabel2).padding(.vertical, dp(12))
                 HermesUpdateButton()
             }

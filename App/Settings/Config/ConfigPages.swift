@@ -247,11 +247,11 @@ struct ConfigSectionView: View {
         let saved = "Saved on \(HostWord.phrase)."
         return switch id {
         case "model": "Models for the selected bot. Tile Model applies to all bots on this gateway."
-        case "chat": "How Hermes talks and what it does with attachments. Saved on \(HostWord.phrase), except Largest Attachment, which is set on this \(DeviceWord.name)."
-        case "workspace": "Where Hermes works on \(HostWord.phrase). Saved there too."
-        case "safety": "What Hermes asks before it acts, and what it keeps private. \(saved)"
-        case "browser": "How Hermes’s own browser signs in and reaches local addresses. \(saved)"
-        case "memory": "What Hermes remembers between chats, and how it keeps long chats in its context. \(saved)"
+        case "chat": "How Omni Agent talks and what it does with attachments. Saved on \(HostWord.phrase), except Largest Attachment, which is set on this \(DeviceWord.name)."
+        case "workspace": "Where Omni Agent works on \(HostWord.phrase). Saved there too."
+        case "safety": "What Omni Agent asks before it acts, and what it keeps private. \(saved)"
+        case "browser": "How Omni Agent’s own browser signs in and reaches local addresses. \(saved)"
+        case "memory": "What Omni Agent remembers between chats, and how it keeps long chats in its context. \(saved)"
         default: "Limits and tools for power users. \(saved)"
         }
     }
@@ -362,7 +362,7 @@ struct ConfigFieldsContent: View {
             // under those controls.
             if fields.isEmpty, !limitRow, showsLoadState, excluding.isEmpty {
                 Section {
-                    Text("Hermes has nothing to change on this page.")
+                    Text("Your Omni Agent has nothing to change on this page.")
                         .foregroundStyle(Color.hqLabel2)
                         .padding(.vertical, dp(6))
                 }

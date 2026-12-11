@@ -84,7 +84,7 @@ nonisolated enum OwnerWait: Equatable, Sendable {
     var status: String {
         switch self {
         case .backgroundTask: "Waiting for a background task…"
-        case .messagingTurn(let app): "Waiting while Hermes answers \(app ?? "another app")…"
+        case .messagingTurn(let app): "Waiting while your Omni Agent answers \(app ?? "another app")…"
         case .otherWindow: "Waiting for this chat to free up…"
         case .runningReply: "Waiting for the current reply…"
         }
@@ -102,13 +102,13 @@ nonisolated enum OwnerWait: Equatable, Sendable {
     var cardBody: String {
         switch self {
         case .backgroundTask:
-            "Hermes is running a scheduled job or a message from another bot in this chat. Yours sends as soon as it’s done. You can keep typing."
+            "Your Omni Agent is running a scheduled job or a message from another bot in this chat. Yours sends as soon as it’s done. You can keep typing."
         case .otherWindow:
-            "Hermes has this chat open somewhere else, like the Hermes desktop app or an earlier connection. Yours sends if it frees up in the next few seconds."
+            "Your Omni Agent has this chat open somewhere else, like the agent’s desktop app or an earlier connection. Yours sends if it frees up in the next few seconds."
         case .runningReply:
-            "Hermes is still running a reply in this chat. Yours sends as soon as it’s done. You can keep typing."
+            "Your Omni Agent is still running a reply in this chat. Yours sends as soon as it’s done. You can keep typing."
         case .messagingTurn(let app):
-            "Hermes is answering a message from \(app ?? "another app") in this chat. Yours sends as soon as it’s done. You can keep typing."
+            "Your Omni Agent is answering a message from \(app ?? "another app") in this chat. Yours sends as soon as it’s done. You can keep typing."
         }
     }
     static let cancelTitle = "Cancel Message"
@@ -2328,7 +2328,7 @@ final class LiveChatSession: ChatSessionModel {
                 guard let self else { return }
                 self.turn.interrupted = false
                 self.turn.stopPending = false
-                self.onNotice?("Couldn't stop — Hermes finished the reply.")
+                self.onNotice?("Couldn't stop — Omni Agent finished the reply.")
                 self.scheduleTurnEndRead(force: true)
             }
         }

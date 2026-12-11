@@ -136,7 +136,7 @@ struct AppearanceSections: View {
             ? "Window Transparency is off while Reduce Transparency is enabled in System Settings."
             : PortalChrome.solidFrame(state)
                 // [portal] The frame is the desktop app's solid canvas (`MacGlassShell.glassVeilColor`).
-                ? "Window Transparency lets your desktop show faintly through the chat. The window’s frame stays solid, as the Hermes desktop app’s."
+                ? "Window Transparency lets your desktop show faintly through the chat. The window’s frame stays solid, as the agent’s desktop app’s."
                 : "Window Transparency lets your desktop show softly through the window."
         #else
         let macTransparencyNote: String? = nil

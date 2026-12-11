@@ -232,7 +232,7 @@ final class SettingsFileActions: NSObject, UIDocumentPickerDelegate {
 
     private var store: GatewayConfigStore? { router.gatewaySettings?.configStore }
 
-    private var profileName: String { "Hermes" }
+    private var profileName: String { "Omni Agent" }
 
     func export() {
         guard let store else { return }
@@ -282,7 +282,7 @@ final class SettingsFileActions: NSObject, UIDocumentPickerDelegate {
     func importFile(_ data: Data?) {
         guard let store else { return }
         guard let data, let file = try? JSONValue.parse(data), file.object != nil else {
-            FailureAlert.present(title: "Couldn’t Import Settings", reason: "That file isn’t a Hermes settings file.", from: router.presenter)
+            FailureAlert.present(title: "Couldn’t Import Settings", reason: "That file isn’t an Omni Agent settings file.", from: router.presenter)
             return
         }
         Task { [weak self] in
@@ -355,7 +355,7 @@ final class SettingsFileActions: NSObject, UIDocumentPickerDelegate {
         guard !resetting else { return }
         onStatus?(nil)
         TextPrompt.confirm(title: "Reset All Settings to Defaults?",
-                           message: "Every setting on \(HostWord.phrase) goes back to its Hermes default. Keys, bots and chats stay. Export Settings… first to keep a copy.",
+                           message: "Every setting on \(HostWord.phrase) goes back to its Omni Agent default. Keys, bots and chats stay. Export Settings… first to keep a copy.",
                            action: "Reset to Defaults", from: router.presenter) { [weak self] in self?.reset() }
     }
 
@@ -398,7 +398,7 @@ final class SettingsFileActions: NSObject, UIDocumentPickerDelegate {
     func disconnectDesktopHermesFolder() {
         HermesDesktopFolderAccess.shared.disconnect()
         AppLog.note("settings", "hermes desktop sync disconnected")
-        onStatus?("Disconnected Hermes Desktop folder sync.")
+        onStatus?("Disconnected Omni Agent Desktop folder sync.")
     }
 
     private static func realUserHomeURL() -> URL? {
@@ -418,7 +418,7 @@ final class SettingsFileActions: NSObject, UIDocumentPickerDelegate {
                 try await store.write(defaults)
                 Haptics.play(.success)
                 AppLog.note("settings", "settings reset")
-                onStatus?("Settings reset to Hermes defaults.")
+                onStatus?("Settings reset to your Omni Agent defaults.")
             } catch {
                 AppLog.note("settings", "settings reset failed: \(type(of: error))")
                 onStatus?(nil)

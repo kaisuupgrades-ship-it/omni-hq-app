@@ -250,7 +250,7 @@ import UIKit
 
     private static func displayName(_ profile: String) -> String {
         VoiceBotCatalog.bots().first { $0.key == VoiceBotCatalog.key(profile: profile) }?.name
-            ?? (profile == "default" ? "Hermes" : profile.prefix(1).uppercased() + profile.dropFirst())
+            ?? (profile == "default" ? "Omni Agent" : profile.prefix(1).uppercased() + profile.dropFirst())
     }
 
     private static func describe(_ error: Error) -> String {

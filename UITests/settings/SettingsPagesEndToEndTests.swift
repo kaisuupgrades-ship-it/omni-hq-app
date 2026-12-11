@@ -69,7 +69,7 @@ extension SettingsEndToEndTests {
         XCTAssertTrue(mode.waitForExistence(timeout: 10), "the schema's fields draw")
         XCTAssertTrue(mode.label.contains("Smart"), "the gateway's value: \(mode.label)")
         XCTAssertTrue(app.buttons["config-field.command_allowlist"].exists, "a list field")
-        XCTAssertTrue(app.staticTexts["How Hermes handles commands that need your approval."].exists, "its description")
+        XCTAssertTrue(app.staticTexts["How Omni Agent handles commands that need your approval."].exists, "its description")
         shot(app, "config-approvals")
 
         mode.tap()

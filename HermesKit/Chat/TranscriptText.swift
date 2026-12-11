@@ -39,7 +39,7 @@ nonisolated enum ChatTranscript {
             if message.role == .user, let line = userLine?(text) { text = line }
             if message.role == .assistant { text = ReasoningTags.strip(text).trimmingCharacters(in: .whitespacesAndNewlines) }   // hidden thinking
             guard !text.isEmpty else { continue }
-            lines += [message.role == .user ? "You:" : "\(bot.isEmpty ? "Hermes" : bot):", text, ""]
+            lines += [message.role == .user ? "You:" : "\(bot.isEmpty ? "Omni Agent" : bot):", text, ""]
         }
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
     }

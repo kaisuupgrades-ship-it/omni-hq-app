@@ -1079,7 +1079,7 @@ extension AppModel: SessionsServices {}
         guard let store, !sharing else { return }
         sharing = true
         let hud = slowHUD("Preparing to Share…")
-        let bot = host?.ownerName(of: session) ?? "Hermes"
+        let bot = host?.ownerName(of: session) ?? "Omni Agent"
         Task { [weak self] in
             defer { self?.sharing = false }
             do {
@@ -1231,7 +1231,7 @@ struct NewChatSheetView: View {
     /// scrolled pill still slides out under the card's edge.
     private static let pillInset = EdgeInsets(top: dp(8), leading: dp(8), bottom: dp(8), trailing: dp(8))
 
-    private var botName: String { bots.first { $0.id == bot }?.name ?? "Hermes" }
+    private var botName: String { bots.first { $0.id == bot }?.name ?? "Omni Agent" }
 
     /// [own-folder] The row and the page that hold every entry: named for what they hold.
     static func allTitle(_ entries: [SessionProjectEntry]) -> String {

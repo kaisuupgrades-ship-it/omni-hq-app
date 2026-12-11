@@ -483,7 +483,7 @@ final class ScreenViewerController: UIViewController {
         case .missing where openCloudAgent != nil:
             // The desktop app's words for the same case (hermes-agent 757705867a): no install offer on a managed agent.
             model = .init(id: "screen.cloud-missing", title: "Screen Isn’t Included",
-                          body: "Hermes Cloud includes Screen on agents with 8 GB of memory or more. \(botName)’s agent is smaller, so it can’t be added there.",
+                          body: "Nous Portal includes Screen on agents with 8 GB of memory or more. \(botName)’s agent is smaller, so it can’t be added there.",
                           primary: "Agent Size…", primaryId: "screen.cloud-agent")
         case .missing:
             let command = session.status?.installCommand.flatMap { $0.isEmpty ? nil : $0 }

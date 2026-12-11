@@ -12,7 +12,7 @@ import Testing
         #expect(RosterRules.titleCase("research-buddy") == "Research Buddy")
         #expect(RosterRules.titleCase("ivy_2nd__bot") == "Ivy 2nd Bot")
         let primary = profile(BotsTest.row("default"))
-        #expect(RosterRules.displayName(primary, meta: BotMeta()) == "Hermes")
+        #expect(RosterRules.displayName(primary, meta: BotMeta()) == "Omni Agent")
         let renamed = profile(BotsTest.row("default", display: "Atlas"))
         #expect(RosterRules.displayName(renamed, meta: BotMeta()) == "Atlas")
         let titled = profile(BotsTest.row("research-buddy", display: "Scout", meta: ["title": "  Scout Prime "]))

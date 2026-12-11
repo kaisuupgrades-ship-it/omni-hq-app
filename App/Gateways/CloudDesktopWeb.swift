@@ -48,21 +48,21 @@ nonisolated struct CloudWebappStatus: Equatable, Sendable {
     var rowDetail: String {
         switch state {
         case .ready: CloudDesktopWeb.rowDetail
-        case .starting: "Hermes Desktop is starting on this agent. Try again in a moment."
-        case .down: "Hermes Desktop is currently offline on this agent."
-        case .notAvailable: "Hermes Desktop isn’t enabled on this agent yet."
+        case .starting: "Omni Agent Desktop is starting on this agent. Try again in a moment."
+        case .down: "Omni Agent Desktop is currently offline on this agent."
+        case .notAvailable: "Omni Agent Desktop isn’t enabled on this agent yet."
         }
     }
 }
 
 enum CloudDesktopWeb {
-    nonisolated static let title = "Hermes Desktop"
-    nonisolated static let menuTitle = "Open Hermes Desktop"
+    nonisolated static let title = "Omni Agent Desktop"
+    nonisolated static let menuTitle = "Open Omni Agent Desktop"
     nonisolated static let rowDetail = "This agent’s full Desktop: chats, files, jobs and settings. Sign in with Nous once."
-    nonisolated static let failedTitle = "Couldn’t Open Hermes Desktop"
+    nonisolated static let failedTitle = "Couldn’t Open Omni Agent Desktop"
     nonisolated static let failedBody = "The agent didn’t answer. Check that it’s running, then try again."
-    nonisolated static let tooOldBody = "This agent’s Hermes is too old for Desktop in a browser. Update it on its page, then try again."
-    nonisolated static let signOutTitle = "Sign Out of Hermes Desktop"
+    nonisolated static let tooOldBody = "This agent’s Omni Agent is too old for Desktop in a browser. Update it on its page, then try again."
+    nonisolated static let signOutTitle = "Sign Out of Omni Agent Desktop"
 
     /// The Webapp's address on a gateway Nous hosts (its root); nil for any other gateway (a self-hosted Webapp has its
     /// own port, off by default, which the app can't know).

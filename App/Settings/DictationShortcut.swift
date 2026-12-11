@@ -26,7 +26,7 @@ struct DictationShortcut: Equatable {
     }
 
     func command() -> UIKeyCommand {
-        let command = UIKeyCommand(title: "Dictate with Hermes", action: ChatMenuBar.dictate, input: input, modifierFlags: modifiers)
+        let command = UIKeyCommand(title: "Dictate with Omni", action: ChatMenuBar.dictate, input: input, modifierFlags: modifiers)
         command.discoverabilityTitle = command.title
         command.repeatBehavior = .nonRepeatable
         return command

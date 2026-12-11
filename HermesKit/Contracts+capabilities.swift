@@ -338,8 +338,8 @@ nonisolated struct PluginInfo: Sendable, Hashable, Identifiable {
 
     var sourceWords: String? {
         switch source {
-        case "bundled": "Comes with Hermes"
-        case "catalog": "From the Hermes catalog"
+        case "bundled": "Comes with your Omni Agent"
+        case "catalog": "From the Omni Agent catalog"
         case "git": "Installed from Git"
         case "user": "Installed by hand"
         default: nil

@@ -72,8 +72,8 @@ struct TelegramSetupView: View {
     private func waiting(_ start: TelegramSetupStart) -> some View {
         // Audit 863 (08d-13): without a link to open, the words don't send you to a button that isn't there.
         Text(start.openURL != nil
-             ? "\(DeviceWord.Tap) Open Telegram and confirm there. Hermes creates the bot and finds your Telegram user ID for you."
-             : "Scan the code with Telegram and confirm there. Hermes creates the bot and finds your Telegram user ID for you.")
+             ? "\(DeviceWord.Tap) Open Telegram and confirm there. Your Omni Agent creates the bot and finds your Telegram user ID for you."
+             : "Scan the code with Telegram and confirm there. Your Omni Agent creates the bot and finds your Telegram user ID for you.")
             .font(Font.hq(.body))
             .foregroundStyle(Color.hqLabel)
             .multilineTextAlignment(.center)

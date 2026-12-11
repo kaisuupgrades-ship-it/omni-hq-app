@@ -96,10 +96,10 @@ extension MoreViewController: KeySearchable {}
     /// (`MacOpenQuickly`) and every tooltip that names a key (`tooltip`). A key changed here changes all of them.
     static func table() -> [(menu: String, elements: [UIMenuElement])] {
         #if targetEnvironment(macCatalyst)
-        [("HQ", [settingsItem()]), ("File", fileItems()), ("Edit", editItems()), ("View", viewItems()),
+        [("Omni", [settingsItem()]), ("File", fileItems()), ("Edit", editItems()), ("View", viewItems()),
          ("Chat", ChatMenuBar.menu().children), ("Window", windowItems()), ("Help", helpItems())]
         #else
-        [("HQ", [settingsItem()]), ("File", fileItems()), ("Edit", editItems()), ("View", viewItems()),
+        [("Omni", [settingsItem()]), ("File", fileItems()), ("Edit", editItems()), ("View", viewItems()),
          ("Chat", ChatMenuBar.menu().children)]
         #endif
     }
@@ -1035,7 +1035,7 @@ extension AppDelegate {
             // [cmd-n] The menu names the bot ⌘N starts with, so the item says what the key does before it is pressed.
             if command.action == KeyCommands.newChat, let organizer = root.sessionsViewController.organizer {
                 let bots = organizer.services.bots
-                let name = NewChatKeyBot.profile(among: bots.map(\.id)).map { id in bots.first { $0.id == id }?.name ?? (id == "default" ? "Hermes" : id) }
+                let name = NewChatKeyBot.profile(among: bots.map(\.id)).map { id in bots.first { $0.id == id }?.name ?? (id == "default" ? "Omni Agent" : id) }
                 if NewChatKeyBot.mode == .botChat {   // [cmd-n] a tester: the bot's own chat, not a new one
                     command.title = name.map { "Open \($0)’s Chat" } ?? "Open a Bot’s Chat…"
                     break

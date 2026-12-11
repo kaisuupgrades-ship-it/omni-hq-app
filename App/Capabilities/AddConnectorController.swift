@@ -225,7 +225,7 @@ struct AddConnectorView: View {
                                   selection: $state.draft.kind)   // [desktoplook3]
                 .accessibilityIdentifier("add-connector.type")
             } footer: { HQSectionFooter {
-                Text(draft.kind == .web ? "A service on the internet." : "A program on the computer running Hermes.")
+                Text(draft.kind == .web ? "A service on the internet." : "A program on the computer running Omni Agent.")
             } }
             if draft.kind == .web { web } else { command }
             if DeviceWord.isMac {

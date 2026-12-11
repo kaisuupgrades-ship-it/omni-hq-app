@@ -177,7 +177,7 @@ final class ProactivityBetaModel {
 
     var botChoices: [(id: String, name: String)] {
         let visible = services.bots.filter { !$0.hidden }.map { ($0.id, $0.name) }
-        return visible.isEmpty ? [("default", "Hermes")] : visible
+        return visible.isEmpty ? [("default", "Omni Agent")] : visible
     }
 
     var botName: String {
@@ -374,7 +374,7 @@ final class ProactivityBetaModel {
                 )
             }
             if result.consentRequired {
-                say("Hermes asks to confirm this one in its terminal: hermes plugins install \(ProactivityBeta.pluginSource) --enable",
+                say("Your Omni Agent asks to confirm this one in its terminal: hermes plugins install \(ProactivityBeta.pluginSource) --enable",
                     at: .setup, error: true)
                 return
             }
@@ -604,7 +604,7 @@ final class ProactivityBetaModel {
                 title: PluginPageRestart.title(page: ProactivityBeta.pageLabel),
                 linkReady: { [weak app] in app?.connection == .ready }
             )
-            say("Asked \(mainBotName) to restart Hermes. \(DeviceWord.Tap) Check Again once it’s back.", at: .setup)
+            say("Asked \(mainBotName) to restart Omni Agent. \(DeviceWord.Tap) Check Again once it’s back.", at: .setup)
         } catch {
             say((error as? LocalizedError)?.errorDescription ?? MainBotRequest.couldNotSend, at: .setup, error: true)
         }
@@ -783,7 +783,7 @@ struct ProactivityBetaView: View {
 
     private var restartSection: some View {
         Section {
-            Text("Hermes needs a restart to finish installing.")
+            Text("Your Omni Agent needs a restart to finish installing.")
                 .font(Font.hq(.subheadline))
                 .foregroundStyle(Color.hqLabel2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -795,7 +795,7 @@ struct ProactivityBetaView: View {
                     Task { await model.askToRestart() }
                 } label: {
                     HStack {
-                        Text("Ask \(model.mainBotName) to Restart Hermes")
+                        Text("Ask \(model.mainBotName) to Restart Omni Agent")
                         Spacer()
                         if model.isPending("restart") { ProgressView().controlSize(.small) }
                     }

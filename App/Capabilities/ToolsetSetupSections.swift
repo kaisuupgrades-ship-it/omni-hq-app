@@ -77,12 +77,12 @@ struct ToolsetSetupSections: View {
         }
         if toolset.name == "computer_use" {
             Section {} footer: { HQSectionFooter {
-                Text("Computer Use needs permissions granted on the screen of \(HostWord.phrase). Set it up in Hermes there.")
+                Text("Computer Use needs permissions granted on the screen of \(HostWord.phrase). Set it up in your Omni Agent there.")
             } }
         }
         if toolset.name == "browser" {
             Section {} footer: { HQSectionFooter {
-                Text("To let \(page.bot) browse with your saved logins, turn on Use My Real Browser Profile in Hermes on \(HostWord.phrase).")
+                Text("To let \(page.bot) browse with your saved logins, turn on Use My Real Browser Profile in your Omni Agent on \(HostWord.phrase).")
             } }
         }
     }

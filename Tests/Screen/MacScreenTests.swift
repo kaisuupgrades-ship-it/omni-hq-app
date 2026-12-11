@@ -151,7 +151,7 @@ nonisolated final class SlowRestClient: GatewayClient, Sendable {
         // 2
         says("Live Mac screen sharing needs a Mac gateway.", MacFixture.health { $0["platform"] = "linux" })
         // 3
-        let drifted = "The screen plugin could not verify compatibility with this Hermes version."
+        let drifted = "The screen plugin could not verify compatibility with this Omni Agent version."
         says(drifted, MacFixture.health { $0["ok"] = false })
         says(drifted, MacFixture.health { $0["drift"] = ["runtime changed"] })
         says(drifted, MacFixture.health { $0["drift"] = nil })
@@ -177,7 +177,7 @@ nonisolated final class SlowRestClient: GatewayClient, Sendable {
         says("Allow Screen Recording for Hermes HQ Screen on the Mac.", MacFixture.health { $0["helper"] = ["ok": true, "tcc": ["screen": false]] })
         says("Allow Screen Recording for Hermes HQ Screen on the Mac.", MacFixture.health { $0["helper"] = ["ok": true, "tcc": .object([:])] })
         // 11
-        says("Viewing is ready. Finish setup with Hermes to enable pointer, clicks, and typing.", MacFixture.health { $0["control"] = false })
+        says("Viewing is ready. Finish setup with your Omni Agent to enable pointer, clicks, and typing.", MacFixture.health { $0["control"] = false })
         // 12
         says("Allow Accessibility for Hermes HQ Screen on the Mac to use control.", MacFixture.health { $0["helper"] = ["ok": true, "tcc": ["screen": true, "events": false]] })
         // 13

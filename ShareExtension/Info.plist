@@ -20,7 +20,7 @@
 		<key>NSAllowsArbitraryLoads</key><true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>$(HQ_DISPLAY_NAME) connects to the Hermes gateway on your local network or Tailscale.</string>
+	<string>$(HQ_DISPLAY_NAME) connects to your Omni Agent on your local network or Tailscale.</string>
 	<!-- Which Keychain item and App Group this build uses (ShareKit/ShareIdentity.swift), as the app's Info.plist. -->
 	<key>HQKeychainService</key><string>$(HQ_KEYCHAIN_SERVICE)</string>
 	<key>HQAppGroup</key><string>$(HQ_APP_GROUP)</string>

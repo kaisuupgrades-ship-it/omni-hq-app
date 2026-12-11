@@ -54,7 +54,7 @@ import UserNotifications
         if let run = runs[key], run.isRunning { return MoreRowStatus(text: "Updating…", isIssue: false, spoken: run.rowTitle) }
         guard checks[key]?.updateAvailable == true else { return nil }
         let to = checks[key]?.sourceVersion.map { " to \($0)" } ?? ""
-        return MoreRowStatus(text: "Update", isIssue: false, spoken: "Hermes update available\(to)")
+        return MoreRowStatus(text: "Update", isIssue: false, spoken: "Omni Agent update available\(to)")
     }
 
     // MARK: Gateways
@@ -322,7 +322,7 @@ import UserNotifications
         note = nil
         if check.couldNotCheck {
             api.endpoint.finish()
-            end(.failed(reason: check.message ?? "Hermes couldn’t reach its update source. Try again later."))
+            end(.failed(reason: check.message ?? "Your Omni Agent couldn’t reach its update source. Try again later."))
         } else if !check.updateAvailable {
             api.endpoint.finish()
             end(.upToDate(version: from))
@@ -341,7 +341,7 @@ import UserNotifications
             if let held = check.rollbackTo { note = "This moves \(name) back to release \(held)." }
             else if activeWork.isBusy {
                 let count = max(activeWork.count, activeWork.items.count)
-                note = "\(count) active \(count == 1 ? "task is" : "tasks are") running — Hermes will wait for them unless forced."
+                note = "\(count) active \(count == 1 ? "task is" : "tasks are") running — Omni Agent will wait for them unless forced."
             }
             phase = .asking
         }
@@ -485,7 +485,7 @@ import UserNotifications
             switch ending {
             case .unchanged(let version?):
                 if let installed, !HermesUpdateEnd.versionsMatch(installed, version) {
-                    note = "Hermes says it installed \(installed), but \(name) still reports \(version). Restarting Hermes may finish it."
+                    note = "Your Omni Agent says it installed \(installed), but \(name) still reports \(version). Restarting Omni Agent may finish it."
                 }
             case .updated:
                 note = receipt?.owed
@@ -645,7 +645,7 @@ import UserNotifications
     }
 
     func copyDetails() {
-        var lines = ["Update Hermes on \(name)", headline]
+        var lines = ["Update Omni Agent on \(name)", headline]
         if let line { lines.append(line) }
         lines += action?.lines ?? []
         UIPasteboard.general.string = PageStates.scrubbed(lines.joined(separator: "\n"))
@@ -673,7 +673,7 @@ import UserNotifications
         case .confirm: "Confirm"
         case .ask: "Ask Nous"
         case .reinstall: "Nous Reinstalls"
-        case .answer: "Hermes Answers"
+        case .answer: "Omni Agent Answers"
         case .version: "Confirm Version"
         }
     }
@@ -683,15 +683,15 @@ import UserNotifications
         switch id {
         case .drain: "Bots finish the replies they’re working on first. This can take a while."
         case .restart: "Replies pause for a minute or two."
-        case .reinstall: "Nous moves \(name) to its newest Hermes and restarts it."
+        case .reinstall: "Nous moves \(name) to its newest Omni Agent and restarts it."
         default: nil
         }
     }
 
-    static let installing = "Installing the new Hermes"
+    static let installing = "Installing the new Omni Agent"
     static func restarting(_ name: String) -> String { "Waiting for \(name) to come back" }
     static func reading(_ name: String) -> String { "Reading \(name)’s version" }
-    static let notInPlace = "Hermes here wasn’t installed in a way it can update itself"
+    static let notInPlace = "Your Omni Agent here wasn’t installed in a way it can update itself"
     static func unreachable(_ name: String, _ reason: String) -> String { "Couldn’t check \(name) for updates. \(reason)" }
 
     /// A profile name → the app's bot name ("finance" → "Finance").
@@ -721,7 +721,7 @@ import UserNotifications
     }
 
     var headline: String {
-        let what = kind == .cloud ? name : "Hermes on \(name)"
+        let what = kind == .cloud ? name : "Your Omni Agent on \(name)"
         switch phase {
         case .checking: return "Checking \(name)…"
         case .asking: return "Update \(what)"
@@ -730,7 +730,7 @@ import UserNotifications
         case .ended(let end):
             switch end {
             case .updated(let version): return "Updated to \(HermesUpdateEnd.normalized(version))"
-            case .upToDate: return "Hermes Is Up to Date"
+            case .upToDate: return "Omni Agent Is Up to Date"
             case .cantUpdateHere: return "\(name) Can’t Update Itself"
             case .unchanged(let version): return version.map { "Still on \(HermesUpdateEnd.normalized($0))" } ?? "Version Unchanged"
             case .unconfirmed: return "Couldn’t Confirm the Version"
@@ -752,7 +752,7 @@ import UserNotifications
 
     /// A Nous agent that came back on the same Hermes.
     nonisolated static func cloudUnchanged(name: String, version: String?) -> String {
-        "Nous restarted \(name) on \(version.map(HermesUpdateEnd.normalized) ?? "the same Hermes"). Nous hasn’t released a newer Hermes yet."
+        "Nous restarted \(name) on \(version.map(HermesUpdateEnd.normalized) ?? "the same Omni Agent"). Nous hasn’t released a newer Omni Agent yet."
     }
 
     var line: String? {
@@ -760,12 +760,12 @@ import UserNotifications
         case .checking: return nil
         case .asking:
             return kind == .cloud ? CloudCopy.updateMessage
-                : "Bots finish the replies they’re working on, then Hermes installs the update and restarts. Hermes can’t skip that wait."
+                : "Bots finish the replies they’re working on, then Omni Agent installs the update and restarts. Your Omni Agent can’t skip that wait."
         case .working: return Self.keepsGoing
         case .ended(let end):
             switch end {
-            case .updated: return note ?? (kind == .cloud ? "\(name) answers on its new Hermes." : "\(name) is back and running the new Hermes.")
-            case .upToDate: return "\(name) runs the newest Hermes. Nothing to do."
+            case .updated: return note ?? (kind == .cloud ? "\(name) answers on its new Omni Agent." : "\(name) is back and running the new Omni Agent.")
+            case .upToDate: return "\(name) runs the newest Omni Agent. Nothing to do."
             case .cantUpdateHere(let method, let command):
                 return command == nil ? "\(method), so it’s updated wherever it’s run from, not from here."
                     : "\(method). Run this on \(name) to update it:"
@@ -773,7 +773,7 @@ import UserNotifications
                 if kind == .cloud { return Self.cloudUnchanged(name: name, version: version) }
                 return note ?? "The update finished, but \(name) still reports the same version."
             case .unconfirmed:
-                return kind == .cloud ? "Nous restarted \(name), but Omni couldn’t read its Hermes version, so it can’t say whether it changed."
+                return kind == .cloud ? "Nous restarted \(name), but Omni couldn’t read its Omni Agent version, so it can’t say whether it changed."
                     : "The update finished, but \(name) didn’t answer with its version. Check Status & Maintenance in a minute."
             case .failed(let reason): return reason
             }
@@ -896,7 +896,7 @@ enum CloudUpdateSignal {
 }
 
 extension CloudCopy {
-    static let agentPlace = "Nous Hermes Cloud agent"
+    static let agentPlace = "Nous Portal agent"
 }
 
 // MARK: - The sheet
@@ -1061,7 +1061,7 @@ struct HermesUpdateView: View {
                         .padding(.bottom, dp(12))
                 }
             }
-            .navigationTitle(update.kind == .cloud ? "Update Agent" : "Update Hermes")
+            .navigationTitle(update.kind == .cloud ? "Update Agent" : "Update Omni Agent")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { SheetCloseToolbar(word: closeWord, id: "hermes-update.close") { update.close() } }   // [mac] Mac polish #123
             .animation(HQMotion.swiftUI(.smooth(duration: HQMotion.move)), value: update.phase)
@@ -1422,7 +1422,7 @@ extension HermesUpdate {
             case "working":
                 for index in steps.indices { steps[index].detail = nil }
                 set(.ask, .done, from: 140, to: 136)
-                set(.reinstall, .active, "Installing Hermes…", from: 136)
+                set(.reinstall, .active, "Installing Omni Agent…", from: 136)
                 phase = .working
             case "updated", "unchanged", "unconfirmed":
                 for index in steps.indices { steps[index].detail = nil }
@@ -1459,7 +1459,7 @@ extension HermesUpdate {
             set(.restart, .done, from: 90, to: 20)
             set(.confirm, .done, from: 20, to: 14)
             phase = .ended(state == "updated" ? .updated(to: "0.23.0") : .unchanged(version: "0.22.5"))
-            if state == "unchanged" { note = "Hermes says it installed 0.23.0, but \(name) still reports 0.22.5. Restarting Hermes may finish it." }
+            if state == "unchanged" { note = "Your Omni Agent says it installed 0.23.0, but \(name) still reports 0.22.5. Restarting Omni Agent may finish it." }
         case "cant":
             steps = [steps[0]]
             phase = .ended(.cantUpdateHere(method: HermesInstallWords.method("docker") ?? "", command: "docker compose pull && docker compose up -d"))
@@ -1470,8 +1470,8 @@ extension HermesUpdate {
         case "failed":
             set(.drain, .skipped, from: 200, to: 200)
             set(.install, .failed, from: 200, to: 60)
-            phase = .ended(.failed(reason: "Update pulled new code, but restoring local changes hit conflicts. Hermes kept the old version running."))
-            let lines = ["⚕ Updating Hermes Agent…", "→ Fetching origin…", "→ Restoring local changes…",
+            phase = .ended(.failed(reason: "Update pulled new code, but restoring local changes hit conflicts. Your Omni Agent kept the old version running."))
+            let lines = ["⚕ Updating Omni Agent…", "→ Fetching origin…", "→ Restoring local changes…",
                          "✗ Update pulled new code, but restoring local changes hit conflicts."]
             let run = GatewayActionRun(status: { _ in GatewayActionStatus(name: "hermes-update", running: false, exitCode: 1, lines: lines) })
             run.start { "hermes-update" }
@@ -1489,7 +1489,7 @@ extension HermesUpdate {
 struct HermesUpdateButton: View {
     var body: some View {
         if let app = MainTabController.current?.services as? AppModel, let account = app.account, !app.readOnlyGateway {
-            Button("Update Hermes") { HermesUpdateCenter.shared.update(account, from: nil) }
+            Button("Update Omni Agent") { HermesUpdateCenter.shared.update(account, from: nil) }
                 .accessibilityIdentifier("hermes-update.open")
         }
     }

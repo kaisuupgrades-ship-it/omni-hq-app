@@ -451,7 +451,7 @@ nonisolated enum JobWords {
             return ["Where it was created", platform.isEmpty ? "" : platformName(platform, labels: labels), chat]
                 .filter { !$0.isEmpty }.joined(separator: " · ")
         }
-        if value == "local" { return labels["local"] ?? "Keep in Hermes (no message)" }
+        if value == "local" { return labels["local"] ?? "Keep in your Omni Agent (no message)" }
         if value == "inbox" { return labels["inbox"] ?? "Inbox" }
         let pieces = value.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         let platform = pieces[0], chat = pieces.count > 1 ? pieces[1] : "", thread = pieces.count > 2 ? pieces[2] : ""
@@ -491,7 +491,7 @@ nonisolated enum JobWords {
     static func readableTargetName(_ name: String, profiles: [String: String] = [:]) -> String {
         RX.c(#"\(([a-z0-9][a-z0-9_-]*)\)$"#, .caseInsensitive).replace(name, all: false) { g in
             let id = g[1] ?? ""
-            if id == "default" { return "(Hermes)" }
+            if id == "default" { return "(Omni Agent)" }
             let shown = profiles[id] ?? (RX.c(#"[-_]"#).test(id) || RX.c(#"^[a-z]"#).test(id) ? titleCase(id) : id)
             return "(\(shown))"
         }

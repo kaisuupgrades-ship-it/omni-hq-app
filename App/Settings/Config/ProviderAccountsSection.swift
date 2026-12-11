@@ -307,7 +307,7 @@ struct ProviderAccountsSection: View {
     private func confirmRemove(_ item: CredentialPoolAccountView) {
         TextPrompt.confirm(
             title: "Remove \(item.displayName)?",
-            message: "Hermes removes this credential from \(providerTitle)’s rotation on \(HostWord.phrase).",
+            message: "Your Omni Agent removes this credential from \(providerTitle)’s rotation on \(HostWord.phrase).",
             action: "Remove",
             from: router.presenter
         ) {
@@ -438,7 +438,7 @@ struct ProviderPoolStrategyPicker: View {
                     }
                 } footer: {
                     HQSectionFooter {
-                        Text("Hermes uses this rule whenever \(providerName) has two or more accounts. Saved on \(HostWord.phrase).")
+                        Text("Your Omni Agent uses this rule whenever \(providerName) has two or more accounts. Saved on \(HostWord.phrase).")
                     }
                 }
             }.hqMacSettingsRowInsets()

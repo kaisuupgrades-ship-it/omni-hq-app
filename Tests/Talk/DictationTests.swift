@@ -751,7 +751,7 @@ struct DictationTests {
         #expect(seen.words == ["Buy oat milk"])
         #expect(seen.notices.isEmpty)
         #expect(GatewayWordsMemory.last == .afterStop(.didNotOpen))
-        #expect(LiveWords.diagnosticsLine == "from Hermes after Stop, not as you speak: the connection to Hermes didn’t open")
+        #expect(LiveWords.diagnosticsLine == "from your Omni Agent after Stop, not as you speak: the connection to your Omni Agent didn’t open")
     }
 
     @Test func nothingHeardHereGoesToTheGateway() async {

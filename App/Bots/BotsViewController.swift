@@ -1338,13 +1338,13 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
                     }
                 } else if let organizer, organizer.editing != nil {
                     // A bot can be made right here (the bar's + › New Bot); the button is that same flow.
-                    empty.secondaryText = "Make a bot here or in Hermes, and it shows up here."
+                    empty.secondaryText = "Make a bot here or in your Omni Agent, and it shows up here."
                     var make = UIButton.Configuration.hqPush()
                     make.title = "New Bot"
                     empty.button = make
                     empty.buttonProperties.primaryAction = UIAction { [weak organizer] _ in organizer?.newBot() }
                 } else {
-                    empty.secondaryText = "Bots you make in Hermes show up here."
+                    empty.secondaryText = "Bots you make in your Omni Agent show up here."
                 }
             }
             config = empty

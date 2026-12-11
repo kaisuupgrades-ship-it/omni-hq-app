@@ -86,7 +86,7 @@ struct ReadAloudTests {
         chat.connection = .reconnecting(attempt: 1)
         center.toggle(messageId: "m1", markdown: "Hello.", in: chat)
         #expect(speaker.sessions.isEmpty)
-        #expect(failures.all.map(\.reason) == ["The computer running Hermes isn’t reachable right now. Try again when it reconnects."])
+        #expect(failures.all.map(\.reason) == ["The computer running Omni Agent isn’t reachable right now. Try again when it reconnects."])
     }
 
     @Test func aFailureCarriesTheGatewaysWordsAndNothingStaysOn() async {

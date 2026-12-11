@@ -47,7 +47,7 @@ import UIKit
         let compose: [UIMenuElement] = [
             item("Attach Files…", attach, "a", [.command, .shift]),
             item("Record Voice Memo", memo, "r", [.command, .shift]),
-            (DictationShortcutPref.command(for: DictationShortcutPref.read()) as UICommand?) ?? item("Dictate with Hermes", dictate),
+            (DictationShortcutPref.command(for: DictationShortcutPref.read()) as UICommand?) ?? item("Dictate with Omni", dictate),
             item("Talk", talk, "t", [.command, .shift]),
         ]
         let talking: [UIMenuElement] = [

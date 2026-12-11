@@ -146,7 +146,7 @@ struct OnboardingGateTests {
     @Test func everyStepHasItsScreenAndBarTitle() {
         let titles: [OnboardingStep: String] = [.where: "Set it up yourself", .mac1: "Step 1 of 3", .mac2: "Step 2 of 3", .mac3: "Step 3 of 3",
                                                 .linux1: "Step 1 of 3", .linux2: "Step 2 of 3", .linux3: "Step 3 of 3",
-                                                .other1: "Step 1 of 2", .other2: "Step 2 of 2", .manual: "Without Hermes’s help"]
+                                                .other1: "Step 1 of 2", .other2: "Step 2 of 2", .manual: "Without Omni Agent’s help"]
         for step in OnboardingStep.allCases where step != .welcome {
             let flow = flow()
             flow.go(step)

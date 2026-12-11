@@ -112,7 +112,7 @@ final class OnboardingNavigationController: UINavigationController {
             guard let self else { return }
             self.go(self.sawMessage ? .hermes : .start)
         }
-        // The headings: "Add another Hermes." when adding one (UX study #24; the web says "Add a gateway."), "Sign in to Hermes." everywhere else (D36).
+        // The headings: "Add another Omni Agent." when adding one (UX study #24; the web says "Add a gateway."), "Sign in to Omni." everywhere else (D36).
         if case .sheet(let title, _) = mode, title == "Add Gateway" { formModel.heading = OnboardingCopy.addHeading }
         else { formModel.heading = OnboardingCopy.formHeading }
         formModel.onBusyChanged = { [weak self] busy in self?.isBusy = busy }
@@ -140,6 +140,8 @@ final class OnboardingNavigationController: UINavigationController {
     func go(_ step: OnboardingStep) {
         guard !isBusy, step != current, navigationController.topViewController is OnboardingStepController else { return }
         let leavingForm = current == .connect
+        // [omni-sign-in] Any way to the form but the welcome's Sign in with Omni is a way to its address form.
+        if step == .connect { formModel.otherWaysOpen = true }
         AppLog.trace("onboard", "onboarding step reached: \(step)")
         if step == .hermes { sawMessage = true }
         // [first-run] A typed address, "I Have the Address" and the like get today's whole form; a link gets Found.
@@ -174,6 +176,16 @@ final class OnboardingNavigationController: UINavigationController {
         openingFound = false
         formModel.fill(address: address)
         return true
+    }
+
+    /// [omni-sign-in] The welcome's Sign in with Omni: the form comes on (Other Ways to Connect closed) and the Omni
+    /// sign-in starts there, so its progress, a cancel or an error shows where the other ways are one tap away.
+    func signInWithOmni() {
+        guard !isBusy, navigationController.topViewController is OnboardingStepController else { return }
+        go(.connect)
+        formModel.otherWaysOpen = false
+        // After the push: the browser sheet needs a settled window to present from.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.formModel.signInWithOmni() }
     }
 
     /// [first-run] Whether this flow draws the first run (`FirstRunArrival`).
@@ -247,10 +259,13 @@ final class OnboardingNavigationController: UINavigationController {
             guard let self, !self.isBusy else { return }
             self.openCloud?()
         }
-        if let arrival, let screen = buildArrival(step, arrival: arrival, go: go, cloud: cloud) { return screen }
+        // [omni-sign-in] The welcome's one button: the form (where a failed or cancelled sign-in is told, with Other Ways
+        // to Connect under it), with Sign in with Omni already started.
+        let signIn: () -> Void = { [weak self] in self?.signInWithOmni() }
+        if let arrival, let screen = buildArrival(step, arrival: arrival, go: go, cloud: cloud, signIn: signIn) { return screen }
         switch step {
         case .welcome:
-            return OnboardingStepController(step: step) { WelcomeView(go: go) }
+            return OnboardingStepController(step: step) { WelcomeView(go: go, signIn: signIn) }
         case .start:
             let fill: (String) -> Void = { [weak self] address in self?.showForm(address: address) }
             // [cf-access] The form, with the Cloudflare Access token's fields already open under the address.
@@ -303,12 +318,12 @@ final class OnboardingNavigationController: UINavigationController {
 
     /// [first-run] The redrawn screens (welcome, start, hermes); nil for every other step.
     private func buildArrival(_ step: OnboardingStep, arrival: ArrivalHost, go: @escaping (OnboardingStep) -> Void,
-                              cloud: (() -> Void)?) -> UIViewController? {
+                              cloud: (() -> Void)?, signIn: @escaping () -> Void) -> UIViewController? {
         let kit = arrival.kit, entrance = arrival.entrance(step)
         let back: () -> Void = { [weak self] in self?.back() }
         switch step {
         case .welcome:
-            return arrival.screen(step) { ArrivalHelloView(kit: kit, entrance: entrance, go: go) }
+            return arrival.screen(step) { ArrivalHelloView(kit: kit, entrance: entrance, go: go, signIn: signIn) }
         case .start:
             let access: () -> Void = { [weak self] in
                 guard let self, !self.isBusy else { return }

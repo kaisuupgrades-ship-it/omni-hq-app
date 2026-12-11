@@ -625,7 +625,7 @@ final class HTMLPageSheet: UIViewController, WKNavigationDelegate, WKScriptMessa
             NotificationCenter.default.addObserver(self, selector: #selector(tileDidChange(_:)), name: TileMaker.tileChanged, object: nil)
         }
         #if DEBUG
-        if UserDefaults.standard.string(forKey: "HQDebugTour") == "htmlstatus" { show("Sent to Hermes — waiting for a reply…") }
+        if UserDefaults.standard.string(forKey: "HQDebugTour") == "htmlstatus" { show("Sent to your Omni Agent — waiting for a reply…") }
         if UserDefaults.standard.string(forKey: "HQDebugTour") == "htmlupdate" { noteExternalUpdateAvailable(url: file) }
         #endif
         // [tiles] A spinner only when drawing takes a moment: a page from this Mac's copy draws before it would show.

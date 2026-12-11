@@ -33,7 +33,7 @@ import UIKit
         #expect(first.installCommand == "hermes skills install official/finance/stocks")
         #expect(first.pageURL?.absoluteString == "https://hermes-agent.nousresearch.com/marketplace/skills/hermes-optional/finance/stocks")
         #expect(list[1].isBuiltIn)
-        #expect(list[1].sourceWord == "Built into Hermes")
+        #expect(list[1].sourceWord == "Built into Omni Agent")
     }
 
     @Test func pageWithoutSkillsReadsEmpty() {
@@ -266,7 +266,7 @@ private extension MarketplaceItem {
     }
 
     @Test func appsHeaderCounts() {
-        #expect(MarketplaceConnectors.appsHeader(1) == "1 App from Hermes")
-        #expect(MarketplaceConnectors.appsHeader(64) == "64 Apps from Hermes")
+        #expect(MarketplaceConnectors.appsHeader(1) == "1 App from your Omni Agent")
+        #expect(MarketplaceConnectors.appsHeader(64) == "64 Apps from your Omni Agent")
     }
 }

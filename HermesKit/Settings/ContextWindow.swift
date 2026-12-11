@@ -50,12 +50,12 @@ nonisolated enum ContextWindow {
     /// word that a chat the model can't hold fails. Nil when it fits or the model's own isn't known.
     static func caution(_ tokens: Int?, own: Int?) -> String? {
         guard let tokens, let own, own > 0, tokens > own else { return nil }
-        return "That’s more than the model’s own \(label(own)). If the model really can’t hold that much, long chats can fail before Hermes sums them up."
+        return "That’s more than the model’s own \(label(own)). If the model really can’t hold that much, long chats can fail before Omni Agent sums them up."
     }
 
     /// Why a typed size can't be saved, or nil when it can.
     static func problem(_ text: String) -> String? {
         guard let tokens = parse(text) else { return "Type a size, such as 300K." }
-        return tokens < minimum ? "Hermes needs at least \(label(minimum))." : nil
+        return tokens < minimum ? "Your Omni Agent needs at least \(label(minimum))." : nil
     }
 }

@@ -338,7 +338,7 @@ final class ComposerView: UIView, UITextViewDelegate, HoldsOwnGlass, KeepsKeyboa
     var onMemoSend: (() -> Void)?
     // [talk] Talk in the circle (docs/spec/3x-talk.md §5.1). `ChatVoiceHost` says when a conversation could start here.
     var talkAvailable = false { didSet { if talkAvailable != oldValue { updatePrimary(animated: true) } } }
-    var talkName = "Hermes" { didSet { if talkName != oldValue { primaryButton.talkName = talkName; updatePrimary(animated: false) } } }
+    var talkName = "Omni Agent" { didSet { if talkName != oldValue { primaryButton.talkName = talkName; updatePrimary(animated: false) } } }
     var onTalk: (() -> Void)?
     /// [talk] The circle became something else (the Talk tip steps aside when it is no longer Talk).
     var onPrimaryChange: (() -> Void)?
@@ -2539,7 +2539,7 @@ final class PrimaryButton: UIControl {
     private(set) var kind: ComposerView.Primary = .disabled
     private(set) var showsSaveCheck = false
     // [talk] Talk's name, its hold menu and VoiceOver's way to it (docs/spec/3x-talk.md §5.1).
-    var talkName = "Hermes"
+    var talkName = "Omni Agent"
     var menuProvider: (() -> UIMenu?)? { didSet { applyTalkExtras() } }
     var onOptions: (() -> Void)? { didSet { applyTalkExtras() } }
     /// Send's hold menu (Steer / Queue), offered only while `offersSendOptions` (a reply runs, typed text in the field).

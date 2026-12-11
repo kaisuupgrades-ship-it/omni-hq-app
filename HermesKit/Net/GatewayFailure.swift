@@ -130,14 +130,14 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         switch failure {
         case .unreachable: return "Can’t reach that computer over SSH. Check its name, that it’s on, and that SSH (Remote Login) is turned on there."
         case .timeout: return "That computer didn’t answer in time. Check that it’s on and that this \(device) can reach it."
-        case .hostKeyChanged: return "That computer’s identity isn’t the one Omni trusted when you added it, so it didn’t connect. If you reinstalled that computer, remove this Hermes and add it again."
+        case .hostKeyChanged: return "That computer’s identity isn’t the one Omni trusted when you added it, so it didn’t connect. If you reinstalled that computer, remove this Omni Agent and add it again."
         case .keyRefused(let passwordAllowed):
             return passwordAllowed
                 ? "That computer doesn’t know this \(device) yet. Type its password once and Omni adds this \(device)’s key for you, or add the key there yourself."
                 : "That computer doesn’t know this \(device) yet, and it takes no passwords. Copy this \(device)’s key and add it to ~/.ssh/authorized_keys there, then try again."
         case .passwordRefused: return "That computer didn’t accept the user name or password."
-        case .nothingListening: return "Signed in over SSH, but Hermes isn’t answering on that computer. Start it there with “hermes serve”, then try again. If it uses another port, set it under More Options."
-        case .portBusy: return "Another app on this \(device) is using the port this Hermes was saved with. Quit it and try again, or remove this Hermes and add it again."
+        case .nothingListening: return "Signed in over SSH, but Omni Agent isn’t answering on that computer. Start it there with “hermes serve”, then try again. If it uses another port, set it under More Options."
+        case .portBusy: return "Another app on this \(device) is using the port this Omni Agent was saved with. Quit it and try again, or remove this Omni Agent and add it again."
         case .keyNotInstalled: return "Signed in, but couldn’t add this \(device)’s key on that computer. Copy the key and add it to ~/.ssh/authorized_keys there yourself, then try again."
         case .failed: return "Couldn’t set up the SSH connection to that computer. Try again."
         }
@@ -153,7 +153,7 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         case .invalidURL, .invalidDestination: "Enter the full address, like https://my-mac.tail1234.ts.net."
         case .insecureURL: "Use an https:// address. Plain http:// works only for private addresses: your local network, a VPN such as Tailscale or WireGuard, and names ending in .local, .lan, .internal or .home.arpa."
         case .missingFields: "Enter the address, username and password."
-        case .notHermes: "That address answered, but it isn’t Hermes. Check the address, including any :port at the end."
+        case .notHermes: "That address answered, but it isn’t Omni Agent. Check the address, including any :port at the end."
         case .notOpenClaw: "That address answered, but it isn’t an OpenClaw gateway. Check the address, including :18789."
         case .pairingRequired(let requestId):
             if let requestId, !requestId.isEmpty {
@@ -163,25 +163,25 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
             }
         case .bootstrapTokenInvalid:
             "This setup code has expired or was already used. Run /pair qr in your OpenClaw chat or openclaw qr in your terminal for a fresh code."
-        case .hostRejected: "Your gateway doesn’t accept connections at this address yet. On \(HostWord.phrase), set HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env to this exact address, restart the Hermes dashboard, then try again."
-        case .gatewayOutdated: "\(HostWord.sentence) has a version of Hermes that’s too old for Omni. Update Hermes there, then try again."
+        case .hostRejected: "Your gateway doesn’t accept connections at this address yet. On \(HostWord.phrase), set HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env to this exact address, restart the Omni Agent dashboard, then try again."
+        case .gatewayOutdated: "\(HostWord.sentence) has a version of Omni Agent that’s too old for Omni. Update Omni Agent there, then try again."
         case .unreachable: "Can’t reach \(HostWord.phrase). Check that it’s on, and that Tailscale is on here too if you use it."
-        case .timeout: "Hermes didn’t answer in time. The computer running it may be busy, asleep or off."
+        case .timeout: "Your Omni Agent didn’t answer in time. The computer running it may be busy, asleep or off."
         case .tls: "This \(DeviceWord.name) doesn’t trust your gateway’s HTTPS certificate. Use a certificate from a public authority, such as Tailscale HTTPS."
         case .tailscaleOff: "Turn on Tailscale to reach \(HostWord.phrase), then try again."   // UX study #24
         case .offline: "You’re offline. Omni reconnects when the network is back."
         case .rateLimited: "Your gateway is busy right now. Wait a minute, then try again."
-        case .unavailable: "Hermes isn’t answering right now. It may be restarting — try again in a moment."
-        case .blocked: "Something in front of Hermes turned this \(DeviceWord.name) away, such as a proxy or a firewall. You’re still signed in, and Omni keeps trying."
+        case .unavailable: "Your Omni Agent isn’t answering right now. It may be restarting — try again in a moment."
+        case .blocked: "Something in front of Omni Agent turned this \(DeviceWord.name) away, such as a proxy or a firewall. You’re still signed in, and Omni keeps trying."
         case .gatewayError: "Your gateway couldn’t complete that. Try again."
         case .keychainLocked: "Unlock your \(DeviceWord.name), then try again."
         case .keychainUnreadable: "Your saved sign-in couldn’t be read. Sign in again."
         case .keychainUnavailable: "This \(DeviceWord.name) couldn’t open your saved sign-in. Try again."
         case .keychainClearFailed: "This \(DeviceWord.name) couldn’t remove your saved sign-in. Try again."
-        case .nousUnavailable: "This Hermes doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below."
+        case .nousUnavailable: "This Omni Agent doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below."
         case .nousCancelled: ""
         case .nousFailed: "Nous sign-in didn’t finish. Try again."
-        case .notOwner: "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Hermes was set up with."
+        case .notOwner: "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Omni Agent was set up with."
         case .omniFailed: "Omni sign-in didn’t finish. Try again."
         case .omniNoAgents: "This Omni login doesn’t have an agent to use yet. Ask Omni to connect yours, or use Other Ways to Connect."
         case .paused: "Paused while Omni is in the background."
@@ -193,7 +193,7 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         case .heldUnreachable: "Can’t reach \(HostWord.phrase) right now. Try again."                    // [offline]
         case .heldTimeout: "\(HostWord.sentence) isn’t answering right now. Try again in a moment."        // [offline]
         case .ssh(let failure): Self.sshMessage(failure)
-        case .sshGated: "That Hermes asks for a sign-in of its own, which doesn’t work through SSH. Go back, choose I Already Have an Address, and use the address it was set up with."
+        case .sshGated: "That Omni Agent asks for a sign-in of its own, which doesn’t work through SSH. Go back, choose Other Ways to Connect, and use the address it was set up with."
         }
     }
 
@@ -327,7 +327,7 @@ nonisolated extension RPCError {
         if code == -32601 || code == -32602 || code == -32600
             || message.range(of: #"^\s*(invalid[ _]params|method not found|unknown method)"#,
                              options: [.regularExpression, .caseInsensitive]) != nil {
-            return "Your gateway didn’t accept that request. Updating Hermes on \(HostWord.phrase) may help."
+            return "Your gateway didn’t accept that request. Updating Omni Agent on \(HostWord.phrase) may help."
         }
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         if code == -32603 || code == -32700 || trimmed.isEmpty { return GatewayFailure.gatewayError(nil).message }

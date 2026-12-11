@@ -18,3 +18,4 @@ KeychainVaultTests
 OmniSignInTests
 OnboardingModelTests
 OnboardingFlowTests
+BrandCopyTests

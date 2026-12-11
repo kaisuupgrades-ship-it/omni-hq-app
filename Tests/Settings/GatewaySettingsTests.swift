@@ -104,7 +104,7 @@ nonisolated private let defaults: JSONValue = [
         #expect(fields.map(\.key) == ["approvals.mode", "approvals.timeout", "approvals.mcp_reload_confirm", "command_allowlist"])
         #expect(fields[0].control == .choice(options: ["manual", "smart", "off"], free: false, searchable: false))
         #expect(fields[0].label == "Approval Mode")
-        #expect(fields[0].description == "How Hermes handles commands that need your approval.")
+        #expect(fields[0].description == "How Omni Agent handles commands that need your approval.")
         #expect(fields[1].control == .number)
         #expect(fields[2].control == .toggle)
         #expect(fields[2].description == nil, "round 2: the label now says what the schema's description said, so it isn't repeated")

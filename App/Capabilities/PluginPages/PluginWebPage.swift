@@ -210,9 +210,9 @@ final class PluginWebPageController: UIViewController, WKNavigationDelegate, WKU
                 AppLog.note("plugin-pages", "\(page.name) bundle failed after \(AppLog.ms(since: started)) ms: \(status.map { "HTTP \($0)" } ?? "\(type(of: error))")")
                 if status == 404 {
                     self.state.phase = .failed(title: "Couldn’t Open \(page.label)",
-                                               words: "Hermes didn’t send this page’s files. Check that the plugin is on for \(self.botName) in Plugins. If it was just installed, Hermes may need a restart first.")
+                                               words: "Your Omni Agent didn’t send this page’s files. Check that the plugin is on for \(self.botName) in Plugins. If it was just installed, Omni Agent may need a restart first.")
                 } else {
-                    let words = (error as? HTTPError)?.plainWords ?? (error as? LocalizedError)?.errorDescription ?? "Hermes didn’t answer."
+                    let words = (error as? HTTPError)?.plainWords ?? (error as? LocalizedError)?.errorDescription ?? "Your Omni Agent didn’t answer."
                     self.state.phase = .failed(title: "Couldn’t Open \(page.label)", words: words)
                 }
             }
@@ -421,7 +421,7 @@ final class PluginWebPageController: UIViewController, WKNavigationDelegate, WKU
                 if error.status >= 500 || error.status == 408 || error.status == 429 { self?.noteTrouble(error.plainWords) }
                 replyHandler(["status": error.status, "body": error.body ?? "", "words": error.plainWords], nil)
             } catch {
-                let words = (error as? LocalizedError)?.errorDescription ?? "Omni couldn’t reach Hermes."
+                let words = (error as? LocalizedError)?.errorDescription ?? "Omni couldn’t reach Omni Agent."
                 AppLog.note("plugin-pages", "\(name) \(method) \(AppLog.tag(path)) failed: \(type(of: error))")
                 self?.noteTrouble(words)
                 replyHandler(["status": 0, "error": words], nil)
@@ -558,14 +558,14 @@ final class PluginWebPageController: UIViewController, WKNavigationDelegate, WKU
 
 /// What the main bot is asked when a page's routes need the web server restarted.
 enum PluginPageRestart {
-    static func title(page: String) -> String { "Restart Hermes so \(page) opens in \(AppIdentity.current.displayName)." }
+    static func title(page: String) -> String { "Restart Omni Agent so \(page) opens in \(AppIdentity.current.displayName)." }
 
     static func prompt(label: String, plugin: String, bot: String) -> String {
         let app = AppIdentity.current.displayName
         return """
-        Please restart Hermes so the \(plugin) plugin's page (\(label)) works in \(app). It's installed and on for \(bot), but the server hasn't loaded its routes yet: /api/plugins/\(plugin)/ answers 404. Do it yourself with your terminal tools; ask me only for what you can't do.
+        Please restart Omni Agent so the \(plugin) plugin's page (\(label)) works in \(app). It's installed and on for \(bot), but the server hasn't loaded its routes yet: /api/plugins/\(plugin)/ answers 404. Do it yourself with your terminal tools; ask me only for what you can't do.
 
-        Hermes loads a plugin's web routes only when its web server starts, so restart the server \(app) connects to (hermes dashboard or hermes serve). Find how it runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Hermes down and locks me out. Don't restart anything else.
+        Your Omni Agent loads a plugin's web routes only when its web server starts, so restart the server \(app) connects to (hermes dashboard or hermes serve). Find how it runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Omni Agent down and locks me out. Don't restart anything else.
 
         When you're done, tell me in a sentence what you did.
         """
@@ -764,11 +764,11 @@ struct PluginWebPageStatus: View {
                 }
                 .accessibilityIdentifier("plugin-web-page.failed")
             case .needsRestart:
-                message(symbol: "arrow.clockwise.circle", title: "Restart Hermes to Finish",
-                        words: "\(page.label) is installed, but Hermes loads a plugin’s web routes only when its web server starts. Restart Hermes once and this page will work.") {
+                message(symbol: "arrow.clockwise.circle", title: "Restart Omni Agent to Finish",
+                        words: "\(page.label) is installed, but Omni Agent loads a plugin’s web routes only when its web server starts. Restart Omni Agent once and this page will work.") {
                     VStack(spacing: dp(10)) {
                         if canAsk {
-                            Button(state.asking ? "Asking…" : "Ask Hermes to Restart", action: restart)
+                            Button(state.asking ? "Asking…" : "Ask Omni Agent to Restart", action: restart)
                                 .hqEmptyActionButtonStyle(glass: true)
                                 .disabled(state.asking)
                                 .accessibilityIdentifier("plugin-web-page.ask-restart")

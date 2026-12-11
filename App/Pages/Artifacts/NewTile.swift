@@ -433,7 +433,7 @@ final class TileMaker {
     nonisolated static func prompt(_ what: String, size: PinTileSize? = nil, schedule: TileScheduleChoice = .auto) -> String {
         let sizeNote = size.map { " Design it to look great especially at \($0.shapeWords)." } ?? ""
         return """
-        Make me a live tile for my Hermes HQ Dashboard showing: \(what)
+        Make me a live tile for my Omni Dashboard showing: \(what)
 
         Use the hermes-hq-push:dashboard-tile skill (open it with skill_view first) and follow it: make the tile \
         the way it says, with the real numbers in, run its check_tile.py until it passes, and look at the pictures \
@@ -455,7 +455,7 @@ final class TileMaker {
     /// rewrites it changed too (or the next update would undo the change).
     nonisolated static func changePrompt(path: String, what: String) -> String {
         """
-        Change my Hermes HQ Dashboard tile \(path): \(what)
+        Change my Omni Dashboard tile \(path): \(what)
 
         Use the hermes-hq-push:dashboard-tile skill (open it with skill_view first). Change that same tile in place, \
         the way the skill says: keep its path, its name (unless I asked for a new one), the job that keeps it fresh \
@@ -477,7 +477,7 @@ final class TileMaker {
         """
         \(prompt)
 
-        (Asked from my Hermes HQ tile “\(name)”, \(path). Do it, then give that tile its new data in place so it \
+        (Asked from my Omni tile “\(name)”, \(path). Do it, then give that tile its new data in place so it \
         shows the result (the way the hermes-hq-push:dashboard-tile skill says); keep its look, its name and its \
         job. Reply in a line or two.)
         """
@@ -487,7 +487,7 @@ final class TileMaker {
     /// job (or its refresh script) may still write the newer look, so the tile's bot brings it in line.
     nonisolated static func rolledBackPrompt(path: String, name: String, version: Int) -> String {
         """
-        I rolled my Hermes HQ tile “\(name)” (\(path)) back to its version \(version). The file is already restored and \
+        I rolled my Omni tile “\(name)” (\(path)) back to its version \(version). The file is already restored and \
         looks the way I want: don't change its look, layout, <title> or <meta> tags.
 
         If a scheduled job or a refresh script rewrites this tile, make sure its next run keeps this version's look and \

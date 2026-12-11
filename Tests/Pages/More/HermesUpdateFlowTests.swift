@@ -64,7 +64,7 @@ struct HermesUpdateDecodingTests {
         #expect(refusal?.code == "docker_update_unsupported")
         #expect(refusal?.command == "docker compose pull")
         #expect(HermesUpdateRefusal(json: json(#"{"ok": true, "name": "hermes-update"}"#)) == nil)
-        #expect(HermesInstallWords.method(refusal?.code) == "Hermes runs in a Docker container here")
+        #expect(HermesInstallWords.method(refusal?.code) == "Your Omni Agent runs in a Docker container here")
     }
 }
 
@@ -174,7 +174,7 @@ struct HermesUpdateStepTests {
 
     @Test func aFailedInstallStopsOnTheInstall() {
         var progress = HermesUpdateProgress()
-        let lines = ["⚕ Updating Hermes Agent…", "→ Installing dependencies…", "✗ Update failed. Nothing was changed."]
+        let lines = ["⚕ Updating Omni Agent…", "→ Installing dependencies…", "✗ Update failed. Nothing was changed."]
         progress.read(status(lines))
         progress.read(status(lines, running: false, exit: 1))
         #expect(progress.finished)
@@ -231,7 +231,7 @@ struct HermesUpdateEndTests {
 
     @Test func theNousUnchangedLine() {
         #expect(HermesUpdate.cloudUnchanged(name: "Research Bot", version: "v0.22.5")
-                == "Nous restarted Research Bot on 0.22.5. Nous hasn’t released a newer Hermes yet.")
+                == "Nous restarted Research Bot on 0.22.5. Nous hasn’t released a newer Omni Agent yet.")
     }
 
     @Test func words() {

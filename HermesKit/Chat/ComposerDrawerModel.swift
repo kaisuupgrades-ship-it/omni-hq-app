@@ -167,7 +167,7 @@ nonisolated enum ComposerDrawerModel {
     static let looking = "Looking…"
     static let noMatches = "No matches."
     static let noCommands = "No Commands Available"   // [mac-ui-issues] the Commands pop-up's own words (`CommandsSheetViewController.emptyTitle`)
-    static let noCommandsText = "Hermes sent no commands or skills for this chat. Skills added on \(HostWord.phrase) show up here."
+    static let noCommandsText = "Your Omni Agent sent no commands or skills for this chat. Skills added on \(HostWord.phrase) show up here."
     static let checkAgain = "Check Again"
     static let folderMissing = "This chat’s folder isn’t on \(HostWord.phrase)."
 

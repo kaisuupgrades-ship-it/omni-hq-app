@@ -24,7 +24,7 @@ struct TalkMenusTests {
         // Three groups: start alone, the two switches, the two help items.
         #expect(nodes.count == 3)
         let items = flat(nodes)
-        #expect(items.map(\.title) == ["Start Voice Conversation", "Read Replies Aloud", "Dictate with Hermes", "How Voice Works", "Voice Settings…"])
+        #expect(items.map(\.title) == ["Start Voice Conversation", "Read Replies Aloud", "Dictate with Omni", "How Voice Works", "Voice Settings…"])
         #expect(items.map(\.image) == ["waveform", "speaker.wave.2", "mic", "info.circle", "gearshape"])
         #expect(items.map(\.identifier) == ["voice.options.start", "voice.options.read-replies", "voice.options.dictate", "voice.options.how",
                                             "voice.options.settings"])

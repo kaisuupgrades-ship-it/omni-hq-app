@@ -344,7 +344,7 @@ final class ImportPreviewModel {
         var title: String?
         var enabled = true
         if importedId != nil {
-            title = "Open in Hermes"
+            title = "Open in your Omni Agent"
         } else if case .loaded = phase, canImport {
             title = importing ? "Importing…" : "Import"
             enabled = !importing && isOnline
@@ -365,7 +365,7 @@ final class ImportPreviewModel {
                 button.accessibilityIdentifier = "import-sessions.import"
                 // One width that holds the longest words: in the Desktop Look the bar never re-measured it, and "Open in
                 // Hermes" wrapped in an "Import"-wide pill.
-                let sizes = ["Importing…", "Open in Hermes", "Import"].map { words -> CGSize in
+                let sizes = ["Importing…", "Open in your Omni Agent", "Import"].map { words -> CGSize in
                     button.configuration?.title = words
                     return button.sizeThatFits(CGSize(width: dp(1000), height: dp(100)))
                 }

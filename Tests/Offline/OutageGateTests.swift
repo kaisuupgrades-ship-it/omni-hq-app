@@ -159,9 +159,9 @@ import Testing
 
     @Test func heldFailuresReadAsWordsWithTheStableCodes() {
         #expect(GatewayFailure.heldUnreachable.code == "unreachable")
-        #expect(GatewayFailure.heldUnreachable.message == "Can’t reach the computer running Hermes right now. Try again.")
+        #expect(GatewayFailure.heldUnreachable.message == "Can’t reach the computer running Omni Agent right now. Try again.")
         #expect(GatewayFailure.heldTimeout.code == "timeout")
-        #expect(GatewayFailure.heldTimeout.message == "The computer running Hermes isn’t answering right now. Try again in a moment.")
+        #expect(GatewayFailure.heldTimeout.message == "The computer running Omni Agent isn’t answering right now. Try again in a moment.")
         #expect(GatewayFailure.heldTimeout.isHeld && GatewayFailure.heldUnreachable.isHeld)
         #expect(!GatewayFailure.timeout.isHeld && !GatewayFailure.unreachable.isHeld)
         // The stable codes still name the ordinary failures.

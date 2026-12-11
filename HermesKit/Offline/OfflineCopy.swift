@@ -43,21 +43,21 @@ nonisolated enum OfflineCopy {
                           recovery: "\(DeviceWord.Subject) isn’t connected to the internet. Omni reconnects as soon as it is."),
         "tailscale-off": Screen(title: "Turn On Tailscale",
                                 recovery: "Turn on Tailscale to reach \(HostWord.phrase). Omni reconnects as soon as it’s on."),
-        "timeout": Screen(title: "Hermes Isn’t Answering",
-                          recovery: "The computer running Hermes may be asleep or on another network. Omni keeps trying."),
-        "tls": Screen(title: "Can’t Verify Hermes",
+        "timeout": Screen(title: "Omni Agent Isn’t Answering",
+                          recovery: "The computer running Omni Agent may be asleep or on another network. Omni keeps trying."),
+        "tls": Screen(title: "Can’t Verify Omni Agent",
                       recovery: "\(DeviceWord.Subject) doesn’t trust the HTTPS certificate of \(HostWord.phrase). Omni keeps trying; if this continues, sign in with a trusted address."),
-        "gateway-outdated": Screen(title: "Update Hermes",
-                                   recovery: "\(HostWord.sentence) has a version of Hermes that’s too old for Omni. Update Hermes there; Omni keeps trying."),
-        "rate-limited": Screen(title: "Hermes Is Busy",
+        "gateway-outdated": Screen(title: "Update Omni Agent",
+                                   recovery: "\(HostWord.sentence) has a version of Omni Agent that’s too old for Omni. Update Omni Agent there; Omni keeps trying."),
+        "rate-limited": Screen(title: "Omni Agent Is Busy",
                                recovery: "It is limiting sign-ins right now. Omni will try again shortly."),
-        "host-rejected": Screen(title: "Hermes Isn’t Accepting This Address",
-                                recovery: "Hermes no longer accepts connections at the saved address. On the computer running Hermes, check HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env; Omni keeps trying."),
-        "not-hermes": Screen(title: "Can’t Reach Hermes",
-                             recovery: "The saved address answered, but not as Hermes. Omni keeps trying; check \(HostWord.phrase), or sign in with its current address."),
+        "host-rejected": Screen(title: "Omni Agent Isn’t Accepting This Address",
+                                recovery: "Your Omni Agent no longer accepts connections at the saved address. On the computer running Omni Agent, check HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env; Omni keeps trying."),
+        "not-hermes": Screen(title: "Can’t Reach Omni Agent",
+                             recovery: "The saved address answered, but not as Omni Agent. Omni keeps trying; check \(HostWord.phrase), or sign in with its current address."),
         // [kept-session] A proxy, Cloudflare or the network answered for Hermes with a refusal of its own.
-        "blocked": Screen(title: "Something Is Blocking Hermes",
-                          recovery: "The saved address answered, but something in front of Hermes turned \(DeviceWord.subject) away: a proxy, a firewall or the network you’re on. You’re still signed in, and Omni keeps trying."),
+        "blocked": Screen(title: "Something Is Blocking Omni Agent",
+                          recovery: "The saved address answered, but something in front of Omni Agent turned \(DeviceWord.subject) away: a proxy, a firewall or the network you’re on. You’re still signed in, and Omni keeps trying."),
         keychainLocked: Screen(title: "Unlock Your \(DeviceWord.name)",
                                recovery: "Your saved sign-in is protected until \(DeviceWord.subject) is unlocked. Omni reconnects as soon as it is."),
         keychainUnavailable: Screen(title: "Can’t Open Your Saved Sign-In",
@@ -66,8 +66,8 @@ nonisolated enum OfflineCopy {
                                    recovery: "Sign in again to continue. Drafts on this \(DeviceWord.name) are kept aside, not moved to the account you sign in with."),
     ]
 
-    static let defaultTitle = "Can’t Reach Hermes"
-    static let defaultRecovery = "The computer running Hermes may be asleep or on another network. Omni keeps trying."
+    static let defaultTitle = "Can’t Reach Omni Agent"
+    static let defaultRecovery = "The computer running Omni Agent may be asleep or on another network. Omni keeps trying."
     static let noAddressRecovery = "\(DeviceWord.Tap) Try Again to recover your saved connection before changing sign-in. Your local drafts are being kept."
 
     /// Audit 06-11: a Nous agent has no computer to be asleep; it may be stopped (it never starts by itself) or starting.

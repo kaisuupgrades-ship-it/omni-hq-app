@@ -306,7 +306,7 @@ struct SkillsSections: View {
                             OfficialSkillRow(skill: skill, installing: model.running.contains(skill.identifier)) { model.install(skill) }
                         }
                     } header: { HQSectionLabel {
-                        Text("Available from Hermes")
+                        Text("Available from your Omni Agent")
                     } } footer: { HQSectionFooter {
                         Text("Changes apply to new chats.")
                     } }

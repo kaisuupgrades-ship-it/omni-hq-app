@@ -110,7 +110,7 @@ nonisolated struct BotDeliveryRow: Sendable, Equatable, Identifiable {
 
     static func fallbackDisplayName(for target: String) -> String {
         let trimmed = target.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty || trimmed == "default" { return "Hermes" }
+        if trimmed.isEmpty || trimmed == "default" { return "Omni Agent" }
         return RosterRules.titleCase(trimmed)
     }
 

@@ -369,7 +369,7 @@ struct MenusCommandsTests {
         ]
         let info: [(String, String)] = [
             ("/usage", usage("Show token usage and rate limits", "usage", "[reset [--force]]")),
-            ("/help", usage("Show available commands", "help", "[command]")), ("/version", "Show Hermes Agent version"),
+            ("/help", usage("Show available commands", "help", "[command]")), ("/version", "Show Omni Agent version"),
             ("/whoami", "Show your slash command access"), ("/debug", usage("Upload debug report", "debug", "[note]")),
         ]
         let tools: [(String, String)] = [
@@ -419,11 +419,11 @@ struct MenusCommandsTests {
             "/retry": "Retry the last message (resend to agent)", "/title": "Rename the current session",
             "/stop": "Stop the active turn and background processes", "/status": "Show current session status",
             "/plan": "Write a markdown implementation plan to .hermes/plans/ without executing anything",
-            "/goal": "Set a standing goal Hermes works on across turns until achieved", "/undo": "Go back and re-prompt",
+            "/goal": "Set a standing goal Omni Agent works on across turns until achieved", "/undo": "Go back and re-prompt",
             "/queue": "Queue a prompt for the next turn", "/agents": "Show active agents and running tasks",
             "/reasoning": "Reasoning effort, or show or hide the reasoning", "/yolo": "Toggle YOLO — auto-approve dangerous commands",
             "/personality": "Set a predefined personality", "/usage": "Token usage and rate limits",
-            "/version": "Show Hermes Agent version", "/whoami": "Show your slash command access (admin / user)",
+            "/version": "Show Omni Agent version", "/whoami": "Show your slash command access (admin / user)",
             "/tools": "Turn tools on or off", "/bundles": "List skill bundles",
             "/release-notes": "Draft release notes from the changelog", "/gif-search": "Find a GIF for anything",
         ]

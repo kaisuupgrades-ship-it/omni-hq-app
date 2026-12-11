@@ -365,7 +365,7 @@ private struct FavoriteGalleryView: View {
                     Text("Build a Custom Tile")
                         .font(Font.hq(.subheadline, weight: .semibold))
                         .foregroundStyle(Color.hqLabel)
-                    Text("Describe a tracker, PR list, or live chart and Hermes builds it right here.")
+                    Text("Describe a tracker, PR list, or live chart and your Omni Agent builds it right here.")
                         .font(Font.hq(.caption))
                         .foregroundStyle(Color.hqLabel2)
                         .lineLimit(2)

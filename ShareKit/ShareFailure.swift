@@ -24,13 +24,13 @@ nonisolated enum ShareFailure: Error, Equatable, Sendable {
         switch self {
         case .signedOut: return "Open Omni and sign in to your gateway, then share again."
         case .needsApp: return "Open Omni once to finish updating, then share again."
-        case .overSSH: return "This Hermes is reached over SSH, which only Omni itself can open. Open Omni and send it from there."
+        case .overSSH: return "This Omni Agent is reached over SSH, which only Omni itself can open. Open Omni and send it from there."
         case .noRoster: return "Open Omni once so your bots appear here, then share again."
         case .sessionEnded: return "Your gateway ended this \(device)’s session. Open Omni to sign in again."
         case .otherAccount: return "Omni switched gateways. Open Omni so your bots appear here, then share again."
         case .locked: return "Unlock your \(device) to share."
         case .keychain: return "Omni couldn’t read your sign-in. Open Omni, then share again."
-        case .tailscaleOff: return "Turn on Tailscale to reach the computer running Hermes."   // UX study #24: HostWord.phrase (not in this target)
+        case .tailscaleOff: return "Turn on Tailscale to reach the computer running Omni Agent."   // UX study #24: HostWord.phrase (not in this target)
         case .noChat: return "Open this bot in Omni once, then share to it."
         case .tooLarge(let name): return "“\(name)” is larger than your attachment limit."
         case .unreadable(let name): return "Omni couldn’t read “\(name)”."

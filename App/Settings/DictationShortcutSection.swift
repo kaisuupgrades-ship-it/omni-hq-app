@@ -35,7 +35,7 @@ struct DictationShortcutSection: View {
         Section {
             VStack(alignment: .leading, spacing: dp(10)) {
                 HStack(spacing: dp(12)) {
-                    SettingsRowLabel(title: "Dictate with Hermes", systemImage: "mic",
+                    SettingsRowLabel(title: "Dictate with Omni", systemImage: "mic",
                         subtitle: "Start and stop dictation.")
                     Spacer(minLength: 12)
                     HStack(spacing: dp(8)) {

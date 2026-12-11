@@ -122,33 +122,33 @@ nonisolated enum SignInCopy {
     static var device: String { DeviceWord.name }   // [m9/ipad]
 
     static let messages: [String: String] = [
-        "auth-rejected": "Hermes didn’t accept that username or password.",
-        "no-password": "No password sign-in here: try Sign in with Nous, or add HERMES_DASHBOARD_BASIC_AUTH_USERNAME and HERMES_DASHBOARD_BASIC_AUTH_PASSWORD to ~/.hermes/.env on the computer running Hermes and restart the Hermes dashboard.",
-        "signed-out": "Sign in to Hermes to continue.",
-        "session-ended": "Your session on this Hermes ended. Enter your password to sign in again.",
+        "auth-rejected": "Your Omni Agent didn’t accept that username or password.",
+        "no-password": "No password sign-in here: try Sign in with Nous, or add HERMES_DASHBOARD_BASIC_AUTH_USERNAME and HERMES_DASHBOARD_BASIC_AUTH_PASSWORD to ~/.hermes/.env on the computer running Omni Agent and restart the Omni Agent dashboard.",
+        "signed-out": "Sign in to your Omni Agent to continue.",
+        "session-ended": "Your session on this Omni Agent ended. Enter your password to sign in again.",
         "insecure-url": "Use an https:// address. Plain http:// works only for private addresses: your local network, a VPN such as Tailscale or WireGuard, and names ending in .local, .lan, .internal or .home.arpa.",
-        "tailscale-ip": "\(device) allows plain http:// to a Tailscale machine only by its name. Use the Tailscale name of the computer running Hermes (in the Tailscale app, like mac-mini.tailnet-name.ts.net) instead of its 100.x address, or use https://.",
+        "tailscale-ip": "\(device) allows plain http:// to a Tailscale machine only by its name. Use the Tailscale name of the computer running Omni Agent (in the Tailscale app, like mac-mini.tailnet-name.ts.net) instead of its 100.x address, or use https://.",
         "invalid-url": "Enter the full address, like https://my-mac.tail1234.ts.net.",
         "missing-fields": "Enter the address, username and password.",
-        "unreachable": "Can’t reach that address. Check that it’s typed right and that the computer running Hermes is on. If you use Tailscale, check that it’s on here too.",
-        "timeout": "Hermes didn’t answer in time. Check that the computer running it is on and awake, and that Tailscale is on if you use it.",
+        "unreachable": "Can’t reach that address. Check that it’s typed right and that the computer running Omni Agent is on. If you use Tailscale, check that it’s on here too.",
+        "timeout": "Your Omni Agent didn’t answer in time. Check that the computer running it is on and awake, and that Tailscale is on if you use it.",
         "tls": "\(device) doesn’t trust the HTTPS certificate at this address. Use a certificate from a public authority, such as Tailscale HTTPS.",
-        "not-hermes": "That address answered, but it isn’t Hermes. Check the address, including any :port at the end.",
+        "not-hermes": "That address answered, but it isn’t Omni Agent. Check the address, including any :port at the end.",
         "not-openclaw": "That address answered, but it isn’t an OpenClaw gateway. Check the address, including :18789.",
         "pairing-required": "Approve this \(device) on your OpenClaw gateway, then tap Resume After Approval.",
         "bootstrap-token-invalid": "That setup code expired or was already used. Run /pair qr in your OpenClaw chat or openclaw qr in your terminal for a fresh code.",
-        "rate-limited": "Hermes is limiting sign-in attempts. Wait a minute, then try again.",
+        "rate-limited": "Your Omni Agent is limiting sign-in attempts. Wait a minute, then try again.",
         "keychain-locked": "Unlock your \(device), then try again.",
         "keychain-unreadable": "Your saved sign-in couldn’t be read. Sign in again.",
         "keychain-unavailable": "\(device) couldn’t open your saved sign-in. Try again.",
-        "gateway-error": "Couldn’t sign in. Check the Hermes address and try again.",
-        "tailscale-off": "Turn on Tailscale to reach your Hermes, then try again.",
-        "gateway-outdated": "\(HostWord.sentence) runs a version of Hermes that’s too old for Omni. Update Hermes on it, then try again.",
-        "host-rejected": "Hermes doesn’t accept connections at this address yet. On the computer running Hermes, set HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env to this exact address, restart the Hermes dashboard, then try again.",
-        "nous-unavailable": "This Hermes doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below.",
+        "gateway-error": "Couldn’t sign in. Check the Omni Agent address and try again.",
+        "tailscale-off": "Turn on Tailscale to reach your Omni Agent, then try again.",
+        "gateway-outdated": "\(HostWord.sentence) runs a version of Omni Agent that’s too old for Omni. Update Omni Agent on it, then try again.",
+        "host-rejected": "Your Omni Agent doesn’t accept connections at this address yet. On the computer running Omni Agent, set HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env to this exact address, restart the Omni Agent dashboard, then try again.",
+        "nous-unavailable": "This Omni Agent doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below.",
         "nous-cancelled": "",
         "nous-failed": "Nous sign-in didn’t finish. Try again.",
-        "not-owner": "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Hermes was set up with.",
+        "not-owner": "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Omni Agent was set up with.",
     ]
 
     /// [cf-access] The form's Cloudflare Access part (public issue #37).
@@ -265,13 +265,13 @@ nonisolated enum SignInCopy {
 
     /// [own-login] The words for a gateway that signs in with its own login provider (self-hosted OIDC), not Nous.
     enum OwnLogin {
-        static let subtitleOnly = "This Hermes uses its own sign-in page. Use the account it was set up with."
-        static let subtitleBoth = "This Hermes has its own sign-in page, and a username and password."
+        static let subtitleOnly = "This Omni Agent uses its own sign-in page. Use the account it was set up with."
+        static let subtitleBoth = "This Omni Agent has its own sign-in page, and a username and password."
         static let footnote = "You sign in on your own sign-in page, in a secure sheet; Omni never sees that password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
         static let messages: [String: String] = [
             "nous-failed": "The sign-in didn’t finish. Try again.",
-            "not-owner": "This account isn’t allowed in. Sign in with the one this Hermes was set up for.",
-            "nous-unavailable": "This Hermes doesn’t offer a browser sign-in to apps. Sign in with its username and password.",
+            "not-owner": "This account isn’t allowed in. Sign in with the one this Omni Agent was set up for.",
+            "nous-unavailable": "This Omni Agent doesn’t offer a browser sign-in to apps. Sign in with its username and password.",
         ]
     }
 
@@ -296,9 +296,9 @@ nonisolated enum SignInCopy {
 
     static func subtitle(_ ways: SignInWays?) -> String {
         switch ways {
-        case .password: return "This Hermes uses a username and password. To sign in with your Nous account instead, it needs a one-time setup on its computer: \(DeviceWord.tap) Need help connecting? below."
-        case .nous: return "This Hermes uses Nous sign-in. Use the Nous account it was set up with."
-        default: return "Paste or type the address of your Hermes, then sign in."
+        case .password: return "This Omni Agent uses a username and password. To sign in with your Nous account instead, it needs a one-time setup on its computer: \(DeviceWord.tap) Need help connecting? below."
+        case .nous: return "This Omni Agent uses Nous sign-in. Use the Nous account it was set up with."
+        default: return "Paste or type the address of your Omni Agent, then sign in."
         }
     }
 

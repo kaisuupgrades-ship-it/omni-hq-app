@@ -853,7 +853,7 @@ struct SignInView: View {
     private var header: some View {
         VStack(spacing: dp(10)) {
             WornAppIcon(side: dp(72))
-            Text(model.heading ?? "HQ")
+            Text(model.heading ?? "Omni")
                 .font(Font.hq(.largeTitle, weight: .hqBold))
                 .foregroundStyle(Color.hqLabel)
                 .multilineTextAlignment(.center)
@@ -885,7 +885,7 @@ struct SignInView: View {
 
     private var addressField: some View {
         let isOpenClaw = model.engine == .openclaw
-        let label = isOpenClaw ? SignInCopy.OpenClaw.addressLabel : "Hermes Address"
+        let label = isOpenClaw ? SignInCopy.OpenClaw.addressLabel : "Omni Agent Address"
         let placeholder = isOpenClaw ? SignInCopy.OpenClaw.addressPlaceholder : "my-mac.tail1234.ts.net"
         return VStack(alignment: .leading, spacing: dp(6)) {
             Text(label).font(Font.hq(.footnote, weight: .medium)).foregroundStyle(Color.hqLabel2)

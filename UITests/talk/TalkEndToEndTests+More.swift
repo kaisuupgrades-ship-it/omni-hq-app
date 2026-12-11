@@ -1046,7 +1046,7 @@ extension TalkEndToEndTests {
         let message = app.staticTexts["talk.notice.message"]
         // A reason too long for one line is not shown (build 305: it pushed the controls off the screen); the plain
         // message is, and the whole reason is under Copy Details (§6.4).
-        XCTAssertEqual(message.label, "The computer running Hermes couldn’t turn speech into text.", "the plain message")
+        XCTAssertEqual(message.label, "The computer running Omni Agent couldn’t turn speech into text.", "the plain message")
         shot(app, "E23-AX5-long-reason")
         // The card scrolls: its last button can be reached, and the title again.
         let done = app.buttons["talk.notice.done"]

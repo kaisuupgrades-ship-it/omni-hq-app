@@ -8,7 +8,7 @@ import UIKit
 @MainActor final class McpSignIn {
     enum Outcome: Equatable { case signedIn(tools: Int), cancelled, failed(String) }
 
-    static var tooOld: String { "This gateway’s Hermes is too old to sign in to connectors from your \(DeviceWord.name). Update Hermes on \(HostWord.updateTarget), or sign in there." }
+    static var tooOld: String { "This gateway’s Omni Agent is too old to sign in to connectors from your \(DeviceWord.name). Update Omni Agent on \(HostWord.updateTarget), or sign in there." }
     /// Only one sign-in at a time app-wide.
     static private(set) var running = false
     /// Tests swap the system sheet for a URLSession driver.

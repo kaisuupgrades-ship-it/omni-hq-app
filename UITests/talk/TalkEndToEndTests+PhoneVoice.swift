@@ -20,7 +20,7 @@ extension TalkEndToEndTests {
         // One quiet line under the title, with Fix…: no alert, no provider words.
         let notice = app.descendants(matching: .any)["chat.notice"]
         XCTAssertTrue(waitUntil(timeout: 15) { notice.exists && notice.label.hasPrefix("Using the iPhone’s voice") }, "the notice shows (\(notice.label))")
-        XCTAssertEqual(notice.label, "Using the iPhone’s voice. Ivy’s voice on the computer running Hermes isn’t working.")
+        XCTAssertEqual(notice.label, "Using the iPhone’s voice. Ivy’s voice on the computer running Omni Agent isn’t working.")
         XCTAssertTrue(app.buttons["chat.notice.action"].exists, "with Fix…")
         XCTAssertFalse(app.alerts.firstMatch.exists, "not an error alert")
         shot(app, "E30-notice")

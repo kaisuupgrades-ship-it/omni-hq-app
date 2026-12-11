@@ -310,7 +310,7 @@ extension ComposerUITests {
         try account.control("/__composer/mode", ["fs": "enoent"])
         _ = IPad.focusField(app)
         type(app, "@file:")
-        XCTAssertTrue(IPad.waitUntil(timeout: 8) { self.note(app).exists && self.note(app).label == "This chat’s folder isn’t on the computer running Hermes." },
+        XCTAssertTrue(IPad.waitUntil(timeout: 8) { self.note(app).exists && self.note(app).label == "This chat’s folder isn’t on the computer running Omni Agent." },
                       "the folder note shows")
         IPad.shot(app, "drawer-at-folder-missing", in: self)
         try account.control("/__composer/mode", ["fs": "ok"])

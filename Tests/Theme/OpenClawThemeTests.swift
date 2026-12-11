@@ -93,14 +93,14 @@ private func defaults() -> UserDefaults {
     }
 
     @Test func theLookIsNamedForTheSide() {
-        #expect(ThemeSide.hermes.lookName == "Hermes Look" && ThemeSide.hermes.lookShortName == "Hermes")
+        #expect(ThemeSide.hermes.lookName == "Omni Agent Look" && ThemeSide.hermes.lookShortName == "Omni Agent")
         #expect(ThemeSide.openClaw.lookName == "OpenClaw Look" && ThemeSide.openClaw.lookShortName == "OpenClaw")
         #expect(ThemeSide(openClaw: true) == .openClaw && ThemeSide(openClaw: false) == .hermes)
 
         let hermes = SettingsSearch.appRows(for: .hermes)
         let openClaw = SettingsSearch.appRows(for: .openClaw)
         if ThemeFeature.desktopLook {
-            #expect(hermes.first { $0.id == "app:desktop-look" }?.label == "Hermes Look")
+            #expect(hermes.first { $0.id == "app:desktop-look" }?.label == "Omni Agent Look")
             #expect(openClaw.first { $0.id == "app:desktop-look" }?.label == "OpenClaw Look")
             #expect(SettingsSearch.results("openclaw look", in: openClaw).map(\.id).contains("app:high-contrast"))
         }

@@ -143,8 +143,8 @@ nonisolated enum ScreenshotRules {
     static func heading(_ reason: ScreenSession.Fallback, name: String, host: ScreenHostKind?, blocker: String?,
                         managed: Bool = false) -> (title: String, detail: String) {
         if managed, case .unavailable = reason {
-            return ("Screen isn’t on this Hermes Cloud release yet",
-                    "Nous updates Hermes on its agents. Meanwhile, \(name)’s latest screenshot shows here.")
+            return ("Screen isn’t on this Nous Portal release yet",
+                    "Nous updates Omni Agent on its agents. Meanwhile, \(name)’s latest screenshot shows here.")
         }
         switch reason {
         case .unsupported:
@@ -158,8 +158,8 @@ nonisolated enum ScreenshotRules {
             }
             return ("Screen sharing needs attention", "\(lead)Meanwhile, \(name)’s latest screenshot shows here.")
         case .unavailable:
-            return ("Screen needs a newer Hermes",
-                    "Update Hermes on \(HostWord.updateTarget) to watch live. Meanwhile, \(name)’s latest screenshot shows here.")
+            return ("Screen needs a newer Omni Agent",
+                    "Update Omni Agent on \(HostWord.updateTarget) to watch live. Meanwhile, \(name)’s latest screenshot shows here.")
         }
     }
 

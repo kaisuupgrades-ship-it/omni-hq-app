@@ -38,7 +38,7 @@ nonisolated enum ShopPayWallet {
             case .loading:
                 "Checking Shop Pay connector on your gateway…"
             case .unavailable:
-                "Connect to a Hermes gateway to set up Shop Pay."
+                "Connect to an Omni Agent gateway to set up Shop Pay."
             case .notInstalled:
                 "Search Shopify stores, track Shop orders, and check out with Shop Pay."
             case .disabled:
@@ -315,7 +315,7 @@ struct ShoppingPaymentsPageView: View {
             return "Checking Stripe Link on your gateway…"
         }
         if !model.linkWallet.supported {
-            return "Update the Omni Push plugin on your Hermes computer to connect Stripe Link here."
+            return "Update the Omni Push plugin on your Omni Agent computer to connect Stripe Link here."
         }
         return model.linkWallet.summaryLine
     }

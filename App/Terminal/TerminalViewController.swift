@@ -990,7 +990,7 @@ final class TerminalViewController: UIViewController, TerminalViewDelegate {
             config?.secondaryAttributedText = TerminalConsentWords.attributed(points)
         case .off:
             config = card("terminal", "Terminal Is Off",
-                          "Turn it on to type commands on \(computerName). They run with the same access Hermes has there.",
+                          "Turn it on to type commands on \(computerName). They run with the same access Omni Agent has there.",
                           button: "Turn On") { [weak self] in Task { await self?.open() } }
         case .locked(let why):
             config = card("lock.fill", "Terminal Locked", why ?? "Unlock with \(TerminalUnlock.means) to open the shell.",
@@ -1000,7 +1000,7 @@ final class TerminalViewController: UIViewController, TerminalViewDelegate {
         case .needsAddOn:
             config = card("arrow.down.circle", "Update the Add-on",
                           updateAsked
-                            ? "Once the Omni add-on on \(computerName) is updated and Hermes has restarted, try again."
+                            ? "Once the Omni add-on on \(computerName) is updated and your Omni Agent has restarted, try again."
                             : "The Terminal needs version 0.9.25 or later of the Omni add-on on \(computerName).",
                           button: updateAsked ? "Try Again" : "Update Add-on") { [weak self] in self?.updateAddOn() }
         case .connection(let phase):
@@ -1066,7 +1066,7 @@ final class TerminalViewController: UIViewController, TerminalViewDelegate {
                         "The Terminal was turned off on that computer. To turn it back on, delete terminal.off from the Omni add-on’s data folder there.")
         case .unsupported:
             return card("exclamationmark.triangle", "No Terminal Here",
-                        "\(computerName) can’t open a terminal. On a Windows computer, run hermes pm repair there, then restart Hermes.")
+                        "\(computerName) can’t open a terminal. On a Windows computer, run hermes pm repair there, then restart Omni Agent.")
         case .full:
             return card("square.stack.3d.up", "Too Many Shells Open",
                         "\(computerName) has \(TerminalSettings.maxTabs) shells open. Close a tab or end one in another window, or wait a few minutes.", button: "Try Again", action: retry)
@@ -1079,7 +1079,7 @@ final class TerminalViewController: UIViewController, TerminalViewDelegate {
                         button: "Try Again", action: retry)
         case .unreachable:
             return card("exclamationmark.triangle", "Can’t Reach the Shell",
-                        "\(computerName) didn’t open a shell after several tries. Check that Hermes is running there, then try again.",
+                        "\(computerName) didn’t open a shell after several tries. Check that Omni Agent is running there, then try again.",
                         button: "Try Again", action: retry)
         case .retry, .ended:
             return card("exclamationmark.triangle", "Disconnected", "The link to \(computerName) closed.", button: "Try Again", action: retry)
@@ -1710,7 +1710,7 @@ enum TerminalConsentWords {
     static func points(unlock: String?) -> [Point] {
         var out = [
             Point(symbol: "exclamationmark.triangle.fill", lead: "What you type runs on that computer,",
-                  rest: " with the same access Hermes has there, including its files.", warning: true),
+                  rest: " with the same access Omni Agent has there, including its files.", warning: true),
             Point(symbol: "checkmark.shield", lead: "Turn it on only for a computer you trust.", rest: ""),
         ]
         if let unlock { out.append(Point(symbol: "lock", lead: "\(unlock) is asked", rest: " each time the Terminal opens.")) }

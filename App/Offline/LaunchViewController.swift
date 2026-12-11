@@ -37,7 +37,7 @@ final class LaunchViewController: UIViewController {
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.contentMode = .scaleAspectFit
         icon.isAccessibilityElement = true
-        icon.accessibilityLabel = "HQ"
+        icon.accessibilityLabel = "Omni"
         icon.accessibilityTraits = .image
         icon.accessibilityIdentifier = "launch.icon"
         icon.layer.cornerCurve = .continuous

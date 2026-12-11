@@ -38,12 +38,12 @@ nonisolated enum HermesInstallWords {
     /// "docker" → "Hermes runs in Docker here". Nil for a method that updates in place (git) or isn't known.
     static func method(_ code: String?) -> String? {
         switch (code ?? "").lowercased() {
-        case "docker", "image-marker", "image-marker-invalid", "docker_update_unsupported": "Hermes runs in a Docker container here"
-        case "apt", "apt_update_required": "Hermes was installed with the system’s package manager (APT)"
-        case "nix", "nixos", "nix_update_unsupported": "Hermes was installed with Nix"
-        case "commit-build", "desktop-app": "Hermes here is a fixed build that came with an app"
-        case "managed-runtime", "dashboard_update_managed_externally": "Hermes here is updated by whatever runs it"
-        case "update_not_in_place": "Hermes here wasn’t installed in a way it can update itself"
+        case "docker", "image-marker", "image-marker-invalid", "docker_update_unsupported": "Your Omni Agent runs in a Docker container here"
+        case "apt", "apt_update_required": "Your Omni Agent was installed with the system’s package manager (APT)"
+        case "nix", "nixos", "nix_update_unsupported": "Your Omni Agent was installed with Nix"
+        case "commit-build", "desktop-app": "Your Omni Agent here is a fixed build that came with an app"
+        case "managed-runtime", "dashboard_update_managed_externally": "Your Omni Agent here is updated by whatever runs it"
+        case "update_not_in_place": "Your Omni Agent here wasn’t installed in a way it can update itself"
         default: nil
         }
     }
@@ -439,7 +439,7 @@ nonisolated enum HermesUpdateEnd: Equatable, Sendable {
             }
             return .unchanged(version: after)
         }
-        let reason = receipt?.owed ?? HermesUpdateLog.failure(lines) ?? exitCode.map { "Hermes stopped with an error (exit \($0))." }
+        let reason = receipt?.owed ?? HermesUpdateLog.failure(lines) ?? exitCode.map { "Your Omni Agent stopped with an error (exit \($0))." }
         return .failed(reason: reason ?? "The update didn’t finish.")
     }
 
@@ -550,7 +550,7 @@ nonisolated struct HermesUpdateAPI: Sendable {
             AppLog.trace("config", "update flow: channel set to \(channel.rawValue), \(check.words)")
             return check
         } catch let error as HTTPError where error.status == 404 || error.status == 405 {
-            throw PagesMessageError("This Hermes gateway does not support switching update channels yet.")
+            throw PagesMessageError("This Omni Agent gateway does not support switching update channels yet.")
         }
     }
 

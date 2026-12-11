@@ -537,7 +537,7 @@ actor GatewayAuth {
         let renewed = LoopbackSession.tokens(token)
         if persisted { _ = vault.renewNous(key, sent: tokens, renewed: renewed) }
         stored.nous = renewed
-        return "read the restarted Hermes's token"
+        return "read the restarted Omni Agent's token"
     }
 
     /// The Keychain's pair for this account when another client or process rotated `tokens` and saved the successor

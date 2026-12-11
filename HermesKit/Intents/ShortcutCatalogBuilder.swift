@@ -10,9 +10,9 @@ nonisolated enum ShortcutCatalogBuilder {
     static func displayName(_ bot: Bot) -> String {
         let name = VoiceBotCatalog.clean(bot.name)
         if !name.isEmpty { return name }
-        if bot.id == "default" { return "Hermes" }
+        if bot.id == "default" { return "Omni Agent" }
         let profile = VoiceBotCatalog.clean(bot.id)
-        return profile.isEmpty ? "Hermes" : profile
+        return profile.isEmpty ? "Omni Agent" : profile
     }
 
     /// The pickers' bots, in roster order, hidden ones included (DECISION I4).

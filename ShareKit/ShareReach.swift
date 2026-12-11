@@ -67,11 +67,11 @@ nonisolated enum ShareReach {
         guard domain == NSURLErrorDomain else { return "Your gateway couldn’t complete that request. Try again." }
         switch code {
         case -1001: return "Your gateway took too long to answer. It may be busy — try again."
-        case -1003, -1004, -1005, -1009: return "Can’t reach the computer running Hermes. Check that you’re online and that Tailscale or your VPN is on, then try again."
+        case -1003, -1004, -1005, -1009: return "Can’t reach the computer running Omni Agent. Check that you’re online and that Tailscale or your VPN is on, then try again."
         case -999: return "The connection changed before your gateway answered. Try again."
         case -1206 ... -1200: return "This device doesn’t trust your gateway’s HTTPS certificate."
         case -1022: return "This gateway address needs https://."
-        case -1006, -1018, -1020: return "Can’t reach the computer running Hermes right now. Try again."   // UX study #24
+        case -1006, -1018, -1020: return "Can’t reach the computer running Omni Agent right now. Try again."   // UX study #24
         default: return "Your gateway couldn’t complete that request. Try again."
         }
     }

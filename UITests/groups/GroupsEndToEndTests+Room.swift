@@ -190,7 +190,7 @@ extension GroupsEndToEndTests {
         tapMenu(app, "Stop All")
         let alert = app.alerts["Couldn’t Confirm Stop"]
         check(alert.waitForExistence(timeout: 20), app, "d4-alert", "Couldn’t Confirm Stop")
-        XCTAssertTrue(alert.staticTexts["The group chat is paused, but the computer running Hermes couldn’t confirm that the current reply stopped."].exists)
+        XCTAssertTrue(alert.staticTexts["The group chat is paused, but the computer running Omni Agent couldn’t confirm that the current reply stopped."].exists)
         shot(app, "room-stop-unconfirmed")
         alert.buttons["OK"].tap()
         XCTAssertTrue(waitUntil(timeout: 5) { !stop.exists }, "stopped here all the same")

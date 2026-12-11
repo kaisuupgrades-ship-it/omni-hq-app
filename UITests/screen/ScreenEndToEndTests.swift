@@ -342,7 +342,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         ctl(["mode": "unavailable"])
         openScreen()
         XCTAssertTrue(el("screenshots.page").waitForExistence(timeout: 10))
-        XCTAssertEqual(text("screenshots.heading"), "Screen needs a newer Hermes")
+        XCTAssertEqual(text("screenshots.heading"), "Screen needs a newer Omni Agent")
         closeScreen()
         XCTAssertEqual(menuLabel(bot: "default"), "Latest Screenshots")
         XCTAssertEqual(int(ledger()["forbidden_calls"]), 0)
@@ -366,7 +366,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         XCTAssertGreaterThan(waited, 12, "not before the status had its 20 seconds")
         XCTAssertTrue(title.label.hasPrefix("Couldn’t Reach ") && title.label.hasSuffix("’s Screen"), title.label)
         XCTAssertEqual(text("screen.no-answer"),
-                       "The screen’s status never arrived. Check that the computer running Hermes is on and reachable, then try again.")
+                       "The screen’s status never arrived. Check that the computer running Omni Agent is on and reachable, then try again.")
         shot("screen-no-answer")
         // Retry asks again; the gateway is still silent, so the page waits again.
         let silent = int(ledger()["status_calls"])
@@ -385,7 +385,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         openScreen()
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         XCTAssertEqual(text("screen.no-answer"),
-                       "Bot Desktop state is unreadable. Check that the computer running Hermes is on and reachable, then try again.")
+                       "Bot Desktop state is unreadable. Check that the computer running Omni Agent is on and reachable, then try again.")
         ctl(["fail": ["display.status": NSNull()]])
         pause(0.5)
         XCTAssertTrue(title.exists, "the page stays until Retry")
@@ -967,10 +967,10 @@ final class ScreenEndToEndTests: ScreenTestCase {
         enable.tap()
         XCTAssertTrue(el("screen.setup.card.control").waitForExistence(timeout: 5))
         XCTAssertEqual(text("screen.setup.heading"), "Enable Screen Control")
-        XCTAssertEqual(app.buttons["screen.setup.primary"].label, "Enable Control with Hermes")
+        XCTAssertEqual(app.buttons["screen.setup.primary"].label, "Enable Control with your Omni Agent")
         let check = app.buttons["screen.setup.check"]
         check.tap()
-        XCTAssertTrue(waitUntil(timeout: 8) { self.text("screen.setup.message") == "Viewing is ready. Finish setup with Hermes to enable pointer, clicks, and typing." },
+        XCTAssertTrue(waitUntil(timeout: 8) { self.text("screen.setup.message") == "Viewing is ready. Finish setup with your Omni Agent to enable pointer, clicks, and typing." },
                       text("screen.setup.message"))
         shot("screen-control-setup")
         ctl(["health": ["tcc_screen": false]])
@@ -1142,7 +1142,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         openScreen()
         let primary = app.buttons["screen.setup.primary"], check = app.buttons["screen.setup.check"]
         XCTAssertTrue(primary.waitForExistence(timeout: 10), "the card shows under the screenshots")
-        XCTAssertEqual(primary.label, "Set Up with Hermes")
+        XCTAssertEqual(primary.label, "Set Up with your Omni Agent")
         XCTAssertEqual(check.label, "Check Setup")
         XCTAssertEqual(text("screen.setup.heading"), "Set Up Viewing and Control")
         reveal(check)
@@ -1177,7 +1177,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         // The request: the installer attached once, then the prompt with its three installer lines.
         openScreen()
         XCTAssertTrue(primary.waitForExistence(timeout: 10))
-        XCTAssertEqual(primary.label, "Set Up with Hermes", "a failed request is not a requested one")
+        XCTAssertEqual(primary.label, "Set Up with your Omni Agent", "a failed request is not a requested one")
         primary.tap()
         XCTAssertTrue(app.tables["chat.table"].waitForExistence(timeout: 15), "the Screen closes and the chat opens")
         XCTAssertTrue(waitUntil(timeout: 25) { ((self.ledger()["prompts"] as? [Any])?.count ?? 0) == 1 }, "the request went out")
@@ -1203,8 +1203,8 @@ final class ScreenEndToEndTests: ScreenTestCase {
         backToBots()
         openScreen()
         XCTAssertTrue(primary.waitForExistence(timeout: 10))
-        XCTAssertEqual(primary.label, "Continue with Hermes")
-        XCTAssertEqual(text("screen.setup.message"), "Setup was requested in your bot’s chat. Hermes will report any permissions or requirements that still need attention.")
+        XCTAssertEqual(primary.label, "Continue with your Omni Agent")
+        XCTAssertEqual(text("screen.setup.message"), "Setup was requested in your bot’s chat. Your Omni Agent will report any permissions or requirements that still need attention.")
         reveal(check)
         shot("screenshots-setup-continue")
 
@@ -1223,7 +1223,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         openScreen()
         XCTAssertTrue(el("screen.setup.windows").waitForExistence(timeout: 15), "the Windows sentence")
         XCTAssertEqual(text("screen.setup.windows"), "Live screen sharing isn’t available on Windows yet. Your bot’s latest screenshots will appear here.")
-        XCTAssertEqual(text("screenshots.heading"), "Live screen sharing isn’t available on the computer running Hermes")
+        XCTAssertEqual(text("screenshots.heading"), "Live screen sharing isn’t available on the computer running Omni Agent")
         XCTAssertFalse(app.buttons["screen.setup.primary"].exists || app.buttons["screen.setup.check"].exists, "no buttons that could do nothing")
         reveal(el("screen.setup.windows"))
         shot("screenshots-windows")
@@ -1263,7 +1263,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
 
         openScreen()
         XCTAssertTrue(el("screenshots.page").waitForExistence(timeout: 10))
-        XCTAssertEqual(text("screenshots.heading"), "Screen sharing isn’t set up on the computer running Hermes")
+        XCTAssertEqual(text("screenshots.heading"), "Screen sharing isn’t set up on the computer running Omni Agent")
         XCTAssertEqual(text("screenshots.detail"), "Instead, Hermes’s latest screenshot shows here and updates while the bot works.")
         XCTAssertTrue(waitUntil(timeout: 10) {
             self.text("screenshots.status") == "No screenshots yet. When Hermes uses its computer or browser, the newest one appears here."
@@ -1619,7 +1619,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         openScreen()
         XCTAssertTrue(el("screen.missing.title").waitForExistence(timeout: 10))
         XCTAssertEqual(text("screen.missing.title"), "Screen Add-on Missing")
-        XCTAssertEqual(text("screen.missing"), "The computer running Hermes needs a desktop add-on before Hermes can have a screen. Whoever looks after it can run this there:")
+        XCTAssertEqual(text("screen.missing"), "The computer running Omni Agent needs a desktop add-on before Hermes can have a screen. Whoever looks after it can run this there:")
         let command = el("screen.command")
         XCTAssertTrue(command.exists, "the install command")
         XCTAssertFalse(((command.value as? String) ?? "").isEmpty, "the command is shown")
@@ -1646,7 +1646,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         openScreen()
         XCTAssertTrue(el("screen.cloud-missing.title").waitForExistence(timeout: 10))
         XCTAssertEqual(text("screen.cloud-missing.title"), "Screen Isn’t Included")
-        XCTAssertEqual(text("screen.cloud-missing"), "Hermes Cloud includes Screen on agents with 8 GB of memory or more. Hermes’s agent is smaller, so it can’t be added there.")
+        XCTAssertEqual(text("screen.cloud-missing"), "Nous Portal includes Screen on agents with 8 GB of memory or more. Hermes’s agent is smaller, so it can’t be added there.")
         XCTAssertFalse(el("screen.command").exists, "no install command on a cloud agent")
         XCTAssertEqual(app.buttons["screen.cloud-agent"].label, "Agent Size…")
         shot("screen-cloud-missing")
@@ -1655,7 +1655,7 @@ final class ScreenEndToEndTests: ScreenTestCase {
         ctl(["mode": "unavailable"])
         openScreen()
         XCTAssertTrue(el("screenshots.heading").waitForExistence(timeout: 10))
-        XCTAssertEqual(text("screenshots.heading"), "Screen isn’t on this Hermes Cloud release yet")
+        XCTAssertEqual(text("screenshots.heading"), "Screen isn’t on this Nous Portal release yet")
         shot("screen-cloud-unavailable")
         closeScreen()
         XCTAssertEqual(int(ledger()["forbidden_calls"]), 0, "the app never installs anything itself")

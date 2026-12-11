@@ -80,7 +80,7 @@ nonisolated enum GatewayEngine: String, Codable, Sendable, Hashable {
 
     var displayName: String {
         switch self {
-        case .hermes: "Hermes"
+        case .hermes: "Omni Agent"
         case .openclaw: "OpenClaw"
         }
     }

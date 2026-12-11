@@ -217,19 +217,19 @@ final class DesktopLookEndToEndTests: XCTestCase {
         XCTAssertTrue(add.exists, "one signed-in computer: the button sits on the title row")
         XCTAssertTrue(app.staticTexts["HQ Themes for Desktop"].exists)
         let description = app.staticTexts["theme.desktop.description"]
-        XCTAssertTrue(description.label.hasPrefix("Adds two themes to the Hermes desktop app on \(a.hostPort): Hermes HQ, this app’s look"),
+        XCTAssertTrue(description.label.hasPrefix("Adds two themes to the agent’s desktop app on \(a.hostPort): Hermes HQ, this app’s look"),
                       description.label)
         shot(app, "desktop-theme-idle")
 
         // Each failure says its own words and the button comes back.
         let cases: [(route: String, status: Any, words: String)] = [
-            ("mkdir", 404, "This Hermes is too old to take files from the iPhone. Update Hermes on the computer running Hermes, then try again."),
+            ("mkdir", 404, "This Omni Agent is too old to take files from the iPhone. Update Omni Agent on the computer running Omni Agent, then try again."),
             // 401: the app renews the session and tries once more, so the fixture refuses twice.
-            ("mkdir", 401, "This iPhone isn’t signed in to Hermes anymore. Sign in again in Settings › Gateway."),
-            ("mkdir", 409, "Its Hermes refused the file (HTTP 409)."),
-            ("write", 500, "Its Hermes refused the file (HTTP 500)."),
-            ("write", 403, "This iPhone isn’t signed in to Hermes anymore. Sign in again in Settings › Gateway."),
-            ("mkdir", "drop", "The computer running Hermes didn’t answer. Check that it’s on and connected, then try again."),
+            ("mkdir", 401, "This iPhone isn’t signed in to your Omni Agent anymore. Sign in again in Settings › Gateway."),
+            ("mkdir", 409, "Its Omni Agent refused the file (HTTP 409)."),
+            ("write", 500, "Its Omni Agent refused the file (HTTP 500)."),
+            ("write", 403, "This iPhone isn’t signed in to your Omni Agent anymore. Sign in again in Settings › Gateway."),
+            ("mkdir", "drop", "The computer running Omni Agent didn’t answer. Check that it’s on and connected, then try again."),
             // A 200 that is not Hermes's answer never reads as Added (stress round 2).
             ("write", "html", Self.notHermesWords),
             ("write", "empty", Self.notHermesWords),
@@ -689,7 +689,7 @@ final class DesktopLookEndToEndTests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
-    static let notHermesWords = "Something answered, but it wasn’t Hermes. Check the address of the computer running Hermes in Settings › Gateway, then try again."
+    static let notHermesWords = "Something answered, but it wasn’t Omni Agent. Check the address of the computer running Omni Agent in Settings › Gateway, then try again."
     static let lookNote = "Draws HQ like the Hermes desktop app: your theme’s own colors on every screen, square corners and solid bars instead of glass. Set on this iPhone only."
     static let contrastNote = "Sets your messages, boxes, lines and secondary text further apart from the page, in your theme’s own colors. For themes that look flat."
     static let scaleNote = "Makes text, faces and rows larger or smaller, in both looks, on top of the text size set in iOS Settings. Set on this iPhone only."   // DeviceWord.onlyHere on the iPhone

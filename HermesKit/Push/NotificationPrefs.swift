@@ -35,7 +35,7 @@ nonisolated struct NotificationPrefs: Equatable, Sendable {
     static func detail(_ kind: String) -> String {
         switch kind {
         case "approval": "A command is waiting for you to approve or reject it."
-        case "input": "Hermes asked a question or needs a password or secret."
+        case "input": "Your Omni Agent asked a question or needs a password or secret."
         case "turnDone": "A bot finished a reply while you were somewhere else."
         case "turnError": "A reply couldn’t finish."
         case "backgroundDone": "A backgrounded terminal command completed."

@@ -670,7 +670,7 @@ nonisolated struct GroupRowModel: Hashable, Sendable, Identifiable {
     /// [hosted] A room Hermes runs keeps the bots it was made with (`groups.*` has no member change).
     static func hostedMembersFixed(_ name: String) -> BotWriteError {
         BotWriteError(title: "Couldn’t Change \(name)’s Bots",
-                      reason: "This group chat runs in Hermes, which keeps the bots it was made with. Make a new group chat for other bots.")
+                      reason: "This group chat runs in your Omni Agent, which keeps the bots it was made with. Make a new group chat for other bots.")
     }
 
     /// Delete Bot made here: the bot's saved seat leaves every room it was in, and the rooms are published, as Remove

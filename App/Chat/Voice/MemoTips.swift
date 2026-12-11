@@ -15,7 +15,7 @@ enum MemoTips {
     }
 
     /// [talk] The bot the Talk tip names (set by the chat's voice host before it shows).
-    static var talkName = "Hermes"
+    static var talkName = "Omni Agent"
 
     /// Done, or tips are off (Settings › Chat › In-App Tips).
     static func isDone(_ tip: MemoTip) -> Bool { !InAppTips.isOn || UserDefaults.standard.bool(forKey: key(tip)) }

@@ -35,7 +35,7 @@ nonisolated enum PhoneVoiceChoice: String, Sendable, Equatable, CaseIterable {
     var title: String {
         switch self {
         // [mac] Stress test 2026-10-28 #97: on a Mac "Computer’s Voice" reads as the Mac's own; it is Hermes's.
-        case .computer: DeviceWord.isMac ? "Hermes Voice" : "Computer’s Voice"
+        case .computer: DeviceWord.isMac ? "Omni Agent Voice" : "Computer’s Voice"
         case .phone: "\(DeviceWord.name) Voice"
         }
     }

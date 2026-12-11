@@ -42,7 +42,7 @@ struct AboutView: View {
         List { Group {
             Section {
                 InfoRow("Version", value: Self.appVersion)
-                InfoRow("Hermes on Your Gateway", value: (services as? SettingsServices)?.gatewayVersion ?? "Unavailable")
+                InfoRow("Omni Agent Version", value: (services as? SettingsServices)?.gatewayVersion ?? "Unavailable")
             } header: { HQSectionLabel {
                 Text(AppIdentity.current.displayName)
             } } footer: { HQSectionFooter {
@@ -86,7 +86,7 @@ struct AboutView: View {
                         LogUploader.shared.setEnabled(on)
                         AppLog.note("settings", "performance logs \(on ? "on" : "off")")
                     })) {
-                        Text("Send Performance Logs to Hermes").foregroundStyle(Color.hqLabel)
+                        Text("Send Performance Logs to Your Omni Agent").foregroundStyle(Color.hqLabel)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     // [mac] Stress test 2026-10-28 round 8: the form's one row height (this one-line switch row was 67 pt

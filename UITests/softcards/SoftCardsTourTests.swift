@@ -13,7 +13,7 @@ final class SoftCardsTourTests: XCTestCase {
     private var account: FixtureAccount!
     private let environment = ProcessInfo.processInfo.environment
     /// Rows a tour must not press.
-    private static let skipped = ["Sign Out", "Delete", "Remove", "Reset", "Restart", "Erase", "Clear", "Forget", "Update Hermes", "Log Out"]
+    private static let skipped = ["Sign Out", "Delete", "Remove", "Reset", "Restart", "Erase", "Clear", "Forget", "Update Omni Agent", "Log Out"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true

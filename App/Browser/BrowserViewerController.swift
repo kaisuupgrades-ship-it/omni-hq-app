@@ -18,7 +18,7 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
     /// the button.
     var canAsk: (() throws -> Void)?
     /// The main bot's name, for "Ask … to Install It": the request lands in its chat ("Hermes" while it is unknown).
-    var helper = "Hermes"
+    var helper = "Omni Agent"
     /// The bot's Capabilities › Plugins page, pushed over the viewer when the browser add-on is switched off for it.
     var openPlugins: (() -> UIViewController?)?
     /// [browser-update] Starts (or opens) the add-on update sheet, the one Settings' "Add-on Update Available" row
@@ -764,7 +764,7 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
             emptyState = EmptyState(false, false, "Couldn’t Reach \(name)", message, EmptyAction("Try Again", { [weak self] in self?.check(preferCache: false) }))
         case .missing where cloudGateway:
             emptyState = EmptyState(false, true, "Bots Browse in the Cloud Here",
-                          "On Hermes Cloud, a bot uses a cloud browser that can’t be shown live. To watch your bots and take over, switch them to your own Browser Use account in Settings › Browser Use Cloud. You can still follow each page a bot visits in its steps.", nil)
+                          "On Nous Portal, a bot uses a cloud browser that can’t be shown live. To watch your bots and take over, switch them to your own Browser Use account in Settings › Browser Use Cloud. You can still follow each page a bot visits in its steps.", nil)
         case .missing, .update:
             let update = setup == .update
             emptyState = EmptyState(false, true, update ? "Update Browser Watching" : "Watch Your Bots Browse",
@@ -1282,7 +1282,7 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
         defaults.set(version, forKey: BrowserHealth.popupsOfferKey)
         AppLog.note("browser", "offered the popups update")
         let alert = UIAlertController(title: "Update the Browser Add-on?",
-                                      message: "Sign-in windows and boxes a page pops up, like “Sign in with Google” or “Leave this page?”, can show here once the browser add\u{2011}on on \(HostWord.phrase) is updated. Until then they stay out of sight. Hermes can update it; this closes the browser and Hermes restarts for a moment.",
+                                      message: "Sign-in windows and boxes a page pops up, like “Sign in with Google” or “Leave this page?”, can show here once the browser add\u{2011}on on \(HostWord.phrase) is updated. Until then they stay out of sight. Your Omni Agent can update it; this closes the browser and your Omni Agent restarts for a moment.",
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Not Now", style: .cancel))
         // [browser-update] The same update Settings runs, where it can; asking the bot otherwise.
@@ -1534,17 +1534,17 @@ final class BrowserPill: UIVisualEffectView {
 enum BrowserSetupPrompt {
     static let source = "mrcharlesiv/hermes-hq-plugins/hermes-hq-browser"
     static let text = """
-    Please install Hermes HQ's browser plugin on this Hermes, so I can watch a bot's browser from my iPhone and take it over when it needs me. Do it yourself with your terminal tools; ask me only for what you can't do.
+    Please install Omni's browser plugin on this Omni Agent, so I can watch a bot's browser from my iPhone and take it over when it needs me. Do it yourself with your terminal tools; ask me only for what you can't do.
 
     1. This plugin used to be called dispatch-browser. If hermes plugins list shows dispatch-browser for the main profile, remove it first so two copies never both run: note which platform_toolsets lists in the main config.yaml include browser, run hermes plugins remove dispatch-browser, and if that took browser out of any of those lists, put it back. Leave its copies in other profiles alone: the new plugin switches them off itself and keeps each bot's browser.
 
-    2. Install it once, for the main profile: run hermes plugins install \(source) --enable. Once the server restarts, the plugin adds itself to every other bot profile (and to bots made later) and gives each bot a Chrome of its own, so don't install it per profile. If it says hermes-hq-browser is already installed, run the same command again with --force added, to replace the older copy. If Hermes's security scan blocks the install, stop and show me what it found. Don't work around the scan.
+    2. Install it once, for the main profile: run hermes plugins install \(source) --enable. Once the server restarts, the plugin adds itself to every other bot profile (and to bots made later) and gives each bot a Chrome of its own, so don't install it per profile. If it says hermes-hq-browser is already installed, run the same command again with --force added, to replace the older copy. If Omni Agent's security scan blocks the install, stop and show me what it found. Don't work around the scan.
 
     3. An older test version of this plugin replaced the bots' browser tools with a Chrome extension. If any config.yaml on this computer (the main one and each profile's) has plugins.entries.dispatch-browser.granted_capabilities, remove that entry, and if its browser.backend is 'off', ask me what it was before changing it. Leave everything else in those files alone.
 
     4. Check it: hermes plugins list --enabled must list hermes-hq-browser, version 3.4 or newer, and not dispatch-browser. Each bot's browser is a headless Google Chrome (or Chromium): if neither is installed on this computer, tell me.
 
-    5. Hermes loads a plugin's web routes only when its web server starts, and its hooks when a gateway starts, so restart the server Hermes HQ connects to (hermes dashboard or hermes serve) and the messaging gateway if one runs. Find how each runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Hermes down and locks me out. Don't restart anything else.
+    5. Your Omni Agent loads a plugin's web routes only when its web server starts, and its hooks when a gateway starts, so restart the server Omni connects to (hermes dashboard or hermes serve) and the messaging gateway if one runs. Find how each runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Omni Agent down and locks me out. Don't restart anything else.
 
     When you're done, tell me in a sentence or two what you did.
     """
@@ -1552,13 +1552,13 @@ enum BrowserSetupPrompt {
     /// The request to update an add-on too old for this build: popups and boxes came in 3.7.0, and [browser-update]
     /// 3.8.0 is the one that stays on after Hermes updates (`BrowserAddOn.wantedVersion`).
     static let update = """
-    Please update Hermes HQ's browser plugin (hermes-hq-browser) on this Hermes to version \(BrowserAddOn.wantedVersion) or newer, so popups, sign-in windows and boxes a page shows reach my iPhone when I take over a bot's browser. Do it yourself with your terminal tools; ask me only for what you can't do.
+    Please update Omni's browser plugin (hermes-hq-browser) on this Omni Agent to version \(BrowserAddOn.wantedVersion) or newer, so popups, sign-in windows and boxes a page shows reach my iPhone when I take over a bot's browser. Do it yourself with your terminal tools; ask me only for what you can't do.
 
-    1. Update it for the main profile only: run hermes plugins update hermes-hq-browser. If that can't update it, run hermes plugins install \(source) --enable --force instead. Once the server restarts, the plugin copies itself to every other bot profile, so don't update it per profile. If Hermes's security scan blocks it, stop and show me what it found. Don't work around the scan.
+    1. Update it for the main profile only: run hermes plugins update hermes-hq-browser. If that can't update it, run hermes plugins install \(source) --enable --force instead. Once the server restarts, the plugin copies itself to every other bot profile, so don't update it per profile. If Omni Agent's security scan blocks it, stop and show me what it found. Don't work around the scan.
 
     2. Check it: hermes plugins list --enabled must list hermes-hq-browser, version \(BrowserAddOn.wantedVersion) or newer.
 
-    3. Hermes loads a plugin's web routes only when its web server starts, so restart the server Hermes HQ connects to (hermes dashboard or hermes serve). Find how it runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Hermes down and locks me out. Don't restart anything else.
+    3. Your Omni Agent loads a plugin's web routes only when its web server starts, so restart the server Omni connects to (hermes dashboard or hermes serve). Find how it runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Omni Agent down and locks me out. Don't restart anything else.
 
     When you're done, tell me in a sentence or two what you did.
     """

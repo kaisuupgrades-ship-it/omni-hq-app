@@ -42,7 +42,7 @@ extension JobsStore {
     nonisolated static let writeTimeout: TimeInterval = 15
     nonisolated static let slowAnswer = "The gateway is taking a while. Check the list before trying again."
     nonisolated static let noReason = "The gateway did not say why."
-    nonisolated static let missingRoute = "This Hermes can’t do that yet. Update Hermes, then try again."
+    nonisolated static let missingRoute = "This Omni Agent can’t do that yet. Update Omni Agent, then try again."
 
     /// The profile the page's blueprints are read for: the scope's bot, the default bot under All.
     var listProfile: String { scope == "all" ? "default" : scope }

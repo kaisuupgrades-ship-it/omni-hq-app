@@ -996,7 +996,7 @@ final class MixtureModel {
                 saveError = nil
                 unsaved = nil
                 if let gone, answer["presets"]?[gone] != nil {
-                    saveError = "Hermes on \(HostWord.phrase) kept that preset. Update Hermes there, then delete it again."
+                    saveError = "Your Omni Agent on \(HostWord.phrase) kept that preset. Update Omni Agent there, then delete it again."
                 }
                 AppLog.trace("settings", "mixture of agents saved in \(AppLog.ms(since: start)) ms")
                 if let account { ModelCatalogCache.shared.markStale(account: account) }

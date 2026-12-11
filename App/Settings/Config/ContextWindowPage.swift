@@ -25,7 +25,7 @@ struct ContextWindowView: View {
     private var sizes: [Int] { ContextWindow.sizes(below: own) }
     /// A size that isn't one of the offered ones: the Custom row holds it.
     private var custom: Int? { current.flatMap { sizes.contains($0) ? nil : $0 } }
-    private var whose: String { botName ?? router.services.bots.first { $0.id == "default" }?.name ?? "Hermes" }
+    private var whose: String { botName ?? router.services.bots.first { $0.id == "default" }?.name ?? "Omni Agent" }
 
     var body: some View {
         List { Group {
@@ -54,7 +54,7 @@ struct ContextWindowView: View {
                         else if let caution = ContextWindow.caution(current, own: own) {
                             Text(caution).foregroundStyle(Color.hqOrange).accessibilityIdentifier("context-window.caution")
                         }
-                        Text("How much of a chat the model reads at once. A smaller window costs less per message, as Hermes sums up older messages sooner. Hermes needs at least \(ContextWindow.label(ContextWindow.minimum)).")
+                        Text("How much of a chat the model reads at once. A smaller window costs less per message, as Omni Agent sums up older messages sooner. Your Omni Agent needs at least \(ContextWindow.label(ContextWindow.minimum)).")
                         Text("A chat on another model uses that model’s own. New chats use the size you pick.")
                     }
                 } }
@@ -62,7 +62,7 @@ struct ContextWindowView: View {
                     ValueRow(title: "Compression", value: compressionSummary) { openCompression() }
                         .accessibilityIdentifier("context-window.compression")
                 } footer: { HQSectionFooter {
-                    Text("When a chat nears its window, Hermes sums up its older messages to make room.")
+                    Text("When a chat nears its window, Omni Agent sums up its older messages to make room.")
                 } }
             }
         }.hqMacSettingsRowInsets() }

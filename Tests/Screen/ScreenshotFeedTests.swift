@@ -103,22 +103,22 @@ nonisolated private func rowsAnswer(_ ids: [(String, Double)]) -> Data {
 
     @Test func headingsNameTheBotAndEndTheBlockerWithOnePeriod() {
         let plain = ScreenshotRules.heading(.unsupported, name: "Hermes", host: nil, blocker: nil)
-        #expect(plain.title == "Screen sharing isn’t set up on the computer running Hermes")
+        #expect(plain.title == "Screen sharing isn’t set up on the computer running Omni Agent")
         #expect(plain.detail == "Instead, Hermes’s latest screenshot shows here and updates while the bot works.")
         #expect(ScreenshotRules.heading(.unsupported, name: "Hermes", host: .windows, blocker: nil).title
-                == "Live screen sharing isn’t available on the computer running Hermes")
+                == "Live screen sharing isn’t available on the computer running Omni Agent")
         let blocked = ScreenshotRules.heading(.blocked, name: "Ivy", host: .mac, blocker: "Screen sharing is off on this Mac.")
         #expect(blocked.title == "Screen sharing needs attention")
         #expect(blocked.detail == "Screen sharing is off on this Mac. Meanwhile, Ivy’s latest screenshot shows here.")
         #expect(ScreenshotRules.heading(.blocked, name: "Ivy", host: nil, blocker: "No display").detail == "No display. Meanwhile, Ivy’s latest screenshot shows here.")
         #expect(ScreenshotRules.heading(.blocked, name: "Ivy", host: nil, blocker: nil).detail == "Meanwhile, Ivy’s latest screenshot shows here.")
         let old = ScreenshotRules.heading(.unavailable, name: "Ivy", host: nil, blocker: nil)
-        #expect(old.title == "Screen needs a newer Hermes")
-        #expect(old.detail == "Update Hermes on \(HostWord.updateTarget) to watch live. Meanwhile, Ivy’s latest screenshot shows here.")
+        #expect(old.title == "Screen needs a newer Omni Agent")
+        #expect(old.detail == "Update Omni Agent on \(HostWord.updateTarget) to watch live. Meanwhile, Ivy’s latest screenshot shows here.")
         // A Hermes Cloud agent: Nous updates its Hermes, so no update instruction.
         let cloud = ScreenshotRules.heading(.unavailable, name: "Ivy", host: nil, blocker: nil, managed: true)
-        #expect(cloud.title == "Screen isn’t on this Hermes Cloud release yet")
-        #expect(!cloud.detail.contains("Update Hermes"))
+        #expect(cloud.title == "Screen isn’t on this Nous Portal release yet")
+        #expect(!cloud.detail.contains("Update Omni Agent"))
         #expect(ScreenshotRules.heading(.blocked, name: "Ivy", host: nil, blocker: nil, managed: true).title == "Screen sharing needs attention")
     }
 

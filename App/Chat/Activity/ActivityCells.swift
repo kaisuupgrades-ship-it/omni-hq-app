@@ -1310,7 +1310,7 @@ final class TasksAddedCell: ChatBaseCell {
     private var titles: [String] = []
     private var undone = false
     private var helping = false
-    private var botName = "Hermes"
+    private var botName = "Omni Agent"
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)

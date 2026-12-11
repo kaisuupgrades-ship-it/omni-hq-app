@@ -59,19 +59,19 @@ nonisolated enum GatewayCompatibility: Sendable, Equatable {
 /// What the update screen says (`outdatedCopy`, `W:src/gateway-compat.ts:44-52`, `W:src/main.ts:396-398`). The release
 /// is named as the gateway reports it.
 nonisolated enum OutdatedCopy {
-    static let title = "Update Hermes"
+    static let title = "Update Omni Agent"
     static let checkAgain = "Check Again"
     static let continueAnyway = "Continue Anyway"
     static let checking = "Checking…"
     static let stillOlder = "Still the older version. An update can take a few minutes."
 
     static func recovery(canUpdate: Bool) -> String {
-        "Omni needs a newer version of Hermes than \(HostWord.phrase) has, and parts of the app won’t work until it’s updated. "
+        "Omni needs a newer version of Omni Agent than \(HostWord.phrase) has, and parts of the app won’t work until it’s updated. "
             + (canUpdate ? "On \(HostWord.phrase), run “hermes update”, then check again."
-                         : "Update Hermes on \(HostWord.updateTarget) the way it was installed, then check again.")
+                         : "Update Omni Agent on \(HostWord.updateTarget) the way it was installed, then check again.")
     }
 
     static func release(_ info: OutdatedGateway) -> String {
-        (info.version.isEmpty ? "Hermes" : "Hermes \(info.version)") + " · released \(info.releaseDate)"
+        (info.version.isEmpty ? "Omni Agent" : "Omni Agent \(info.version)") + " · released \(info.releaseDate)"
     }
 }

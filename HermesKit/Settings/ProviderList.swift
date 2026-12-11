@@ -42,7 +42,7 @@ nonisolated struct ManagedProvider: Sendable, Equatable, Identifiable {
             let who = account.detail.map { " · \($0)" } ?? ""
             return hasKey ? "Signed in and key saved\(who)" : "Signed in\(who)"
         }
-        return listedOnly ? "Set up in Hermes" : "Built into Hermes · Key saved"
+        return listedOnly ? "Set up in your Omni Agent" : "Built into Omni Agent · Key saved"
     }
 
     /// The name shown: the owner's own for a built-in or an account, the endpoint's (renamed on the gateway) for one of
@@ -68,7 +68,7 @@ nonisolated struct ManagedProvider: Sendable, Equatable, Identifiable {
                 : .cannot("This is the default model’s own address, not a saved provider. Change the default model to remove it.")
         }
         if listedOnly {
-            return .cannot("Hermes sets this one up itself, from a plug-in or a sign-in on \(HostWord.phrase), so there is no key here to remove. Turn it off to keep it out of your model menus.")
+            return .cannot("Your Omni Agent sets this one up itself, from a plug-in or a sign-in on \(HostWord.phrase), so there is no key here to remove. Turn it off to keep it out of your model menus.")
         }
         let setKeys = keys.filter(\.isSet).map(\.key)
         let canSignOut = account?.canSignOut == true
@@ -221,7 +221,7 @@ nonisolated enum ProviderList {
         let signOuts = can.filter { if case .signOut = $0.removal { return true }; if case .removeKeysAndSignOut = $0.removal { return true }; return false }.count
         let keys = can.filter { if case .removeKeys = $0.removal { return true }; if case .removeKeysAndSignOut = $0.removal { return true }; return false }.count
         if keys > 0 { parts.append(keys == 1 ? "1 key is removed from \(HostWord.phrase)" : "\(keys) keys are removed from \(HostWord.phrase)") }
-        if signOuts > 0 { parts.append(signOuts == 1 ? "Hermes signs out of 1 account" : "Hermes signs out of \(signOuts) accounts") }
+        if signOuts > 0 { parts.append(signOuts == 1 ? "Your Omni Agent signs out of 1 account" : "Your Omni Agent signs out of \(signOuts) accounts") }
         if endpoints > 0 { parts.append(endpoints == 1 ? "1 of your own providers is deleted" : "\(endpoints) of your own providers are deleted") }
         var text = parts.joined(separator: ", ") + (can.count == 1 ? ". Bots that use it stop working until you add it again."
                                                                      : ". Bots that use them stop working until you add them again.")

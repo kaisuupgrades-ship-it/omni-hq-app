@@ -320,7 +320,7 @@ final class StepDetailViewController: UIViewController {
                 guard let self else { return }
                 switch failure {
                 case .gone: self.serverBlock?.setText("This output is no longer available.", mono: false)
-                case .unavailable: self.serverBlock?.setText("This version of Hermes can’t page the output. Copy gets all of it.", mono: false)
+                case .unavailable: self.serverBlock?.setText("This version of Omni Agent can’t page the output. Copy gets all of it.", mono: false)
                 case .refused(let words): self.serverBlock?.setText(words, mono: false)
                 default: self.serverBlock?.showRetry("Couldn’t load this page. \(DeviceWord.Tap) to retry.")
                 }

@@ -488,7 +488,7 @@ extension ChatMenus {
               let quote = Self.replyQuote(message: message) else { return }
         if screen.sendOverride != nil { (screen.composer.editBanner as? ComposerEditBanner)?.onCancel?() }
         let bot = ((session as? ChatSessionDetails)?.botName ?? session.title).trimmingCharacters(in: .whitespaces)
-        let sender = message.role == .user ? "You" : (bot.isEmpty ? "Hermes" : bot)
+        let sender = message.role == .user ? "You" : (bot.isEmpty ? "Omni Agent" : bot)
         let banner = ComposerInlineReplyView.replying(to: sender, excerpt: quote.excerpt)
         banner.onCancel = { [weak screen] in
             screen?.replyQuote = nil

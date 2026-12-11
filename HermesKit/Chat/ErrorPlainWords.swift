@@ -10,7 +10,7 @@ nonisolated enum ErrorPlainWords {
         var text: String
     }
 
-    static let unknown = Words(title: "Something Went Wrong", text: "The details below are what Hermes reported.")
+    static let unknown = Words(title: "Something Went Wrong", text: "The details below are what Omni Agent reported.")
 
     /// The first rule that matches wins, so the more particular ones come first.
     static func explain(_ details: String) -> Words {
@@ -34,7 +34,7 @@ nonisolated enum ErrorPlainWords {
         }
         if has(#"timed? ?out|timeout|deadline exceeded|took too long"#) {
             return Words(title: "It Took Too Long",
-                         text: "Hermes or the model didn’t answer in time. Trying again usually works.")
+                         text: "Your Omni Agent or the model didn’t answer in time. Trying again usually works.")
         }
         if has(#"closed the (stream|connection)|stream (closed|ended|interrupted)|overloaded|service unavailable|bad gateway|internal server error|\b50[0234]\b|\b529\b"#) {
             return Words(title: "The Provider Had a Problem",
@@ -42,7 +42,7 @@ nonisolated enum ErrorPlainWords {
         }
         if has(#"network|connection (lost|refused|reset|failed)|econn|socket|dns|unreachable|offline|could not connect|couldn.t connect|no internet"#) {
             return Words(title: "A Connection Problem",
-                         text: "One side couldn’t reach the other. Check the connection to the computer running Hermes, then try again.")
+                         text: "One side couldn’t reach the other. Check the connection to the computer running Omni Agent, then try again.")
         }
         return unknown
     }

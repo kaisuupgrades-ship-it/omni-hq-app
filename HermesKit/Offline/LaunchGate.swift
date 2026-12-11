@@ -44,11 +44,11 @@ nonisolated enum LaunchBlocker: Sendable, Equatable { case cover, loading }
     }
 
     nonisolated enum Status {
-        static let connecting = "Connecting to Hermes…"
+        static let connecting = "Connecting to your Omni Agent…"
         static let loading = "Loading…"
-        static let stalled = "Still connecting. Check that the computer running Hermes is on and awake."
+        static let stalled = "Still connecting. Check that the computer running Omni Agent is on and awake."
         /// Only for a gateway reached through Tailscale: a Nous or public address needs no Tailscale on this phone.
-        static let stalledTailscale = "Still connecting. Check that the computer running Hermes is on and awake, and that Tailscale is on here."
+        static let stalledTailscale = "Still connecting. Check that the computer running Omni Agent is on and awake, and that Tailscale is on here."
         /// A Nous agent: no computer to wake; it may be stopped or still starting (audit 06-11).
         static let stalledNous = "Still connecting. Your Nous agent may be stopped or still starting."
         static func stalled(throughTailscale: Bool, nous: Bool = false) -> String {

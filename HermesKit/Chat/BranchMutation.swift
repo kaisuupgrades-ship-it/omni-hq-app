@@ -81,7 +81,7 @@ nonisolated enum BranchMutation {
                 // `session_id` in a `session.mutate` receipt is the PARENT; the new chat is `branched_session_id`.
                 guard let childId = answer["branched_session_id"]?.nonEmptyString else {
                     AppLog.note("chat", "authority branch of \(AppLog.tag(ownerId)): answer had no branched_session_id")
-                    throw MenusError("Hermes answered the branch in a shape this app doesn't read.")
+                    throw MenusError("Your Omni Agent answered the branch in a shape this app doesn't read.")
                 }
                 return ChatBranchResult(storedId: childId, runtimeId: childId)
             } catch let error as RPCError where error.isTimeout || error.isConnectionLost {

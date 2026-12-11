@@ -192,8 +192,8 @@ private let otherStates: [(name: String, state: ThemeState)] =
 
     /// Appearance › Look says which pair is the desktop app's look, for the two themes that draw it.
     @Test func theLookRowNamesTheDesktopAppsLook() {
-        #expect(state("nous").portalLookNote == "Hermes Look with Nous matches the Hermes desktop app.")
-        #expect(state("portal").portalLookNote == "Hermes Look with Hermes Portal matches the Hermes desktop app.")
+        #expect(state("nous").portalLookNote == "Hermes Look with Nous matches the agent’s desktop app.")
+        #expect(state("portal").portalLookNote == "Hermes Look with Hermes Portal matches the agent’s desktop app.")
         #expect(state("nous", look: false).portalLookNote == nil && state("portal", look: false).portalLookNote == nil, "the Native Look's page is main's")
         #expect(state("github").portalLookNote == nil && state("github", look: false).portalLookNote == nil)
         #expect(state("nous", side: .openClaw).portalLookNote == nil && state(SkinCatalog.openClawDefaultID, side: .openClaw).portalLookNote == nil)

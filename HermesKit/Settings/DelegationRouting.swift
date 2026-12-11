@@ -56,7 +56,7 @@ nonisolated enum DelegationMode {
         case modelMap:
             return "Name a few models. The agent picks one for each subagent."
         case profileRoutes:
-            return "Subagents run as one of your Hermes profiles, with its own model, skills, and keys."
+            return "Subagents run as one of your Omni Agent profiles, with its own model, skills, and keys."
         default:
             return "From a plugin. Its settings live with that plugin."
         }

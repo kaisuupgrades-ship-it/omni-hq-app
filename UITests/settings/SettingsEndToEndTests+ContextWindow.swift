@@ -32,7 +32,7 @@ extension SettingsEndToEndTests {
         XCTAssertTrue(custom.waitForExistence(timeout: 3))
         custom.tap()
         custom.typeText("32K\n")
-        let why = app.staticTexts.matching(NSPredicate(format: "label == %@", "Hermes needs at least 64K.")).firstMatch
+        let why = app.staticTexts.matching(NSPredicate(format: "label == %@", "Your Omni Agent needs at least 64K.")).firstMatch
         XCTAssertTrue(appears(why, app, "context-window-problem", timeout: 3), "says why")
         XCTAssertEqual((fixtureConfig("model_context_length") as? NSNumber)?.intValue, 200_000, "nothing saved")
         shot(app, "context-window-too-small")

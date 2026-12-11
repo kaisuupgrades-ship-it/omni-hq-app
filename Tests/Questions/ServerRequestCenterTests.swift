@@ -245,7 +245,7 @@ final class ServerRequestCenterTests {
             Issue.record("expected offline")
         } catch let error as PromptAnswerError {
             #expect(error.offline)
-            #expect(error.message == "Hermes is offline right now. Reconnect, then send it again.")
+            #expect(error.message == "Your Omni Agent is offline right now. Reconnect, then send it again.")
         } catch { Issue.record("\(error)") }
         #expect(prompts.values.count == 1)
     }

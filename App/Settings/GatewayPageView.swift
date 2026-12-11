@@ -66,7 +66,7 @@ final class GatewayPageModel {
             ? (check?.sourceVersion ?? check?.rollbackTo).map { "\(HermesUpdateEnd.normalized($0)) available" } ?? "Update available" : nil
         guard version != nil || available != nil else { return nil }
         let readOnly = row.isCurrent && ((services as? AppModel)?.readOnlyGateway ?? false)
-        return GatewayRowUpdate(version: version.map { "Hermes \(HermesUpdateEnd.normalized($0))" }, available: available, run: nil,
+        return GatewayRowUpdate(version: version.map { "Omni Agent \(HermesUpdateEnd.normalized($0))" }, available: available, run: nil,
                                 update: available != nil && row.hasSession && !readOnly && (!nous || agent != nil)
                                     ? { [weak self] in self?.updateHermes(row) } : nil)
     }
@@ -219,7 +219,7 @@ final class GatewayPageModel {
     func editAccess() {
         guard let app = services as? AppModel, let presenter = FailureAlert.topmost(router.presenter) else { return }
         let saved = app.cloudflareAccess
-        let target = services.account?.isOpenClaw == true ? "an OpenClaw gateway" : "a Hermes"
+        let target = services.account?.isOpenClaw == true ? "an OpenClaw gateway" : "an Omni Agent"
         let alert = UIAlertController(title: "Cloudflare Access",
                                       message: "A service token from Cloudflare Zero Trust, for \(target) behind Cloudflare Access. It stays in this \(DeviceWord.name)’s Keychain and goes only to \(host).",
                                       preferredStyle: .alert)
@@ -696,7 +696,7 @@ struct GatewayRowView: View {
                 Button("Update", action: action)
                     .hqMacBordered()   // [mac-ui-issues] the Mac's push button, as Add Gateway… under it (was a tinted pill)
                     .controlSize(.small)
-                    .accessibilityLabel("Update Hermes on \(row.title)")
+                    .accessibilityLabel("Update Omni Agent on \(row.title)")
                     .accessibilityIdentifier("gateway-row-update-\(row.title)")
             }
             if let manage, !editing, !removing {

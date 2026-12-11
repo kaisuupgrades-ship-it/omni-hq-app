@@ -694,7 +694,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
                 composer.layoutIfNeeded()
                 composer.text = ""
                 let title = ChatTitleView()
-                title.title = "Hermes"
+                title.title = "Omni Agent"
                 title.layoutIfNeeded()
                 _ = JumpButton()
             }

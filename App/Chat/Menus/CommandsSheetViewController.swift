@@ -129,7 +129,7 @@ final class CommandsSheetViewController: UIViewController, UITableViewDataSource
     }
 
     static let emptyTitle = "No Commands Available"
-    static let emptyText = "Hermes sent no commands or skills for this chat. Skills added on \(HostWord.phrase) show up here."
+    static let emptyText = "Your Omni Agent sent no commands or skills for this chat. Skills added on \(HostWord.phrase) show up here."
 
     private func applyState() {
         switch state {

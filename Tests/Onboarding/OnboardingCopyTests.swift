@@ -28,7 +28,7 @@ enum NativeGuideStrings {
         let w = OnboardingCopy.Welcome.self, wh = OnboardingCopy.Where.self, h = OnboardingCopy.LetHermes.self
         let o = OnboardingCopy.Windows.self, m = OnboardingCopy.Manual.self, s = OnboardingCopy.Setup.self
         var all: [String: [String]] = [
-            "welcome": [w.headingLine1, w.headingLine2, w.lead, w.start, w.haveAddress] + w.points.flatMap { [$0.title, $0.text] },
+            "welcome": [w.headingLine1, w.headingLine2, w.lead, w.signIn] + w.points.flatMap { [$0.title, $0.text] },
             "where": [wh.eyebrow, wh.lead] + wh.choices(onMac: false).flatMap { [$0.title, $0.text] },
             "hermes": [h.heading, h.lead, h.copy, h.share, h.showMessage, OnboardingCopy.hermesConnectPrompt] + h.steps
                 + [h.footnote, h.haveAddress, h.myself],
@@ -123,11 +123,11 @@ struct OnboardingCopyTests {
         }
         #expect(mac.contains { $0.contains("⌘ Space") } && linux.contains { $0.contains("SSH") })
         #expect(OnboardingCopy.quick(.mac).trouble.map(\.problem) == [
-            "“Hermes isn’t installed”", "“Hermes didn’t start in the background”", "“Needs Node.js 20 or newer”",
-            "“Turn on MagicDNS and HTTPS Certificates”", "“Restart Hermes now”", "Anything else"])
+            "“Omni Agent isn’t installed”", "“Omni Agent didn’t start in the background”", "“Needs Node.js 20 or newer”",
+            "“Turn on MagicDNS and HTTPS Certificates”", "“Restart Omni Agent now”", "Anything else"])
         #expect(OnboardingCopy.quick(.linux).trouble.map(\.problem) == [
-            "“Hermes isn’t installed”", "“Hermes didn’t start in the background”", "“Tailscale is installed but not signed in”",
-            "“systemd user services … can’t reach”", "“Turn on MagicDNS and HTTPS Certificates”", "“Restart Hermes now”", "Anything else"])
+            "“Omni Agent isn’t installed”", "“Omni Agent didn’t start in the background”", "“Tailscale is installed but not signed in”",
+            "“systemd user services … can’t reach”", "“Turn on MagicDNS and HTTPS Certificates”", "“Restart Omni Agent now”", "Anything else"])
     }
 
     /// The owner's rules: the forbidden word appears nowhere, and "gateway" is not used on the welcome or the guide
@@ -146,9 +146,9 @@ struct OnboardingCopyTests {
 
     @Test func formAndUnreadableCopyAreTheWebs() {
         #expect(OnboardingCopy.needHelp == "Need help connecting?")
-        #expect(OnboardingCopy.namePlaceholder == "Optional, like Home Mac" && OnboardingCopy.nameLabel == "Name for this Hermes")
-        #expect(SignInCopy.subtitle(.password) == "This Hermes uses a username and password. To sign in with your Nous account instead, it needs a one-time setup on its computer: tap Need help connecting? below.")
-        let nous = "This Hermes doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: tap Need help connecting? below."
+        #expect(OnboardingCopy.namePlaceholder == "Optional, like Home Mac" && OnboardingCopy.nameLabel == "Name for this Omni Agent")
+        #expect(SignInCopy.subtitle(.password) == "This Omni Agent uses a username and password. To sign in with your Nous account instead, it needs a one-time setup on its computer: tap Need help connecting? below.")
+        let nous = "This Omni Agent doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: tap Need help connecting? below."
         #expect(SignInCopy.messages["nous-unavailable"] == nous && GatewayFailure.nousUnavailable.message == nous)
         // The unreadable sign-in is the offline screen's now (spec D27): its words are still the web's (`W:src/main.ts:44,362`).
         #expect(OfflineCopy.signInAgain == "Sign In Again")
@@ -175,19 +175,19 @@ struct TailscaleCopyTests {
         }
         #expect(has("where", "Uses Tailscale, a free app, on that computer and this iPhone, with a password."))                       // T1
         #expect(has("hermes", "both free: Nous, so only you can get in, and Tailscale, which gives that computer an address your iPhone can reach from anywhere."))   // T2
-        #expect(has("hermes", "Tailscale runs only on that computer: nothing to install on this iPhone. Works when Hermes runs on a Mac or Linux, servers included."))   // T3
+        #expect(has("hermes", "Tailscale runs only on that computer: nothing to install on this iPhone. Works when your Omni Agent runs on a Mac or Linux, servers included."))   // T3
         #expect(has("mac-2", "It signs this Mac in to Nous, so only you can get in, and to Tailscale, which gives your Mac an address this iPhone can reach from anywhere (both free)"))   // T4
         #expect(has("mac-2", "Tailscale runs only on your Mac: your iPhone doesn’t need it"))                                         // T5
         #expect(has("linux-2", "It signs that computer in to Nous, so only you can get in, and to Tailscale, which gives it an address this iPhone can reach from anywhere (both free)"))   // T6
         #expect(has("linux-2", "Tailscale runs only on that computer: your iPhone doesn’t need it"))                                  // T7
-        #expect(has("other-1", "Tailscale is a free app that privately links this iPhone and the computer running Hermes, wherever you are."))   // T8
+        #expect(has("other-1", "Tailscale is a free app that privately links this iPhone and the computer running Omni Agent, wherever you are."))   // T8
         #expect(has("manual", "Tailscale should already be on both, signed in to the same account, with MagicDNS and HTTPS Certificates turned on in its admin console."))   // T9
         #expect(OnboardingCopy.hermesConnectPrompt.contains("It uses Tailscale on this computer (free) to give it an address my phone can reach; my phone doesn't need Tailscale."))   // T10
         #expect(has("linux-2", "“Tailscale is installed but not signed in”") && has("linux-2", "Type sudo tailscale up, open the link it shows and sign in, then run the command again."))   // T11
         #expect(SignInCopy.messages["unreachable"]!.hasSuffix("If you use Tailscale, check that it’s on here too."))                  // T12
         #expect(SignInCopy.messages["timeout"]!.hasSuffix("and that Tailscale is on if you use it."))                                 // T13
-        #expect(SignInCopy.messages["tailscale-off"] == "Turn on Tailscale to reach your Hermes, then try again.")                   // T14
-        #expect(SignInCopy.messages["tailscale-ip"] == "iPhone allows plain http:// to a Tailscale machine only by its name. Use the Tailscale name of the computer running Hermes (in the Tailscale app, like mac-mini.tailnet-name.ts.net) instead of its 100.x address, or use https://.")   // T15
+        #expect(SignInCopy.messages["tailscale-off"] == "Turn on Tailscale to reach your Omni Agent, then try again.")                   // T14
+        #expect(SignInCopy.messages["tailscale-ip"] == "iPhone allows plain http:// to a Tailscale machine only by its name. Use the Tailscale name of the computer running Omni Agent (in the Tailscale app, like mac-mini.tailnet-name.ts.net) instead of its 100.x address, or use https://.")   // T15
     }
 
     /// "This iPhone already uses Tailscale" (native only): the same setup with `--private`, and no line saying the phone
@@ -297,9 +297,9 @@ struct CloudOnboardingCopyTests {
 struct SimpleStartCopyTests {
     @Test func theFirstQuestionIsPlainAndShort() {
         let s = OnboardingCopy.Start.self, c = OnboardingCopy.Cloud.self
-        #expect(s.heading == "Where is your Hermes?")
+        #expect(s.heading == "Where is your Omni Agent?")
         #expect(s.choices(onMac: false).map(\.title) == ["On my computer"] && s.choices(onMac: false)[0].step == .hermes)
-        #expect(c.title == "On Hermes Cloud" && s.noneTitle == "I don’t have Hermes yet")
+        #expect(c.title == "On Nous Portal" && s.noneTitle == "I don’t have Omni Agent yet")
         let rows = s.choices(onMac: false).map(\.text) + s.choices(onMac: true).map(\.text) + [c.text, s.noneText]
         for line in [s.heading, s.lead, s.noneTitle] + rows {
             for word in ["Tailscale", "address", "gateway", "terminal", "SSH", "command", "MagicDNS"] {
@@ -311,8 +311,8 @@ struct SimpleStartCopyTests {
 
     @Test func noHermesYetHasTwoWaysOn() {
         let g = OnboardingCopy.GetHermes.self
-        #expect(g.heading == "Get Hermes first." && g.cloudTitle == "Start one on Hermes Cloud" && g.installTitle == "Install it on a computer")
-        #expect(GuideText.plain(g.after).hasSuffix("\(DeviceWord.tap) \(g.installed).") && g.installed == "I’ve Installed Hermes", "the way on is a button, named")
+        #expect(g.heading == "Get Omni Agent first." && g.cloudTitle == "Start one on Nous Portal" && g.installTitle == "Install it on a computer")
+        #expect(GuideText.plain(g.after).hasSuffix("\(DeviceWord.tap) \(g.installed).") && g.installed == "I’ve Installed Omni Agent", "the way on is a button, named")
         #expect(g.cloudText.contains("Nous credit") || g.cloudText.contains("Nous account"), "what it costs is said before the tap")
         #expect(OnboardingCopy.Links.hermes == WebGuideStrings.links["hermes"], "Install opens the web's own guide link")
     }
@@ -320,7 +320,7 @@ struct SimpleStartCopyTests {
     /// The chooser behind Set It Up Myself keeps the web's rows for the computers and nothing else.
     @Test func theComputersPageListsOnlyComputers() {
         let w = OnboardingCopy.Where.self
-        #expect(w.heading == "Which computer runs Hermes?" && w.heading != OnboardingCopy.Start.heading)
+        #expect(w.heading == "Which computer runs Omni Agent?" && w.heading != OnboardingCopy.Start.heading)
         #expect(w.choices(onMac: false).map(\.step) == [.mac1, .linux1, .other1])
         for choice in w.choices(onMac: false) {
             #expect((WebGuideStrings.sections["where"] ?? "").contains(choice.title + choice.text), "\(choice.title)")
@@ -330,7 +330,7 @@ struct SimpleStartCopyTests {
     /// The setup message can't set up Windows: the screen says where that path starts.
     @Test func letHermesPointsWindowsAtSetItUpMyself() {
         let h = OnboardingCopy.LetHermes.self
-        #expect(GuideText.plain(h.windows) == "Hermes on Windows? \(DeviceWord.Tap) \(h.myself).")
+        #expect(GuideText.plain(h.windows) == "Your Omni Agent on Windows? \(DeviceWord.Tap) \(h.myself).")
     }
 
     @Test func aPastedMessageGivesUpItsAddress() {

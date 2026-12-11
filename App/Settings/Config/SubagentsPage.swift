@@ -138,7 +138,7 @@ final class SubagentsRoutingModel {
                 )
             }
             if result.consentRequired {
-                pluginError = "Hermes asks to confirm this plugin in its terminal: hermes plugins install \(DelegationMode.advancedDelegationRepoSource) --enable"
+                pluginError = "Your Omni Agent asks to confirm this plugin in its terminal: hermes plugins install \(DelegationMode.advancedDelegationRepoSource) --enable"
                 return false
             }
             if !result.ok && result.name == nil {
@@ -168,7 +168,7 @@ final class SubagentsRoutingModel {
         if state?.needsAdvancedDelegationPlugin == false {
             pluginNotice = "Advanced Delegation is installed and ready."
         } else {
-            pluginNotice = "Installed Advanced Delegation. Restart Hermes if the new modes haven’t appeared yet."
+            pluginNotice = "Installed Advanced Delegation. Restart Omni Agent if the new modes haven’t appeared yet."
         }
         return true
     }
@@ -196,7 +196,7 @@ final class SubagentsRoutingModel {
         if state?.needsAdvancedDelegationPlugin == false {
             pluginNotice = "Advanced Delegation is turned on and ready."
         } else {
-            pluginNotice = "Turned on Advanced Delegation. Restart Hermes if the new modes haven’t appeared yet."
+            pluginNotice = "Turned on Advanced Delegation. Restart Omni Agent if the new modes haven’t appeared yet."
         }
         return true
     }
@@ -216,19 +216,19 @@ final class SubagentsRoutingModel {
         let appName = AppIdentity.current.displayName
         let plugin = DelegationMode.advancedDelegationPluginName
         let prompt = """
-        Please restart Hermes so the \(plugin) plugin's delegation backends (Model routes and Profile routes) load for \(botLabel) in \(appName). It's installed and enabled, but the gateway hasn't loaded its delegation providers yet. Do it yourself with your terminal tools; ask me only for what you can't do.
+        Please restart Omni Agent so the \(plugin) plugin's delegation backends (Model routes and Profile routes) load for \(botLabel) in \(appName). It's installed and enabled, but the gateway hasn't loaded its delegation providers yet. Do it yourself with your terminal tools; ask me only for what you can't do.
 
-        Restart the Hermes server \(appName) connects to (hermes dashboard or hermes serve). Find how it runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Hermes down and locks me out. Don't restart anything else.
+        Restart the Omni Agent server \(appName) connects to (hermes dashboard or hermes serve). Find how it runs first (whether a launchd, systemd or other service manages it), then restart it the same way, keeping its arguments and profile. Restarting ends this chat's connection for a moment, so tell me before you do it, and schedule the restart in the background to start about 15 seconds after your reply, so it survives this chat (for example nohup sh -c 'sleep 15; <restart command>' >/dev/null 2>&1 &). It must run exactly once: never schedule it with launchctl submit, a LaunchAgent, cron, a systemd timer or anything else that starts it again, because a restart that repeats keeps Omni Agent down and locks me out. Don't restart anything else.
 
         When you're done, tell me in a sentence what you did.
         """
         do {
             try await MainBotRequest.queue(
                 text: prompt,
-                title: "Restart Hermes so Advanced Delegation loads.",
+                title: "Restart Omni Agent so Advanced Delegation loads.",
                 linkReady: { [weak app] in app?.connection == .ready }
             )
-            pluginNotice = "Asked \(mainBotName) to restart Hermes. \(DeviceWord.Tap) Check Again once it’s back."
+            pluginNotice = "Asked \(mainBotName) to restart Omni Agent. \(DeviceWord.Tap) Check Again once it’s back."
         } catch {
             pluginError = (error as? LocalizedError)?.errorDescription ?? MainBotRequest.couldNotSend
         }
@@ -559,7 +559,7 @@ struct SubagentsView: View {
     private var delegationPage: ConfigPage? { ConfigCatalog.page("advanced.delegation") }
     private var state: DelegationRoutingState? { routing.state }
     private var routesOwnModel: Bool { state?.routesOwnSubagentModel == true }
-    private var profileDisplayName: String { botName ?? router.defaultBotName ?? "Hermes" }
+    private var profileDisplayName: String { botName ?? router.defaultBotName ?? "Omni Agent" }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -894,7 +894,7 @@ struct SubagentsView: View {
                 }
             case .missing:
                 Text(routing.pluginManagementUnavailable
-                     ? "Update Hermes on \(HostWord.phrase) or run `hermes plugins install \(DelegationMode.advancedDelegationRepoSource) --enable` to unlock Model routes and Profile routes."
+                     ? "Update Omni Agent on \(HostWord.phrase) or run `hermes plugins install \(DelegationMode.advancedDelegationRepoSource) --enable` to unlock Model routes and Profile routes."
                      : "Install the official Advanced Delegation plugin to unlock Model routes and Profile routes for \(profileDisplayName).")
                     .font(Font.hq(.footnote))
                     .foregroundStyle(Color.hqLabel2)
@@ -911,7 +911,7 @@ struct SubagentsView: View {
                     pluginPrimaryActionButton
                 }
             case .notLoaded:
-                Text("Advanced Delegation is installed and turned on for \(profileDisplayName), but Hermes hasn’t loaded its backends yet. Restart Hermes, then check again.")
+                Text("Advanced Delegation is installed and turned on for \(profileDisplayName), but Omni Agent hasn’t loaded its backends yet. Restart Omni Agent, then check again.")
                     .font(Font.hq(.footnote))
                     .foregroundStyle(Color.hqLabel2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -986,7 +986,7 @@ struct SubagentsView: View {
             } label: {
                 HStack(spacing: dp(6)) {
                     if routing.pluginBusy { ProgressView().controlSize(.small) }
-                    Text(routing.pluginBusy ? "Asking…" : "Ask \(routing.mainBotName) to Restart Hermes")
+                    Text(routing.pluginBusy ? "Asking…" : "Ask \(routing.mainBotName) to Restart Omni Agent")
                 }
             }
             .hqMacFormButton()
@@ -1368,7 +1368,7 @@ struct SubagentsView: View {
         let listed = state.listedHostAndMissingProfiles
         Section {
             if listed.isEmpty {
-                Text("No Hermes profiles found on this host.")
+                Text("No Omni Agent profiles found on this host.")
                     .font(Font.hq(.footnote))
                     .foregroundStyle(Color.hqLabel2)
                     .hqRowPadding(4)
@@ -1409,7 +1409,7 @@ struct SubagentsView: View {
         } header: { HQSectionLabel {
             Text("Profile Routes")
         } } footer: { HQSectionFooter {
-            Text("Allow subagents to run as specific Hermes profiles, using each profile’s own model, credentials, skills, and instructions.")
+            Text("Allow subagents to run as specific Omni Agent profiles, using each profile’s own model, credentials, skills, and instructions.")
         } }
     }
 

@@ -75,7 +75,7 @@ nonisolated private func intentsOnMainThread() -> Bool { Thread.isMainThread }
         #expect(VoiceBotCatalog.clean("   \n ") == "")
         #expect(VoiceBotCatalog.clean("🤖 Robo") == "🤖 Robo")
         #expect(VoiceBotCatalog.clean("سام") == "سام")
-        #expect(ShortcutCatalogBuilder.displayName(IntentsFixture.bot("default", name: "  ")) == "Hermes")
+        #expect(ShortcutCatalogBuilder.displayName(IntentsFixture.bot("default", name: "  ")) == "Omni Agent")
         #expect(ShortcutCatalogBuilder.displayName(IntentsFixture.bot("ops", name: "")) == "ops")
         #expect(QuickActions.plan([ShortcutTarget(id: "e:bot:k", name: VoiceBotCatalog.clean(String(repeating: "é", count: 200)), kind: "bot", botKey: "k")])
             .first { $0.action == "memo" }?.title == "New Voice Memo for " + String(repeating: "é", count: 160))
@@ -704,7 +704,7 @@ nonisolated private func intentsOnMainThread() -> Bool { Thread.isMainThread }
     @Test func theWordsAreTheWebApps() {
         #expect(IntentsText.refreshBots(app: "Omni") == "Open Omni to refresh your bots, then choose a bot in this shortcut.")
         #expect(IntentsText.legacyUnavailable(app: "Omni") == "Open Omni and choose the bot again. This shortcut is no longer available.")
-        #expect(IntentsText.botUnavailable("Ivy") == "“Ivy” is unavailable. Reconnect to the computer running Hermes and try again.")
+        #expect(IntentsText.botUnavailable("Ivy") == "“Ivy” is unavailable. Reconnect to the computer running Omni Agent and try again.")
         #expect(IntentsText.savedNoteWaiting("Ivy") == "Your memo for Ivy is waiting to be added to its chat.")
         #expect(IntentsText.chatGone(app: "Omni") == "That chat is no longer available. Open Omni and choose it again.")
         #expect(IntentsText.openAppFirst(app: "Omni") == "Open Omni to use this shortcut.")

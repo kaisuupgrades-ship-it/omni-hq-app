@@ -514,9 +514,9 @@ nonisolated enum PhoneAskOwner {
     /// The voice assistant's spoken name: the chat's bot name when known, else "Hermes".
     static func normalizedBotName(_ raw: String?) -> String {
         let trimmed = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "Hermes" }
+        guard !trimmed.isEmpty else { return "Omni Agent" }
         let lower = trimmed.lowercased()
-        if ["chat", "new chat", "default", "assistant", "the assistant"].contains(lower) { return "Hermes" }
+        if ["chat", "new chat", "default", "assistant", "the assistant"].contains(lower) { return "Omni Agent" }
         return trimmed
     }
 

@@ -36,11 +36,11 @@ nonisolated enum ConnectorErrorReason: String, CaseIterable, Sendable {
     /// The plain sentence for this refusal. Every reason has one; none names a code.
     var words: String {
         switch self {
-        case .invalidParams: "Hermes didn’t accept this request. Update Hermes, then try again."
+        case .invalidParams: "Your Omni Agent didn’t accept this request. Update Omni Agent, then try again."
         case .notOwner: "This can only be changed from the place it was started."
         case .unsupportedRuntime: "This bot’s apps are managed on the computer it runs on."
         case .connectorRequestFailed: "The connector service didn’t answer. Try again."
-        case .invalidConnectorResponse: "The connector service sent an answer Hermes couldn’t read. Try again later."
+        case .invalidConnectorResponse: "The connector service sent an answer Omni Agent couldn’t read. Try again later."
         case .unknownTarget: "That sign-in is no longer open. Connect again."
         case .linkStillValid: "The sign-in link is still open. Finish the sign-in in your browser, or open the link again."
         case .reissueRefused: "This sign-in can’t be started again. Close it, then connect again."
@@ -86,7 +86,7 @@ nonisolated struct ConnectorFailure: Error, Sendable, Equatable {
         self.init(reason: nil, code: nil, message: (error as? LocalizedError)?.errorDescription ?? "\(error)")
     }
 
-    static var tooOldWords: String { "This gateway’s Hermes doesn’t have managed apps yet. Update Hermes on \(HostWord.updateTarget) to use them." }
+    static var tooOldWords: String { "This gateway’s Omni Agent doesn’t have managed apps yet. Update Omni Agent on \(HostWord.updateTarget) to use them." }
 
     /// What the person reads. `fallback` is the sentence for a failure with no reason (a dropped link, a timeout).
     func words(fallback: String = "Something went wrong. Try again.") -> String {
@@ -174,7 +174,7 @@ nonisolated enum AccountWords {
     static let aliasInvalid = "Use lowercase letters, numbers and dashes, starting with a letter or number."
     static let aliasTaken = "That name is already used."
     static let renameGone = "That account is no longer there. It was removed or replaced by a reconnect."
-    static let removeBody = "Hermes stops acting as this account. Your other accounts stay connected."
+    static let removeBody = "Your Omni Agent stops acting as this account. Your other accounts stay connected."
     static func removeTitle(app: String, name: String) -> String { "Remove the \(name) \(app) account?" }
     static func retired(_ count: Int) -> String { "\(count) retired" }
 

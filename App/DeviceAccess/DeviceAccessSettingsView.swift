@@ -246,13 +246,13 @@ final class DeviceAccessSettingsModel {
         switch kind {
         case .drafts:
             return "Your bots will be able to write emails and text messages that wait on \(here) as drafts. What they write comes "
-                + "from your Hermes gateway and \(provider), and nothing is sent until you \(DeviceWord.tap) Send. The makers of Omni never "
+                + "from your Omni Agent gateway and \(provider), and nothing is sent until you \(DeviceWord.tap) Send. The makers of Omni never "
                 + "receive it. You can turn this off anytime."
         case .alarms:
             return "Your bots will be able to set alarms and timers on \(here). The ones they set, and only those, will be sent to "
-                + "your Hermes gateway when a bot asks for them, and from there to \(provider). Your own alarms stay private. \(rest)"
+                + "your Omni Agent gateway when a bot asks for them, and from there to \(provider). Your own alarms stay private. \(rest)"
         default:
-            return "Your \(kind.title) will be sent to your Hermes gateway when a bot asks for it, and from there to \(provider). \(rest)"
+            return "Your \(kind.title) will be sent to your Omni Agent gateway when a bot asks for it, and from there to \(provider). \(rest)"
         }
     }
 
@@ -348,7 +348,7 @@ struct DeviceAccessSettingsView: View {
                     .accessibilityIdentifier("device-access.kind.\(kind.rawValue)")
                 }
             } footer: { HQSectionFooter {
-                Text("What you turn on here goes to your Hermes gateway, and from there to the AI model provider it uses, only when a bot asks; the makers of Omni never receive it, and you can turn it off anytime.")
+                Text("What you turn on here goes to your Omni Agent gateway, and from there to the AI model provider it uses, only when a bot asks; the makers of Omni never receive it, and you can turn it off anytime.")
             } }
 
             Section {
@@ -658,7 +658,7 @@ private struct DeviceAccessDraftRow: View {
     let draft: DeviceAccess.Draft
 
     private var line: String {
-        let who = draft.bot.isEmpty ? "Hermes" : draft.bot
+        let who = draft.bot.isEmpty ? "Omni Agent" : draft.bot
         return [who, draft.createdAt.formatted(.relative(presentation: .named))].joined(separator: " · ")
     }
 

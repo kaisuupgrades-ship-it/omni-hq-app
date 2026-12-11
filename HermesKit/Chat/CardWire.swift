@@ -21,8 +21,8 @@ nonisolated enum CardWire {
     /// is live once more, so the way to try again is the card itself.
     static func refusedNotice(_ reason: String) -> String {
         let why: String
-        if TurnErrors.owned.test(reason) { why = "Hermes has this chat open somewhere else." }
-        else if TurnErrors.ownerBusy.test(reason) { why = "Hermes is still replying here." }
+        if TurnErrors.owned.test(reason) { why = "Your Omni Agent has this chat open somewhere else." }
+        else if TurnErrors.ownerBusy.test(reason) { why = "Your Omni Agent is still replying here." }
         else { why = SendFailure.oneSentence(reason) }
         return why.isEmpty ? "Your answer wasn’t sent. \(DeviceWord.Tap) it again on the card."
             : "Your answer wasn’t sent. \(why) \(DeviceWord.Tap) it again on the card."

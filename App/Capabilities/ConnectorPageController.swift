@@ -722,7 +722,7 @@ struct ConnectorPageView: View {
                 if page.levelsCanAsk {
                     Text("Auto-review asks before a call that changes something. Needs approval asks every time. \(page.bot) waits for your answer.")
                 } else {
-                    Text("Hermes on \(HostWord.phrase) is too old to ask you. Until it is updated, a tool set to Auto-review or Needs approval is refused when it would have asked.")
+                    Text("Your Omni Agent on \(HostWord.phrase) is too old to ask you. Until it is updated, a tool set to Auto-review or Needs approval is refused when it would have asked.")
                 }
             }
         } }

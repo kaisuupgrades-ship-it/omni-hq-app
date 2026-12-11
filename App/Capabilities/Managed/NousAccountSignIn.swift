@@ -72,7 +72,7 @@ final class NousAccountModel {
                 let started = try JSONValue.parse(raw)
                 guard let session = RosterText.trimmed(started["session_id"]),
                       let link = RosterText.trimmed(started["verification_url"]), let url = ManagedSignInBrowser.accepts(link) else {
-                    throw HTTPError(status: 500, body: #"{"detail":"Hermes didn’t send a sign-in page."}"#)
+                    throw HTTPError(status: 500, body: #"{"detail":"Your Omni Agent didn’t send a sign-in page."}"#)
                 }
                 self.session = session
                 state = .waiting(code: RosterText.text(started["user_code"]))

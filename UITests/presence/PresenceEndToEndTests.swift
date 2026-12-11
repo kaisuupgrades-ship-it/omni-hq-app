@@ -171,7 +171,7 @@ final class PresenceEndToEndTests: PresenceUITestCase {
         presence(["configure": "old-gateway"])
         tapSwitch("bot-info.computer.alert")
         XCTAssertTrue(failed.waitForExistence(timeout: 10))
-        XCTAssertTrue(failed.staticTexts["This gateway can’t save bot settings yet. Update Hermes on the computer running Hermes, then try again."].exists, "D4: the older-gateway words")
+        XCTAssertTrue(failed.staticTexts["This gateway can’t save bot settings yet. Update Omni Agent on the computer running Omni Agent, then try again."].exists, "D4: the older-gateway words")
         failed.buttons["OK"].tap()
         XCTAssertTrue(waitUntil(timeout: 5) { !self.switchIsOn("bot-info.computer.alert") })
         // Refused once, then Try Again saves it.

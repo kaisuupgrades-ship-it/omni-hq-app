@@ -92,7 +92,7 @@ nonisolated enum MacScreenReadiness {
         if health?["installed"]?.bool != true { return "The Mac screen plugin is not loaded in this gateway yet." }
         if health?["platform"]?.string != "darwin" { return "Live Mac screen sharing needs a Mac gateway." }
         if health?["ok"]?.bool != true || health?["drift"]?.array?.isEmpty != true {
-            return "The screen plugin could not verify compatibility with this Hermes version."
+            return "The screen plugin could not verify compatibility with this Omni Agent version."
         }
         if health?["enabled"]?.bool != true { return "Screen sharing is not enabled on the Mac yet." }
         if let blocker = text(health?["blocker"]) ?? status?.blocker.flatMap({ $0.isEmpty ? nil : $0 }) { return blocker }
@@ -104,7 +104,7 @@ nonisolated enum MacScreenReadiness {
         if (helper?.object ?? [:]).isEmpty { return "The Mac screen helper has not answered yet. Open Screen to start it." }
         if helper?["ok"]?.bool != true { return "The Mac screen helper has not reported a healthy status yet." }
         if helper?["tcc"]?["screen"]?.bool != true { return "Allow Screen Recording for Hermes HQ Screen on the Mac." }
-        if health?["control"]?.bool != true { return "Viewing is ready. Finish setup with Hermes to enable pointer, clicks, and typing." }
+        if health?["control"]?.bool != true { return "Viewing is ready. Finish setup with your Omni Agent to enable pointer, clicks, and typing." }
         if helper?["tcc"]?["events"]?.bool != true { return "Allow Accessibility for Hermes HQ Screen on the Mac to use control." }
         if helper?["paused"]?.bool == true { return "Resume sharing from Hermes HQ Screen’s menu on the Mac." }
         if let capture = text(helper?["capture_error"]) { return capture }

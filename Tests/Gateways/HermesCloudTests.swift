@@ -302,12 +302,12 @@ nonisolated final class PortalStub: URLProtocol, @unchecked Sendable {
     }
 
     @Test func pendingAgentIsFoundByIdOrByName() {
-        let agent = CloudAgent(id: "a9", name: "Hermes Cloud", status: "provisioning", dashboardURL: nil, gatewayState: "unknown")
+        let agent = CloudAgent(id: "a9", name: "Nous Portal", status: "provisioning", dashboardURL: nil, gatewayState: "unknown")
         #expect(CloudPending(id: nil, name: "hermes cloud", size: "pro", made: Date()).matches(agent))
         #expect(CloudPending(id: "a9", name: "Other", size: nil, made: Date()).matches(agent))
-        #expect(!CloudPending(id: "a1", name: "Hermes Cloud", size: nil, made: Date()).matches(agent))
+        #expect(!CloudPending(id: "a1", name: "Nous Portal", size: nil, made: Date()).matches(agent))
         let defaults = UserDefaults(suiteName: "tests.cloud.pending.\(UUID().uuidString)")!
-        let saved = CloudPending(id: "a9", name: "Hermes Cloud", size: "pro", made: Date(timeIntervalSince1970: 1_800_000_000))
+        let saved = CloudPending(id: "a9", name: "Nous Portal", size: "pro", made: Date(timeIntervalSince1970: 1_800_000_000))
         saved.save(defaults)
         #expect(CloudPending.load(defaults) == saved)
         CloudPending.clear(defaults)
@@ -320,8 +320,8 @@ nonisolated final class PortalStub: URLProtocol, @unchecked Sendable {
                                       gatewayState: gateway))
         }
         #expect(words("provisioning") == "Nous is getting a machine ready")
-        #expect(words("deploying") == "Installing Hermes")
-        #expect(words("starting") == "Starting Hermes")
+        #expect(words("deploying") == "Installing Omni Agent")
+        #expect(words("starting") == "Starting Omni Agent")
         #expect(words("running") == "Running. Waiting for its address")
         #expect(words("running", url: true, gateway: "down") == "Running. Waiting for it to answer")
         #expect(words("running", url: true, gateway: "active") == "It’s up. Opening the door…")
@@ -601,7 +601,7 @@ nonisolated final class PortalStub: URLProtocol, @unchecked Sendable {
         let (client, login) = Self.client(keychain: keychain)
         let model = Self.model(client, login, agents: [
             CloudAgent(id: "a1", name: "Hermes", status: "running", dashboardURL: URL(string: "https://hermes-5678.agents.nousresearch.com"), gatewayState: "active"),
-            CloudAgent(id: "a2", name: "Hermes Cloud", status: "running", dashboardURL: URL(string: "https://hermes-cloud-1234.agents.nousresearch.com"), gatewayState: "active")])
+            CloudAgent(id: "a2", name: "Nous Portal", status: "running", dashboardURL: URL(string: "https://hermes-cloud-1234.agents.nousresearch.com"), gatewayState: "active")])
         #expect(model.agent(atHost: try #require(URL(string: "https://Hermes-Cloud-1234.agents.nousresearch.com/")))?.id == "a2")
         #expect(model.agent(atHost: try #require(URL(string: "https://other-1.agents.nousresearch.com")) ) == nil)
         #expect(model.agent(atHost: try #require(URL(string: "https://hermes-5678.agents.nousresearch.com:443")))?.id == "a1")
@@ -615,7 +615,7 @@ nonisolated final class PortalStub: URLProtocol, @unchecked Sendable {
             switch action {
             case "agents:list": return ["agents": [
                 ["id": "ag_1", "name": "Research Bot", "status": "running", "dashboardUrl": "https://research-1.agents.nousresearch.com"],
-                ["id": "ag_2", "name": "Hermes Cloud", "status": "running", "dashboardUrl": "https://hermes-cloud-1234.agents.nousresearch.com"]]]
+                ["id": "ag_2", "name": "Nous Portal", "status": "running", "dashboardUrl": "https://hermes-cloud-1234.agents.nousresearch.com"]]]
             default: return ["ok": true]
             }
         })

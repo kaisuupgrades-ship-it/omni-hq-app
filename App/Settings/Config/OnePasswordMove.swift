@@ -47,7 +47,7 @@ import UIKit
             let started = await call(OnePasswordAllowWire.route + "/move", "POST", body)
             guard !Task.isCancelled else { return }
             guard started.status == 200, let first = OnePasswordAllowWire.moveJob(started.body) else {
-                self.fail(started.status == 0 ? "Hermes didn’t answer. Check your connection and try again."
+                self.fail(started.status == 0 ? "Your Omni Agent didn’t answer. Check your connection and try again."
                                               : OnePasswordAllowWire.failure(started.body), started.body?["code"] as? String ?? "failed")
                 return
             }
@@ -66,7 +66,7 @@ import UIKit
             let sent = await call(OnePasswordAllowWire.route + "/move/" + job, "POST", ["item": picked])
             guard !Task.isCancelled else { return }
             guard sent.status == 200 else {
-                self.fail(sent.status == 0 ? "Hermes didn’t answer. Check your connection and try again."
+                self.fail(sent.status == 0 ? "Your Omni Agent didn’t answer. Check your connection and try again."
                                            : OnePasswordAllowWire.failure(sent.body), sent.body?["code"] as? String ?? "failed")
                 return
             }
@@ -94,7 +94,7 @@ import UIKit
             guard !Task.isCancelled else { return }
             let answer = await call(OnePasswordAllowWire.route + "/move/" + job, "GET", nil)
             guard !Task.isCancelled else { return }
-            if answer.status == 404 { phase = .failed("Hermes restarted before this finished. Try again.", code: "gone"); return }
+            if answer.status == 404 { phase = .failed("Your Omni Agent restarted before this finished. Try again.", code: "gone"); return }
             looks += 1
             guard answer.status == 200, let now = OnePasswordAllowWire.moveJob(answer.body) else { continue }
             switch now.job {

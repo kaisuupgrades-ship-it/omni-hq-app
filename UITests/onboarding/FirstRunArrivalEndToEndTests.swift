@@ -32,11 +32,11 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
         // Hello: the dots gather into a globe turned to the clock's longitude, the words rise in.
         let hello = any("onboarding.welcome")
         XCTAssertTrue(hello.waitForExistence(timeout: 15), "a clean first run starts on Hello")
-        XCTAssertEqual(hello.label, "Your Hermes, wherever you are.")
-        XCTAssertTrue(app.buttons["onboarding.welcome.start"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.buttons["onboarding.welcome.start"].label, "Get Started")
-        XCTAssertEqual(app.buttons["onboarding.welcome.address"].label, "I Already Have an Address")
-        XCTAssertTrue(text(containing: "It stays on your computer.").exists)
+        XCTAssertEqual(hello.label, "Your Omni Agent, wherever you are.")
+        XCTAssertTrue(app.buttons["onboarding.welcome.omni"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["onboarding.welcome.omni"].label, "Sign in with Omni")
+        XCTAssertFalse(app.buttons["onboarding.welcome.address"].exists, "one button on the welcome")
+        XCTAssertTrue(text(containing: "Private to you. Only your team gets in.").exists)
         XCTAssertFalse(app.navigationBars.firstMatch.exists && app.navigationBars.firstMatch.isHittable, "no bar over the stage")
         settle(3.6)
         shot("0-hello")
@@ -44,9 +44,9 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
         // Where: Step 1 of 3, three rows and the quiet Cloudflare line.
         tap("onboarding.welcome.start")
         XCTAssertTrue(heading("onboarding.start").waitForExistence(timeout: 5))
-        XCTAssertEqual(heading("onboarding.start").label, "Where is your Hermes?")
+        XCTAssertEqual(heading("onboarding.start").label, "Where is your Omni Agent?")
         XCTAssertTrue(text(containing: "STEP 1 OF 3").exists)
-        for (id, title) in [("computer", "On my computer"), ("cloud", "On Hermes Cloud"), ("none", "I don’t have one yet")] {
+        for (id, title) in [("computer", "On my computer"), ("cloud", "On Nous Portal"), ("none", "I don’t have one yet")] {
             let row = app.buttons["onboarding.start.\(id)"]
             if id == "cloud", !row.exists { continue } // the Hermes Cloud row shows only where today's does
             XCTAssertTrue(row.label.hasPrefix(title), "\(id): \(row.label)")
@@ -59,8 +59,8 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
         // The note: Copy It Instead hands over today's message; the card flies and the words change.
         tap("onboarding.start.computer")
         XCTAssertTrue(heading("onboarding.hermes").waitForExistence(timeout: 5))
-        XCTAssertEqual(heading("onboarding.hermes").label, "Send your Hermes this note.")
-        XCTAssertTrue(app.buttons["onboarding.hermes.share"].label.contains("Send to My Hermes"))
+        XCTAssertEqual(heading("onboarding.hermes").label, "Send your Omni Agent this note.")
+        XCTAssertTrue(app.buttons["onboarding.hermes.share"].label.contains("Send to My Omni Agent"))
         XCTAssertTrue(app.buttons["onboarding.hermes.copy"].label.contains("Copy It Instead"))
         XCTAssertTrue(text(containing: "“Please connect this computer to HQ").exists, "the note's start")
         settle(1.6)
@@ -73,7 +73,7 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
         tap("onboarding.hermes.copy")
         XCTAssertTrue(waitUntil(timeout: 5) { self.read(out, "copy.txt")?.hasPrefix("Please connect this computer to HQ") == true },
                       "Copy went through GuideActions (-HQDebugGuideOut)")
-        XCTAssertTrue(waitUntil(timeout: 5) { self.heading("onboarding.hermes").label == "Sent. Hermes is on it." })
+        XCTAssertTrue(waitUntil(timeout: 5) { self.heading("onboarding.hermes").label == "Sent. Your Omni Agent is on it." })
         XCTAssertTrue(app.buttons["onboarding.hermes.have-address"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["onboarding.hermes.myself"].exists)
         XCTAssertTrue(any("onboarding.hermes.next").exists, "three lines on what happens now")
@@ -83,7 +83,7 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
         // The link comes back: Found, with the address in and nothing to type.
         open("\(Self.scheme)://debug-found?url=\(a.url.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? a.url)")   // the stand-in is http: see AppDelegate's debug-found
         XCTAssertTrue(heading("onboarding.found").waitForExistence(timeout: 10), "Found")
-        XCTAssertEqual(heading("onboarding.found").label, "Found your Hermes.")
+        XCTAssertEqual(heading("onboarding.found").label, "Found your Omni Agent.")
         let pill = any("onboarding.found.address")
         XCTAssertTrue(pill.waitForExistence(timeout: 5))
         XCTAssertTrue(waitUntil(timeout: 8) { pill.label.contains("Reachable") }, "the probe found Hermes there: \(pill.label)")
@@ -102,7 +102,7 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
         let hello2 = app.buttons["onboarding.here.hello"]
         XCTAssertTrue(waitUntil(timeout: 15) { hello2.exists && hello2.isEnabled }, "Say Hello comes on once it's awake")
         dismissSavePassword(wait: 1)
-        XCTAssertEqual(heading("onboarding.here").label, "Hermes is here.")
+        XCTAssertEqual(heading("onboarding.here").label, "Your Omni Agent is here.")
         let others = any("onboarding.here.others")
         if others.exists {
             XCTAssertTrue(others.label.range(of: #"^and \d+ more agents? came with it$"#, options: .regularExpression) != nil, others.label)
@@ -228,6 +228,7 @@ final class FirstRunArrivalEndToEndTests: XCTestCase {
     }
 
     @MainActor func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        openWelcomeMenu(for: id, in: app)
         let button = app.buttons[id]
         XCTAssertTrue(button.waitForExistence(timeout: 8), "\(id) shows", file: file, line: line)
         _ = waitUntil(timeout: 4) { button.isHittable }

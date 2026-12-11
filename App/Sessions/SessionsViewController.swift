@@ -1872,7 +1872,7 @@ final class SessionsViewController: UIViewController, UICollectionViewDelegate, 
 
     static func readableProfileName(_ profile: String) -> String {
         let name = profile.trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.isEmpty || name == "default" { return "Hermes" }
+        if name.isEmpty || name == "default" { return "Omni Agent" }
         return name.replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: "_", with: " ")
             .split(separator: " ").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
     }

@@ -133,7 +133,7 @@ import Testing
         }
         #expect(failedId == 3 && error.code == 4001 && error.message == "session not found" && error.data?["x"]?.int == 1)
         guard case .failure(_, let blank) = RPCFrame.parse(#"{"id":4,"error":{"code":-32603}}"#) else { Issue.record("no failure"); return }
-        #expect(blank.message == "Hermes RPC failed")
+        #expect(blank.message == "Omni Agent RPC failed")
         guard case .result(_, let null) = RPCFrame.parse(#"{"id":5,"result":null}"#) else { Issue.record("no result"); return }
         #expect(null.isNull)
     }

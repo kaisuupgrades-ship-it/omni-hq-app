@@ -51,7 +51,7 @@ final class ArtifactsStore {
         NotificationCenter.default.post(name: Self.gatewayDidReady, object: self)
     }
     /// A profile's display name ("default" → "Hermes").
-    @ObservationIgnored var displayName: (String) -> String = { $0 == "default" ? "Hermes" : $0 }
+    @ObservationIgnored var displayName: (String) -> String = { $0 == "default" ? "Omni Agent" : $0 }
 
     @ObservationIgnored private var passGeneration = 0
     /// Which store a pass ran on, for the log (a second store would start from its own index).

@@ -94,10 +94,10 @@ import Testing
         await clock.advance(0.02)
         #expect(probe.last.spinner && probe.last.status.isEmpty)
         await clock.advance(3.1)
-        #expect(probe.last.status == "Connecting to Hermes…")
+        #expect(probe.last.status == "Connecting to your Omni Agent…")
         #expect(!probe.last.actions)
         await clock.advance(8)
-        #expect(probe.last.status == "Still connecting. Check that the computer running Hermes is on and awake.")
+        #expect(probe.last.status == "Still connecting. Check that the computer running Omni Agent is on and awake.")
         #expect(probe.last.actions)
         _ = gate
     }
@@ -107,7 +107,7 @@ import Testing
         let clock = Clock(), probe = Probe()
         let gate = LaunchGate(clock: clock, blocker: { probe.blocker }, throughTailscale: { true }, render: { probe.views.append($0) })
         await clock.advance(12)
-        #expect(probe.last.status == "Still connecting. Check that the computer running Hermes is on and awake, and that Tailscale is on here.")
+        #expect(probe.last.status == "Still connecting. Check that the computer running Omni Agent is on and awake, and that Tailscale is on here.")
         _ = gate
         #expect(GatewayAddress.throughTailscale(URL(string: "https://studio.tail1234.ts.net")!))
         #expect(GatewayAddress.throughTailscale(URL(string: "http://100.101.102.103:9119")!))
@@ -134,7 +134,7 @@ import Testing
         let gate = make(probe, clock: clock)
         gate.mount()
         await clock.advance(4)
-        #expect(probe.last.status == "Connecting to Hermes…")
+        #expect(probe.last.status == "Connecting to your Omni Agent…")
         probe.blocker = .loading
         gate.check()
         #expect(probe.last.status == "Loading…")
@@ -177,7 +177,7 @@ import Testing
         await clock.advance(12)
         #expect(probe.last.actions)
         gate.retry()
-        #expect(probe.last == LaunchGate.View(phase: .shown, spinner: true, status: "Connecting to Hermes…", actions: false))
+        #expect(probe.last == LaunchGate.View(phase: .shown, spinner: true, status: "Connecting to your Omni Agent…", actions: false))
         await clock.advance(11.9)
         #expect(!probe.last.actions)
         await clock.advance(0.2)
@@ -230,18 +230,18 @@ import Testing
         let banner = make(probe, clock: clock)
         banner.socketError(attempt: 0)
         await clock.advance(4)
-        #expect(probe.shown == ["Reconnecting to the computer running Hermes…"])
+        #expect(probe.shown == ["Reconnecting to the computer running Omni Agent…"])
         banner.socketError(attempt: 1)
         banner.failure(reason: "timeout")
-        #expect(probe.shown.last == "The computer running Hermes is slow to answer — still trying…")
+        #expect(probe.shown.last == "The computer running Omni Agent is slow to answer — still trying…")
         banner.failure(reason: "rate-limited")
-        #expect(probe.shown.last == "The computer running Hermes is busy — still trying…")
+        #expect(probe.shown.last == "The computer running Omni Agent is busy — still trying…")
         banner.failure(reason: "unreachable")
-        #expect(probe.shown.last == "Can’t reach the computer running Hermes. Check your network or VPN connection. Reconnecting…")
+        #expect(probe.shown.last == "Can’t reach the computer running Omni Agent. Check your network or VPN connection. Reconnecting…")
         banner.failure(reason: "tailscale-off")
-        #expect(probe.shown.last == "Turn on Tailscale to reach the computer running Hermes. Reconnecting…")
+        #expect(probe.shown.last == "Turn on Tailscale to reach the computer running Omni Agent. Reconnecting…")
         banner.failure(reason: "host-rejected")
-        #expect(probe.shown.last == "Can’t connect to the computer running Hermes right now. Reconnecting…")
+        #expect(probe.shown.last == "Can’t connect to the computer running Omni Agent right now. Reconnecting…")
         banner.open()
         #expect(probe.clears == 1)
         #expect(banner.shown.isEmpty)
@@ -254,7 +254,7 @@ import Testing
         banner.failure(reason: "timeout")
         #expect(probe.shown.isEmpty)
         await clock.advance(4)
-        #expect(probe.shown == ["The computer running Hermes is slow to answer — still trying…"])
+        #expect(probe.shown == ["The computer running Omni Agent is slow to answer — still trying…"])
     }
 
     @Test func aLostNetworkShowsAtOnceAndClearsAtOnce() async {
@@ -278,7 +278,7 @@ import Testing
         banner.foreground()
         banner.socketError(attempt: 1)
         await clock.advance(4)
-        #expect(probe.shown == ["Can’t reach the computer running Hermes. Check your network or VPN connection. Reconnecting…"])
+        #expect(probe.shown == ["Can’t reach the computer running Omni Agent. Check your network or VPN connection. Reconnecting…"])
     }
 
     @Test func onceTheHeaderReadsOfflineItSaysHermesHQKeepsTrying() async {
@@ -286,13 +286,13 @@ import Testing
         let banner = make(probe, clock: clock)
         banner.socketError(attempt: 0)
         await clock.advance(10)
-        #expect(probe.shown == ["Reconnecting to the computer running Hermes…"])
+        #expect(probe.shown == ["Reconnecting to the computer running Omni Agent…"])
         probe.offline = true
         banner.refresh()
-        #expect(probe.shown.last == "The computer running Hermes is out of reach. Omni keeps trying.")
+        #expect(probe.shown.last == "The computer running Omni Agent is out of reach. Omni keeps trying.")
         banner.socketError(attempt: 1)
         banner.failure(reason: "timeout")
-        #expect(probe.shown.last == "The computer running Hermes is slow to answer. Omni keeps trying.")
+        #expect(probe.shown.last == "The computer running Omni Agent is slow to answer. Omni keeps trying.")
         #expect(!probe.shown.contains { $0.contains("Reconnecting…") && $0.contains("keeps trying") })
     }
 
@@ -470,7 +470,7 @@ import Testing
         model.accountName = "ivy"
         #expect(model.showsDifferentGateway && !model.showsSignInAgain)
         #expect(model.card?.detail == "studio.tail1234.ts.net:9119 · ivy")
-        #expect(model.screen.title == "Hermes Isn’t Answering")
+        #expect(model.screen.title == "Omni Agent Isn’t Answering")
         model.reason = OfflineCopy.keychainUnreadable
         #expect(model.showsSignInAgain)
         model.focusStatus()

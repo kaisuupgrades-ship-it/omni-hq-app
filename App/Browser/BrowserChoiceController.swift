@@ -65,7 +65,7 @@ import UIKit
         working = switch change {
         case .copy: "Copying your Chrome profile…"
         case .refresh: "Copying your sign-ins again…"
-        case .own: choice?.hosted == true ? "Switching back to Hermes Cloud’s browser…" : "Switching back to its own profile…"
+        case .own: choice?.hosted == true ? "Switching back to Nous Portal’s browser…" : "Switching back to its own profile…"
         case .window: "Restarting \(bot.name)’s browser…"
         case .takeOver: "Setting up \(bot.name)’s browser…"
         case .cloud: "Switching to Browser Use Cloud…"
@@ -177,13 +177,13 @@ import UIKit
         // [cloud-hosted] Nothing is wrong there: the page offers the two browsers a hosted bot can have.
         if choice.hosted, choice.blocked == "hosted" { return nil }
         return switch choice.blocked {
-        case "real_profile": "\(name) is set to use your real Chrome profile through Hermes’s own setting, so Omni doesn’t run its browser."
-        case "released": "\(name)’s browser was turned off in its Hermes settings."
+        case "real_profile": "\(name) is set to use your real Chrome profile through Omni Agent’s own setting, so Omni doesn’t run its browser."
+        case "released": "\(name)’s browser was turned off in its Omni Agent settings."
         case "external", "fixed": "\(name) is connected to a Chrome you started yourself, so Omni doesn’t run its browser."
         case "remote": "\(name) uses a browser on another computer, so Omni leaves it alone."
         case "camofox": "\(name) browses through Camofox, so Omni leaves it alone."
         case "off": "Omni’s browser add\u{2011}on is switched off for \(name), so its browser can’t be changed here."
-        case "no_browser": "\(name) doesn’t use a browser. Its browser tools are turned off in Hermes."
+        case "no_browser": "\(name) doesn’t use a browser. Its browser tools are turned off in your Omni Agent."
         case "starting": "Omni is still starting \(name)’s browser. This takes a moment."
         default: "Omni doesn’t run \(name)’s browser, so its profile and window can’t be changed here."
         }
@@ -194,7 +194,7 @@ import UIKit
         if choice.changeable { return choice.copy.map { "Copy of \($0.name)" } ?? "Its Own" }
         return switch choice.blocked {
         case "cloud": "Browser Use Cloud"
-        case "hosted": "Hermes Cloud"
+        case "hosted": "Nous Portal"
         case "real_profile": "Real Chrome"
         case "released", "off": "Off"
         case "no_browser": "No Browser"
@@ -214,12 +214,12 @@ import UIKit
     /// What taking over changes, for the confirm alert.
     static func takeOverMessage(_ choice: BrowserChoice, name: String) -> String {
         let change = switch choice.blocked {
-        case "real_profile": "its “use real Chrome profile” setting in Hermes is turned off"
-        case "released": "its browser setting in Hermes is turned back on"
+        case "real_profile": "its “use real Chrome profile” setting in your Omni Agent is turned off"
+        case "released": "its browser setting in your Omni Agent is turned back on"
         default: "it stops using the Chrome you started yourself"
         }
         return "Omni will run a Chrome just for \(name) on \(HostWord.phrase), and \(change). Then you can give it a copy of "
-            + "your Chrome profile and watch it here. You can switch back in Hermes’s settings at any time."
+            + "your Chrome profile and watch it here. You can switch back in Omni Agent’s settings at any time."
     }
 
     /// FastAPI's `{"detail": "…"}`, the plugin's plain-words reason.
@@ -232,9 +232,9 @@ import UIKit
         switch reason {
         case "no_chrome": "Google Chrome isn’t installed on \(HostWord.phrase)."
         case "no_access":
-            "Your Mac is blocking Hermes from reading Chrome’s profiles. On the Mac, open System Settings › Privacy & Security › "
+            "Your Mac is blocking Omni Agent from reading Chrome’s profiles. On the Mac, open System Settings › Privacy & Security › "
                 + "Full Disk Access, click +, press Command-Shift-G and add "
-                + (program.map { "“\($0)”" } ?? "Hermes’s Python") + ", then quit and reopen Hermes."
+                + (program.map { "“\($0)”" } ?? "Omni Agent’s Python") + ", then quit and reopen Omni Agent."
         default: "No Chrome profiles were found on \(HostWord.phrase). Open Chrome there once, then come back."
         }
     }
@@ -306,7 +306,7 @@ struct BrowserChoiceView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(model.choice?.hosted == true
-                 ? "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to Hermes Cloud’s browser."
+                 ? "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to Nous Portal’s browser."
                  : "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to their own.")
         }
         .alert("Let Omni Run \(model.bot.name)’s Browser?", isPresented: $model.confirmingTakeOver,
@@ -371,12 +371,12 @@ struct BrowserChoiceView: View {
     /// [cloud-hosted] On Hermes Cloud a bot has no Chrome of its own: the first choice is the browser Hermes Cloud gives it.
     @ViewBuilder private func hostedSection(_ choice: BrowserChoice) -> some View {
         Section {
-            row(title: "Hermes Cloud’s Browser", value: nil, hint: "The cloud browser Hermes Cloud sets up", selected: !choice.cloud,
+            row(title: "Nous Portal’s Browser", value: nil, hint: "The cloud browser Nous Portal sets up", selected: !choice.cloud,
                 enabled: choice.cloud, id: "browser.choice.hosted") { if choice.cloud { model.apply(.own) } }
         } header: { HQSectionLabel {
             Text("Browser")
         } } footer: { HQSectionFooter {
-            Text("\(model.bot.name) browses in the cloud browser that comes with Hermes Cloud. It can’t be watched or taken over here, and it starts signed out each time.")
+            Text("\(model.bot.name) browses in the cloud browser that comes with Nous Portal. It can’t be watched or taken over here, and it starts signed out each time.")
         } }
         .disabled(!choice.cloud)
     }

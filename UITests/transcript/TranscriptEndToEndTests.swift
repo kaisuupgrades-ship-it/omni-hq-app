@@ -163,7 +163,7 @@ final class TranscriptEndToEndTests: XCTestCase {
         let reply = labelled(app, containing: "Install it for one user with --user")
         XCTAssertTrue(reply.waitForExistence(timeout: 10), "VoiceOver reads the words")
         let label = reply.label
-        XCTAssertTrue(label.hasPrefix("Hermes said: "), "who said it comes first: \(label.prefix(40))")
+        XCTAssertTrue(label.hasPrefix("Your Omni Agent said: "), "who said it comes first: \(label.prefix(40))")
         for mark in ["**", "`", "##", "]("] { XCTAssertFalse(label.contains(mark), "no Markdown in what is read: \(mark)") }
         XCTAssertTrue(label.contains("The install guide has the rest"), "a link is read as its words")
         shot("text")
@@ -191,7 +191,7 @@ final class TranscriptEndToEndTests: XCTestCase {
         try preset(account, "text")
         let app = launch(account, args: ["-HQNDebugOpenLink", "http://127.0.0.1:8080/status"])
         // The app's own notice above the composer, not a system alert: nothing to dismiss, the chat stays usable.
-        let notice = labelled(app, containing: "This page runs on the computer running Hermes, so it can’t open on your iPhone.")
+        let notice = labelled(app, containing: "This page runs on the computer running Omni Agent, so it can’t open on your iPhone.")
         XCTAssertTrue(notice.waitForExistence(timeout: 10), "the loopback page is refused in words")
         XCTAssertEqual(app.alerts.count, 0, "no system alert")
         shot("link-loopback")
@@ -468,7 +468,7 @@ final class TranscriptEndToEndTests: XCTestCase {
         let card = app.descendants(matching: .any)["chat.problem"]
         XCTAssertTrue(card.waitForExistence(timeout: 20), "after both tries: the card")
         XCTAssertTrue(app.staticTexts["Couldn’t reopen this chat"].exists)
-        XCTAssertTrue(labelled(app, containing: "This chat is still starting on the computer running Hermes.").exists)
+        XCTAssertTrue(labelled(app, containing: "This chat is still starting on the computer running Omni Agent.").exists)
         XCTAssertFalse(labelled(app, containing: "Waking up…").exists, "the waiting words stop when the card is up")
         shot("couldnt-reopen")
         app.buttons["chat.problem.action"].tap()

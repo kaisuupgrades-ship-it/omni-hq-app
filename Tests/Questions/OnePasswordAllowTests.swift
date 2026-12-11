@@ -132,7 +132,7 @@ struct OnePasswordAllowTests {
         addOn.answers["GET \(route)/j4"] = [(404, nil)]   // Hermes restarted under it
         model.start()
         await settle(model) { if case .failed(_, "gone") = $0 { true } else { false } }
-        #expect(model.phase == .failed("Hermes restarted before this finished. Try again.", code: "gone"))
+        #expect(model.phase == .failed("Your Omni Agent restarted before this finished. Try again.", code: "gone"))
     }
 
     @Test func anAddOnWithoutItIsNotSupported() async {

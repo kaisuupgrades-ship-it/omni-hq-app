@@ -351,7 +351,7 @@ final class BrowserEndToEndTests: XCTestCase {
         all.switches.firstMatch.tap()
         let off = app.alerts.buttons["Turn Off"]
         XCTAssertTrue(off.waitForExistence(timeout: 5), "turning it off asks first")
-        XCTAssertTrue(app.alerts.staticTexts.allElementsBoundByIndex.contains { $0.label.contains("the browser Hermes Cloud gives it") },
+        XCTAssertTrue(app.alerts.staticTexts.allElementsBoundByIndex.contains { $0.label.contains("the browser Nous Portal gives it") },
                       "the question names Hermes Cloud's browser, not a Chrome of its own")
         attach("hosted-3-off-asked")
         off.tap()

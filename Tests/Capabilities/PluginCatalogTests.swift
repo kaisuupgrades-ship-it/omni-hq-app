@@ -69,7 +69,7 @@ import Testing
         #expect(Set(ours.map(\.name)).count == ours.count && !ours.isEmpty)
         for entry in ours {
             #expect(entry.fromHQ && !entry.isOfficial && !entry.isVerified, "\(entry.name) is not Nous's")
-            #expect(entry.pageURL == nil, "\(entry.name) has no page in the Hermes Marketplace")
+            #expect(entry.pageURL == nil, "\(entry.name) has no page in the Omni Agent Marketplace")
             #expect(entry.sha.isEmpty, "\(entry.name) installs the newest version, so no pin is shown")
             #expect(entry.installIdentifier == "https://github.com/mrcharlesiv/hermes-hq-plugins#\(entry.name)")
             #expect(entry.installCommand == "hermes plugins install mrcharlesiv/hermes-hq-plugins/\(entry.name)")

@@ -41,9 +41,9 @@ struct HubSection: View {
                 Text("Skills Hub")
             } } footer: { HQSectionFooter {
                 if model.hubSearching {
-                    Text("This can take a while. Hermes asks every hub it knows.")
+                    Text("This can take a while. Your Omni Agent asks every hub it knows.")
                 } else if results == nil {
-                    Text("Find skills beyond Hermes’s own: the official index, GitHub and community sources.")
+                    Text("Find skills beyond Omni Agent’s own: the official index, GitHub and community sources.")
                 } else if results?.contains(where: \.isCommunity) == true {
                     Text("Community skills come from outside Nous. The gateway checks each one before it is installed.")
                 }
