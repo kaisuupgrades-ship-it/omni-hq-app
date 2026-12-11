@@ -23,7 +23,6 @@ final class MacWorkspaceBar: UIView {
         var isUnread: Bool = false
         var closable: Bool = true
         var isActive: Bool = false
-        var isPreview: Bool = false
         var isPinned: Bool = false
     }
 
@@ -61,7 +60,6 @@ final class MacWorkspaceBar: UIView {
     private var lastOverflowHiddenCount: Int = -1
     private var tabSeparators: [(view: UIView, leftIndex: Int, rightIndex: Int)] = []
     private var groupDividerView: UIView?
-    private var previewTabId: String?
 
     /// Width-aware working-set cap for unpinned tabs (6 on compact/laptop windows, up to 10 on wide monitors).
     /// Evaluated ONLY when opening/promoting a new tab (or once on initial load), NEVER when resizing the window.
@@ -215,22 +213,6 @@ final class MacWorkspaceBar: UIView {
         if let themeToken { NotificationCenter.default.removeObserver(themeToken) }
     }
 
-    /// Promotes the active italic Preview tab to a permanent kept tab (called on message send, double-click, drag, or Keep Tab).
-    func promoteActivePreviewTab() {
-        guard let dest = currentDestination(), let id = tabId(for: dest), previewTabId == id else { return }
-        promotePreviewTab(id: id)
-    }
-
-    private func promotePreviewTab(id: String) {
-        guard previewTabId == id else { return }
-        previewTabId = nil
-        touchTab(id)
-        if let tabs { _ = pruneIdleTabsIfNeeded(lookup: buildTabLookup(tabs: tabs)) }
-        persistTabs()
-        rebuildTabStrip()
-        recolor()
-    }
-
     private func pinnedStorageKey(for gatewayId: String?) -> String {
         let suffix = (gatewayId?.isEmpty == false) ? gatewayId! : "default"
         return "HQMacWorkspacePinnedTabs.\(suffix)"
@@ -256,7 +238,6 @@ final class MacWorkspaceBar: UIView {
             pinnedTabIds.remove(id)
         } else {
             pinnedTabIds.insert(id)
-            if previewTabId == id { previewTabId = nil }
         }
         touchTab(id)
         persistPinnedTabs()
@@ -280,9 +261,8 @@ final class MacWorkspaceBar: UIView {
         return min(Self.maxUnpinnedTabCap, max(Self.minUnpinnedTabCap, fitted))
     }
 
-    /// Keeps the bar a calm working set of at most `cap` unpinned tabs (including the 1 italic Preview slot).
-    /// Active, preview, pinned, and currently working tabs are never auto-evicted; read idle tabs are evicted
-    /// before unread idle tabs (oldest-used first). Never called on window resize.
+    /// Keeps the bar a calm working set of at most `cap` unpinned tabs by retiring the oldest least-recently-used
+    /// unpinned tabs first. Active, pinned, and currently working tabs are never auto-evicted. Never called on resize.
     @discardableResult
     private func pruneIdleTabsIfNeeded(lookup: TabLookup, cap overrideCap: Int? = nil) -> Bool {
         let cap = overrideCap ?? currentUnpinnedTabCap()
@@ -292,7 +272,7 @@ final class MacWorkspaceBar: UIView {
 
         let excess = unpinned.count - cap
         let evictable = unpinned.filter { rec in
-            if rec.tabId == activeId || rec.tabId == previewTabId { return false }
+            if rec.tabId == activeId { return false }
             switch rec.kind {
             case .session:
                 if let s = lookup.sessionsById[rec.id], s.isRunning || s.status == .working { return false }
@@ -302,16 +282,8 @@ final class MacWorkspaceBar: UIView {
             return true
         }
         guard !evictable.isEmpty else { return false }
-        let isUnread: (WorkspaceTabRecord) -> Bool = { rec in
-            switch rec.kind {
-            case .session: return lookup.sessionsById[rec.id]?.unread == true
-            case .bot: return lookup.botsById[rec.id]?.unread == true
-            }
-        }
         let orderedForEviction = evictable.sorted { a, b in
-            let au = isUnread(a), bu = isUnread(b)
-            if au != bu { return !au } // evict read idle tabs before unread idle tabs
-            return (tabUseOrder[a.tabId] ?? 0) < (tabUseOrder[b.tabId] ?? 0)
+            (tabUseOrder[a.tabId] ?? 0) < (tabUseOrder[b.tabId] ?? 0)
         }
         var changed = false
         for rec in orderedForEviction.prefix(excess) {
@@ -343,7 +315,6 @@ final class MacWorkspaceBar: UIView {
             }()
             if busy { continue }
             if tabList.close(tabId: rec.tabId, activeTabId: nil).removed {
-                if previewTabId == rec.tabId { previewTabId = nil }
                 tabUseOrder.removeValue(forKey: rec.tabId)
                 changed = true
             }
@@ -364,9 +335,8 @@ final class MacWorkspaceBar: UIView {
             let items = bots.map { rec -> UIAction in
                 let dest = destination(for: rec)
                 let bot = tabs.services.bots.first { $0.id == rec.id }
-                let isPrev = rec.tabId == previewTabId
                 let isPinned = pinnedTabIds.contains(rec.tabId)
-                let title = (bot?.name ?? rec.title) + (isPrev ? " (Preview)" : "")
+                let title = bot?.name ?? rec.title
                 let sym = (bot?.isWorking == true) ? "circle.dotted" : (isPinned ? "pin.fill" : (bot?.unread == true ? "circle.fill" : "cpu"))
                 return UIAction(title: title, image: UIImage(systemName: sym), state: current == dest ? .on : .off) { [weak self] _ in
                     self?.activate(dest)
@@ -378,9 +348,8 @@ final class MacWorkspaceBar: UIView {
             let items = sessions.map { rec -> UIAction in
                 let dest = destination(for: rec)
                 let s = tabs.services.sessions.first { $0.id == rec.id }
-                let isPrev = rec.tabId == previewTabId
                 let isPinned = pinnedTabIds.contains(rec.tabId)
-                let title = (s.map(SessionRowView.title) ?? rec.title) + (isPrev ? " (Preview)" : "")
+                let title = s.map(SessionRowView.title) ?? rec.title
                 let sym = (s?.isRunning == true || s?.status == .working) ? "circle.dotted" : (isPinned ? "pin.fill" : (s?.unread == true ? "circle.fill" : "bubble.left"))
                 return UIAction(title: title, image: UIImage(systemName: sym), state: current == dest ? .on : .off) { [weak self] _ in
                     self?.activate(dest)
@@ -673,7 +642,6 @@ final class MacWorkspaceBar: UIView {
         loadedGatewayId = nil
         seededForDemo = false
         closingTabId = nil
-        previewTabId = nil
         pinnedTabIds = []
         tabUseOrder = [:]
         tabList = WorkspaceTabList()
@@ -880,19 +848,9 @@ final class MacWorkspaceBar: UIView {
             }
             if let record = candidate {
                 let alreadyOpen = tabList.tabs.contains { $0.tabId == record.tabId }
-                if !alreadyOpen {
-                    if let oldPreview = previewTabId, oldPreview != record.tabId {
-                        _ = tabList.close(tabId: oldPreview, activeTabId: nil)
-                        tabUseOrder.removeValue(forKey: oldPreview)
-                    }
-                    previewTabId = record.tabId
-                    if tabList.open(record) { changed = true }
-                    touchTab(record.tabId)
-                    if pruneIdleTabsIfNeeded(lookup: lookup) { changed = true }
-                } else {
-                    if tabList.open(record) { changed = true }
-                    touchTab(record.tabId)
-                }
+                if tabList.open(record) { changed = true }
+                touchTab(record.tabId)
+                if !alreadyOpen, pruneIdleTabsIfNeeded(lookup: lookup) { changed = true }
             }
             if normalizeTabOrder() { changed = true }
         }
@@ -981,7 +939,6 @@ final class MacWorkspaceBar: UIView {
                 isUnread: unread,
                 closable: true,
                 isActive: current == dest,
-                isPreview: record.tabId == previewTabId,
                 isPinned: pinnedTabIds.contains(record.tabId)
             ))
         }
@@ -1012,7 +969,6 @@ final class MacWorkspaceBar: UIView {
             let btn = WorkspaceTabButton(item: item)
             btn.onSelect = { [weak self] in self?.activate(item.destination) }
             btn.onClose = item.closable ? { [weak self] in self?.closeTab(id: item.id) } : nil
-            btn.onPromotePreview = { [weak self] in self?.promotePreviewTab(id: item.id) }
             btn.onHoverChanged = { [weak self] in self?.updateStripSeparators() }
             btn.onMoveLeft = item.closable ? { [weak self] in self?.moveTab(id: item.id, by: -1) } : nil
             btn.onMoveRight = item.closable ? { [weak self] in self?.moveTab(id: item.id, by: 1) } : nil
@@ -1082,11 +1038,6 @@ final class MacWorkspaceBar: UIView {
         let hasRightInGroup = canMove(tabIndex: idx, by: 1, in: tabList.tabs)
         let hasAnyToRight = idx + 1 < tabList.tabs.count
         var items: [UIMenuElement] = []
-        if id == previewTabId {
-            items.append(UIAction(title: "Keep Tab", image: UIImage(systemName: "checkmark.circle")) { [weak self] _ in
-                self?.promotePreviewTab(id: id)
-            })
-        }
         let isPinned = pinnedTabIds.contains(id)
         items.append(UIAction(
             title: isPinned ? "Unpin Tab" : "Pin Tab",
@@ -1210,7 +1161,6 @@ final class MacWorkspaceBar: UIView {
         let activeId = currentDestination().flatMap(tabId(for:))
         let result = tabList.close(tabId: id, activeTabId: activeId)
         guard result.removed else { return }
-        if previewTabId == id { previewTabId = nil }
         if pinnedTabIds.remove(id) != nil { persistPinnedTabs() }
         tabUseOrder.removeValue(forKey: id)
         persistTabs()
@@ -1231,7 +1181,6 @@ final class MacWorkspaceBar: UIView {
         let activeId = currentDestination().flatMap(tabId(for:))
         let beforeIds = Set(tabList.tabs.map(\.tabId))
         guard tabList.closeOthers(keeping: id) else { return }
-        if let p = previewTabId, p != id { previewTabId = nil }
         let keptPinned = pinnedTabIds.intersection([id])
         if keptPinned != pinnedTabIds { pinnedTabIds = keptPinned; persistPinnedTabs() }
         persistTabs()
@@ -1252,7 +1201,6 @@ final class MacWorkspaceBar: UIView {
         let activeId = currentDestination().flatMap(tabId(for:))
         let beforeIds = Set(tabList.tabs.map(\.tabId))
         guard tabList.closeToRight(of: id) else { return }
-        if let p = previewTabId, !tabList.tabs.contains(where: { $0.tabId == p }) { previewTabId = nil }
         let remainingIds = Set(tabList.tabs.map(\.tabId))
         let nextPinned = pinnedTabIds.intersection(remainingIds)
         if nextPinned != pinnedTabIds { pinnedTabIds = nextPinned; persistPinnedTabs() }
@@ -1274,7 +1222,6 @@ final class MacWorkspaceBar: UIView {
         let activeId = currentDestination().flatMap(tabId(for:))
         let beforeIds = Set(tabList.tabs.map(\.tabId))
         guard tabList.closeAll() else { return }
-        previewTabId = nil
         if !pinnedTabIds.isEmpty { pinnedTabIds.removeAll(); persistPinnedTabs() }
         tabUseOrder.removeAll()
         persistTabs()
@@ -1473,9 +1420,6 @@ final class MacWorkspaceBar: UIView {
         let didChange = commit && state.order != state.originalOrder
         let finalOrder = didChange ? state.order : state.originalOrder
         if didChange {
-            if state.draggedId == previewTabId {
-                previewTabId = nil
-            }
             let reordered = tabList.reorder(tabIds: finalOrder)
             let normalized = normalizeTabOrder()
             if reordered || normalized {
@@ -1566,7 +1510,6 @@ final class MacWorkspaceBar: UIView {
         guard let idx = tabList.tabs.firstIndex(where: { $0.tabId == id }),
               canMove(tabIndex: idx, by: offset, in: tabList.tabs),
               tabList.move(tabId: id, by: offset) else { return }
-        if previewTabId == id { previewTabId = nil }
         _ = normalizeTabOrder()
         persistTabs()
         let movedTitle = tabList.tabs.first(where: { $0.tabId == id })?.title
@@ -1831,7 +1774,6 @@ private final class WorkspaceTabButton: UIControl {
     private(set) var item: MacWorkspaceBar.TabItem
     var onSelect: (() -> Void)?
     var onClose: (() -> Void)?
-    var onPromotePreview: (() -> Void)?
     var onHoverChanged: (() -> Void)?
     var onMoveLeft: (() -> Void)?
     var onMoveRight: (() -> Void)?
@@ -1862,7 +1804,7 @@ private final class WorkspaceTabButton: UIControl {
         isAccessibilityElement = true
         accessibilityTraits = item.isActive ? [.button, .selected] : .button
         accessibilityLabel = item.title
-        toolTip = item.isPreview ? "\(item.title) (Preview — double-click to keep)" : item.title
+        toolTip = item.title
         clipsToBounds = false
         MacTitleBarClick.markInteractive(self)
         MacHover.drawsOwnHover(self)
@@ -1967,9 +1909,6 @@ private final class WorkspaceTabButton: UIControl {
         ])
 
         addAction(UIAction { [weak self] _ in self?.onSelect?() }, for: .touchUpInside)
-        let dblTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap))
-        dblTap.numberOfTapsRequired = 2
-        addGestureRecognizer(dblTap)
         addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(hover(_:))))
         isContextMenuInteractionEnabled = item.closable
         recolor()
@@ -2026,12 +1965,10 @@ private final class WorkspaceTabButton: UIControl {
     func update(_ next: MacWorkspaceBar.TabItem) {
         let old = item
         item = next
-        if old.title != next.title || old.isPreview != next.isPreview {
+        if old.title != next.title {
             titleLabel.text = next.title
             accessibilityLabel = next.title
-            if !isDragging {
-                toolTip = next.isPreview ? "\(next.title) (Preview — double-click to keep)" : next.title
-            }
+            if !isDragging { toolTip = next.title }
             closeButton.accessibilityLabel = "Close \(next.title)"
         }
         if old.isActive != next.isActive {
@@ -2066,10 +2003,6 @@ private final class WorkspaceTabButton: UIControl {
         recolor()
     }
 
-    @objc private func handleDoubleTap() {
-        if item.isPreview { onPromotePreview?() }
-    }
-
     @objc private func hover(_ g: UIHoverGestureRecognizer) {
         let next = g.state == .began || g.state == .changed
         guard next != hovered else { return }
@@ -2082,12 +2015,7 @@ private final class WorkspaceTabButton: UIControl {
         let dark = traitCollection.userInterfaceStyle == .dark
         let active = item.isActive
         let elevated = active || isDragging
-        let baseFont = MacSidebar.font(15.5, weight: elevated ? .medium : .regular)
-        if item.isPreview, let italicDesc = baseFont.fontDescriptor.withSymbolicTraits(.traitItalic) {
-            titleLabel.font = UIFont(descriptor: italicDesc, size: baseFont.pointSize)
-        } else {
-            titleLabel.font = baseFont
-        }
+        titleLabel.font = MacSidebar.font(15.5, weight: elevated ? .medium : .regular)
         closeButton.configuration?.image = UIImage(systemName: "xmark", withConfiguration: MacGlyph.close())
         titleLabel.textColor = elevated ? HQPalette.label : HQPalette.label.withAlphaComponent(dark ? 0.68 : 0.62)
         iconView.tintColor = elevated ? HQPalette.label : HQPalette.label.withAlphaComponent(dark ? 0.60 : 0.52)

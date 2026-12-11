@@ -5814,9 +5814,6 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         leadPinEnded = true   // [tasks] a send: the newest end wins over the task's details
         endLanding()
         onEngage?(.send)
-        #if targetEnvironment(macCatalyst)
-        MainTabController.current?.split?.macWorkspaceBar.promoteActivePreviewTab()
-        #endif
         anchorMessageId = nil
         awaitingReply = true
         awaitFromIndex = session.messages.count
