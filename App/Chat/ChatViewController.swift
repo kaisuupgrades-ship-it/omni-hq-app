@@ -2100,13 +2100,15 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     private func pinBarStyle() {
         guard let window = view.window else { return }
         let style = window.traitCollection.userInterfaceStyle
-        var pinned: [UIView] = [titleView, statusPill, noticeToast]
-        if let bar = navigationController?.navigationBar, navigationController?.topViewController === self { pinned.append(bar) }
+        let pinned: [UIView] = [titleView, statusPill, noticeToast]
         // Owner 2026-11-17, a fourth photo of the foot of the chat gone black, under a green voice memo this time: "Any
         // color behind the text input makes the whole thing go black." The message box is no longer the transcript's
         // edge element (viewDidLoad), which was what the system redrew; the box and everything that floats at it are
         // pinned to the window's light or dark as well, so nothing else can redraw them for what lies under them.
         for item in pinned where item.overrideUserInterfaceStyle != style { item.overrideUserInterfaceStyle = style }
+        if let bar = navigationController?.navigationBar, navigationController?.topViewController === self {
+            bar.hqPinOwnStyle()
+        }
         // These follow the chat's own view (the window's style, or a style the chat page itself was given on purpose).
         let own = view.traitCollection.userInterfaceStyle
         for item in [composer, queueCard, progressCard, approvalCard, jumpButton, activity.shelf] as [UIView] where item.overrideUserInterfaceStyle != own {
@@ -2274,10 +2276,8 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
 
     override func viewWillDisappear(_ animated: Bool) {
         #if targetEnvironment(macCatalyst)
-        // [Mac AAA 2026-11-17] The bar is the navigation's: a page pushed over the chat follows the window again.
-        if let bar = navigationController?.navigationBar, bar.overrideUserInterfaceStyle != .unspecified {
-            bar.overrideUserInterfaceStyle = .unspecified
-        }
+        // [Mac AAA 2026-11-17] Keep the navigation bar pinned cleanly to its holder's appearance.
+        navigationController?.navigationBar.hqPinOwnStyle()
         #endif
         super.viewWillDisappear(animated)
         TalkAwayPill.setHorizontalOffset(0, animated: false)
