@@ -5,11 +5,15 @@
   asc.py testers                       make sure the internal group "Omni Internal" exists, sees every build, and has
                                        the team's Account Holder / Admin users in it
   asc.py wait VERSION BUILD [MINUTES]  wait for that build to finish processing; print its TestFlight state
+  asc.py signing OUTDIR BUNDLE...      Apple Distribution certificate for the key in OMNI_DIST_KEY_PEM (reused when
+                                       it already exists, else created from a CSR) and a fresh App Store profile named
+                                       "Omni AppStore <bundle id>" per bundle ID; writes OUTDIR/dist.cer and
+                                       OUTDIR/<bundle id>.mobileprovision
 
 Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (the .p8), ASC_APP_ID (numeric App Store Connect app ID), BUNDLE_ID.
 Needs: pip install pyjwt cryptography
 """
-import json, os, sys, time, urllib.error, urllib.request
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 import jwt
 
@@ -150,12 +154,65 @@ def wait(version, build, minutes=45):
         time.sleep(60)
 
 
+def signing(outdir, *bundles):
+    import base64
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.x509.oid import NameOID
+    key = serialization.load_pem_private_key(os.environ['OMNI_DIST_KEY_PEM'].encode(), password=None)
+    mine = key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    os.makedirs(outdir, exist_ok=True)
+    cert_id = cert_der = None
+    _, certs = call('GET', '/certificates?filter[certificateType]=DISTRIBUTION,IOS_DISTRIBUTION&limit=50')
+    for c in certs.get('data', []):
+        der = base64.b64decode(c['attributes']['certificateContent'])
+        pub = x509.load_der_x509_certificate(der).public_key().public_bytes(
+            serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+        if pub == mine:
+            cert_id, cert_der = c['id'], der
+            print(f"certificate: reusing {c['attributes'].get('certificateType')} expiring {c['attributes'].get('expirationDate')}")
+            break
+    if not cert_id:
+        csr = (x509.CertificateSigningRequestBuilder()
+               .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'Omni CI Distribution'),
+                                        x509.NameAttribute(NameOID.COUNTRY_NAME, 'US')]))
+               .sign(key, hashes.SHA256()))
+        pem = csr.public_bytes(serialization.Encoding.PEM).decode()
+        status, data = call('POST', '/certificates', {'data': {'type': 'certificates', 'attributes': {
+            'certificateType': 'DISTRIBUTION', 'csrContent': pem}}})
+        if status != 201:
+            sys.exit('could not create the distribution certificate')
+        cert_id = data['data']['id']
+        cert_der = base64.b64decode(data['data']['attributes']['certificateContent'])
+        print(f"certificate: created DISTRIBUTION expiring {data['data']['attributes'].get('expirationDate')}")
+    open(os.path.join(outdir, 'dist.cer'), 'wb').write(cert_der)
+    for identifier in bundles:
+        bid = bundle_id(identifier)
+        if not bid:
+            sys.exit(f'bundle ID {identifier} is not registered')
+        name = f'Omni AppStore {identifier}'
+        _, old = call('GET', f'/profiles?filter[name]={urllib.parse.quote(name)}&limit=20')
+        for p in old.get('data', []):
+            call('DELETE', f"/profiles/{p['id']}")
+        status, data = call('POST', '/profiles', {'data': {'type': 'profiles', 'attributes': {
+            'name': name, 'profileType': 'IOS_APP_STORE'}, 'relationships': {
+            'bundleId': {'data': {'type': 'bundleIds', 'id': bid}},
+            'certificates': {'data': [{'type': 'certificates', 'id': cert_id}]}}}})
+        if status != 201:
+            sys.exit(f'could not create the profile for {identifier}')
+        content = base64.b64decode(data['data']['attributes']['profileContent'])
+        open(os.path.join(outdir, f'{identifier}.mobileprovision'), 'wb').write(content)
+        print(f"profile: {name} ({data['data']['attributes'].get('uuid')})")
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     if cmd == 'prepare':
         prepare()
     elif cmd == 'testers':
         testers()
+    elif cmd == 'signing':
+        signing(*sys.argv[2:])
     elif cmd == 'wait':
         sys.exit(wait(*sys.argv[2:5]))
     else:

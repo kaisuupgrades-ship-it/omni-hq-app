@@ -1,11 +1,11 @@
-# [omni] Signed App Store archive of Omni (client edition) and upload to TestFlight. Manual only: Actions › TestFlight ›
-# Run workflow. Needs these repository secrets (SETUP.md §TestFlight from GitHub Actions):
-#   APP_STORE_CONNECT_API_KEY_ID      the key's ID (App Store Connect › Users and Access › Integrations › Team Keys)
-#   APP_STORE_CONNECT_ISSUER_ID       the issuer ID shown on that page
-#   APP_STORE_CONNECT_API_KEY_P8      the downloaded AuthKey_XXXX.p8, base64-encoded (`base64 -i AuthKey_XXXX.p8`)
-#   APPLE_TEAM_ID                     the 10-character Team ID (developer.apple.com › Membership details)
-# Signing is automatic: xcodebuild -allowProvisioningUpdates with the API key creates/updates the certificates and
-# profiles. The App IDs, the App Group and the App Store Connect app record must exist first (SETUP.md).
+# [omni] Signed App Store archive of Omni and upload to TestFlight. Manual only: Actions › TestFlight › Run workflow.
+# Repository secrets (SETUP.md §5):
+#   APP_STORE_CONNECT_API_KEY_ID / APP_STORE_CONNECT_ISSUER_ID / APP_STORE_CONNECT_API_KEY_P8 (base64 of the .p8)
+#   APPLE_TEAM_ID
+#   OMNI_DIST_KEY_PEM   the private key of Omni's Apple Distribution certificate (PEM). scripts/omni/asc.py finds the
+#                       certificate for it, or creates one from a CSR the first time.
+# Signing is manual and fully API-driven, so no Mac, device or Apple ID session is needed: asc.py registers the bundle
+# IDs and capabilities, (re)creates an App Store profile per bundle ID, and xcodebuild signs with them.
 name: TestFlight
 on:
   workflow_dispatch:
@@ -19,15 +19,15 @@ on:
         type: choice
         options: [client, full]
         default: client
+      identity:
+        description: "lite = the app alone; full = + extensions, App Group, push (needs the App Group, SETUP.md §2)"
+        type: choice
+        options: [lite, full]
+        default: lite
       upload:
         description: "Upload to App Store Connect / TestFlight (off = archive and export only)"
         type: boolean
         default: true
-      identity:
-        description: "full = extensions, App Group, push (shipping); lite = the app alone (no App Group / push)"
-        type: choice
-        options: [full, lite]
-        default: full
 permissions:
   contents: read
 concurrency:
@@ -52,9 +52,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the secrets are set
+        env:
+          DIST_KEY: ${{ secrets.OMNI_DIST_KEY_PEM }}
         run: |
           missing=0
-          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 TEAM_ID; do
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 TEAM_ID DIST_KEY; do
             if [ -z "${!v}" ]; then echo "::error::Secret for $v is not set (SETUP.md)"; missing=1; fi
           done
           exit $missing
@@ -70,11 +72,44 @@ jobs:
           printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
           echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
-      - name: Register bundle IDs and capabilities (App Store Connect API)
-        run: |
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null \
             || python3 -m pip install --quiet --user pyjwt cryptography
-          python3 scripts/omni/asc.py prepare
+      - name: Register bundle IDs and capabilities
+        run: python3 scripts/omni/asc.py prepare
+      - name: Certificate, profiles and keychain
+        env:
+          OMNI_DIST_KEY_PEM: ${{ secrets.OMNI_DIST_KEY_PEM }}
+        run: |
+          BUNDLES="$BUNDLE_ID"
+          [ -n "$HQ_ORIGINAL" ] && BUNDLES="$BUNDLE_ID $BUNDLE_ID.notifications $BUNDLE_ID.share $BUNDLE_ID.talk"
+          echo "BUNDLES=$BUNDLES" >> "$GITHUB_ENV"
+          SIGN=$RUNNER_TEMP/sign; mkdir -p "$SIGN"; chmod 700 "$SIGN"
+          python3 scripts/omni/asc.py signing "$SIGN" $BUNDLES
+          # A throwaway keychain with the distribution identity.
+          KC=$RUNNER_TEMP/omni.keychain-db; KCPASS=$(openssl rand -hex 16)
+          echo "::add-mask::$KCPASS"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          printf '%s\n' "$OMNI_DIST_KEY_PEM" > "$SIGN/dist.key"
+          P12PASS=$(openssl rand -hex 16); echo "::add-mask::$P12PASS"
+          /usr/bin/openssl x509 -inform der -in "$SIGN/dist.cer" -out "$SIGN/dist.pem"
+          /usr/bin/openssl pkcs12 -export -inkey "$SIGN/dist.key" -in "$SIGN/dist.pem" -out "$SIGN/dist.p12" -passout "pass:$P12PASS"
+          security import "$SIGN/dist.p12" -k "$KC" -P "$P12PASS" -f pkcs12 -T /usr/bin/codesign -T /usr/bin/security
+          rm -f "$SIGN/dist.key" "$SIGN/dist.p12"
+          curl -fsSL -o "$SIGN/AppleWWDRCAG3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+          security import "$SIGN/AppleWWDRCAG3.cer" -k "$KC" || true
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPASS" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC"
+          echo "KC=$KC" >> "$GITHUB_ENV"
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            for p in "$SIGN"/*.mobileprovision; do
+              uuid=$(security cms -D -i "$p" | plutil -extract UUID raw -)
+              cp "$p" "$dir/$uuid.mobileprovision"
+            done
+          done
       - name: Generate the project
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
@@ -89,14 +124,15 @@ jobs:
           echo "Version $VERSION, build number $BUILD"
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Omni.xcarchive \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" OMNI_EDITION="$OMNI_EDITION" \
-            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OMNI_SIGNING=manual \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KC" CURRENT_PROJECT_VERSION="$BUILD" OMNI_EDITION="$OMNI_EDITION" \
             archive 2>&1 | grep -v '^note:' | tail -300
       - name: Export${{ inputs.upload && ' and upload to TestFlight' || '' }}
         run: |
           set -o pipefail
           DEST=export; [ "${{ inputs.upload }}" = true ] && DEST=upload
+          PROFILES=""
+          for b in $BUNDLES; do PROFILES="$PROFILES<key>$b</key><string>Omni AppStore $b</string>"; done
           cat > build/ExportOptions.plist <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -104,13 +140,15 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>$DEST</string>
             <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict>$PROFILES</dict>
             <key>uploadSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           EOF
           xcodebuild -exportArchive -archivePath build/Omni.xcarchive -exportPath build/export \
-            -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates \
+            -exportOptionsPlist build/ExportOptions.plist \
             -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             2>&1 | grep -v '^note:' | tail -200
           ls -la build/export || true
@@ -126,6 +164,8 @@ jobs:
           name: omni-ipa
           path: build/export/*.ipa
           retention-days: 7
-      - name: Remove the API key
+      - name: Clean up
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+        run: |
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/sign"
+          [ -n "$KC" ] && security delete-keychain "$KC" || true

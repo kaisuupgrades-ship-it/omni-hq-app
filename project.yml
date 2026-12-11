@@ -57,6 +57,11 @@ settings:
     # Terminal and Status & Maintenance's Restart Gateway / Update Hermes (App/Omni/OmniEdition.swift). Build the full
     # operator edition with `xcodebuild ... OMNI_EDITION=full`.
     OMNI_EDITION: client
+    # [omni] Signing: `auto` (Xcode's automatic signing, the default) or `manual` (CI's App Store profiles, named
+    # "Omni AppStore <bundle id>", .github/workflows/testflight.yml).
+    OMNI_SIGNING: auto
+    OMNI_PROFILE_auto: ""
+    OMNI_PROFILE_manual: Omni AppStore $(PRODUCT_BUNDLE_IDENTIFIER)
     OMNI_SWIFT_FLAGS_client: -DOMNI_CLIENT_EDITION
     OMNI_SWIFT_FLAGS_full: ""
     OTHER_SWIFT_FLAGS: $(inherited) $(OMNI_SWIFT_FLAGS_$(OMNI_EDITION))
@@ -163,6 +168,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(HQ_APP_BUNDLE_ID)
+        PROVISIONING_PROFILE_SPECIFIER: $(OMNI_PROFILE_$(OMNI_SIGNING))   # [omni]
         CODE_SIGN_ENTITLEMENTS: App/Identity/HermesHQ-$(HQ_IDENTITY).entitlements
         PRODUCT_NAME: HermesHQNative
         TARGETED_DEVICE_FAMILY: $(HQ_DEVICE_FAMILY)   # [m9/ipad] iPhone and iPad (docs/spec/3x-ipad.md §4.1); iPhone only in the App Store build
@@ -216,6 +222,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(HQ_APP_BUNDLE_ID).notifications
+        PROVISIONING_PROFILE_SPECIFIER: $(OMNI_PROFILE_$(OMNI_SIGNING))   # [omni]
         PRODUCT_NAME: HermesHQNotifications
         INFOPLIST_FILE: NotificationService/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -239,6 +246,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(HQ_APP_BUNDLE_ID).share
+        PROVISIONING_PROFILE_SPECIFIER: $(OMNI_PROFILE_$(OMNI_SIGNING))   # [omni]
         PRODUCT_NAME: HermesHQShare
         INFOPLIST_FILE: ShareExtension/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -272,6 +280,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(HQ_APP_BUNDLE_ID).talk
+        PROVISIONING_PROFILE_SPECIFIER: $(OMNI_PROFILE_$(OMNI_SIGNING))   # [omni]
         PRODUCT_NAME: HermesHQTalkActivity
         INFOPLIST_FILE: TalkActivityWidget/Info.plist
         GENERATE_INFOPLIST_FILE: NO
