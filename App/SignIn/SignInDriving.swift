@@ -38,6 +38,9 @@ protocol SignInDriving: AnyObject {
     func sshHostKey(_ target: SSHTarget) async throws -> (key: String, known: Bool)
     /// Brings the tunnel up (this device's key, or `password` once) and signs in to the Hermes at its end.
     func signInOverSSH(_ target: SSHTarget, hostKey: String, password: String?, label: String?) async throws
+
+    // [omni-sign-in] Sign in with Omni: the Omni website's login, then every agent that login may use. No address.
+    func signInWithOmni() async throws
 }
 
 extension SignInDriving {
@@ -60,6 +63,9 @@ extension SignInDriving {
     }
     func signInOverSSH(_ target: SSHTarget, hostKey: String, password: String?, label: String?) async throws {
         throw SignInError("gateway-error", detail: "SSH sign-in is not available.")
+    }
+    func signInWithOmni() async throws {
+        throw SignInError("gateway-error", detail: "Sign in with Omni is not available.")
     }
 }
 

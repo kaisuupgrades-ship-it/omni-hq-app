@@ -48,6 +48,15 @@ final class SignInServiceDriver: SignInDriving {
         }
     }
 
+    // [omni-sign-in]
+    func signInWithOmni() async throws {
+        do {
+            signedIn = try await service.signInWithOmni(anchor: Self.keyWindow)
+        } catch {
+            throw Self.signInError(error)
+        }
+    }
+
     func signInWithOpenClaw(address: String, token: String?, password: String?, label: String?, existingKey: Data?) async throws {
         try await signInWithOpenClaw(address: address, token: token, bootstrapToken: nil, password: password, label: label, existingKey: existingKey)
     }
