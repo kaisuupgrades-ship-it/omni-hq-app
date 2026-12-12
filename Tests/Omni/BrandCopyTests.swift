@@ -28,7 +28,7 @@ import Testing
             "Based on Hermes HQ",
         ],
         "App/Omni/OmniEdition.swift": [
-            "Omni is based on Hermes HQ by Charles McDowell, modified by AI Enterprise Solutions LLC, licensed under the GNU General Public License v3.0. Omni is not affiliated with or endorsed by the Hermes HQ project or Nous Research.",
+            "Omni is based on Hermes HQ by Charles McDowell, modified by Ai Ventures V1, LLC, licensed under the GNU General Public License v3.0. Omni is not affiliated with or endorsed by the Hermes HQ project or Nous Research.",
         ],
         "HermesKit/Settings/LicenseNotices.swift": [
             "Omni is based on Hermes HQ (GPL-3.0) and built on Hermes Agent by Nous Research and the open-source software below. \\(DeviceWord.Tap) one to read its license.",

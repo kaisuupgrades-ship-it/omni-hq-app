@@ -1,5 +1,5 @@
 // [omni] Omni's two editions and the fork's own links. Omni is a modified version of Hermes HQ by Charles McDowell
-// (GPL-3.0), modified by AI Enterprise Solutions LLC (NOTICE).
+// (GPL-3.0), modified by Ai Ventures V1, LLC (NOTICE).
 //
 // [omni-role] One app, two editions chosen at run time by who signed in (owner 2026-12-11): the Omni website answers
 // each Sign in with Omni with the login's role (`OmniAppRole`: `staff` for Omni's team, else `client`). The client
@@ -79,5 +79,5 @@ nonisolated enum OmniLinks {
     /// The project Omni is based on.
     static let upstream = URL(string: "https://github.com/mrcharlesiv/hermes-hq-app")!
 
-    static let notice = "Omni is based on Hermes HQ by Charles McDowell, modified by AI Enterprise Solutions LLC, licensed under the GNU General Public License v3.0. Omni is not affiliated with or endorsed by the Hermes HQ project or Nous Research."
+    static let notice = "Omni is based on Hermes HQ by Charles McDowell, modified by Ai Ventures V1, LLC, licensed under the GNU General Public License v3.0. Omni is not affiliated with or endorsed by the Hermes HQ project or Nous Research."
 }

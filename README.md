@@ -17,11 +17,11 @@ Omni is the app [Omni AI Agency](https://www.omniaiagency.co) gives its clients 
 
 ## Based on Hermes HQ
 
-**Omni is based on Hermes HQ by Charles McDowell, modified by AI Enterprise Solutions LLC, licensed GPL-3.0.**
+**Omni is based on Hermes HQ by Charles McDowell, modified by Ai Ventures V1, LLC, licensed GPL-3.0.**
 
 - Upstream project: <https://github.com/mrcharlesiv/hermes-hq-app> (forked with its full history at upstream commit
   `1f9cdcbce730f364f3b2cda60b3aa6e5977109f9`).
-- Modified by AI Enterprise Solutions LLC, 159 N Wolcott St STE 133, Casper, WY 82601, starting **2026-12-11**.
+- Modified by Ai Ventures V1, LLC, starting **2026-12-11**.
 - License: [GNU General Public License v3.0](LICENSE). The upstream copyright notices are kept. See [NOTICE](NOTICE) for
   what was changed.
 - "Hermes HQ" and its icons belong to the upstream maintainer ([TRADEMARKS.md](TRADEMARKS.md)); Omni uses its own name

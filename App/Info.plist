@@ -42,6 +42,7 @@
 	<!-- [live-steps] A reply card gets each step the gateway add-on pushes (a larger budget of prompt updates). -->
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key><true/>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>NSHumanReadableCopyright</key><string>Copyright 2026 Ai Ventures V1, LLC</string>
 	<!-- [links-browser] Settings › Open Links In asks which of these browsers are installed (PhoneBrowsers.probes). -->
 	<key>LSApplicationQueriesSchemes</key>
 	<array><string>googlechrome</string><string>firefox</string><string>firefox-focus</string><string>microsoft-edge-https</string><string>brave</string></array>

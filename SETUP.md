@@ -19,7 +19,7 @@ needs a Mac: GitHub Actions builds on hosted macOS runners (`runs-on: xcode-27`,
 
 Jon already has a paid membership. Note the **Team ID** (developer.apple.com › Account › Membership details).
 
-(For reference: enrolling costs $99/year; enrolling as an organization — so the seller shows as AI Enterprise Solutions
+(For reference: enrolling costs $99/year; enrolling as an organization — so the seller shows as Ai Ventures V1,
 LLC — needs a D-U-N-S number for the LLC, which can take days to weeks; an individual enrollment is faster but shows the
 person's name as the seller. If the current membership is individual and the App Store seller should be the LLC, an
 organization membership is needed before public release.)
