@@ -76,7 +76,8 @@ struct ConnectorsSections: View {
         if showsManaged, !quietManaged { ManagedAppsSection(model: model, router: router) }   // [connectors] the Nous apps, as on the desktop
         // [connectors-ux] Popular ends in See All Apps (its own page): the ~65 catalog rows made this page about 7,000 pt
         // long, with Popular's apps listed twice. A search still lists every matching app here.
-        if query.isEmpty { popularSection } else { catalogMatches }
+        // [omni-connectors] Omni adds apps through Connectors' Add an App (the Omni catalog), not this upstream catalog.
+        if OmniEdition.allowsNousMarketplace { if query.isEmpty { popularSection } else { catalogMatches } }
         // A search nothing here answers (no connector, no Hermes app, no Nous app) is not a dead end: one row says
         // Composio may have it. Only then: with any match, the page is Hermes' own.
         if ComposioSection.cameUpShort(query: query, loaded: model.catalog != nil, matches: searchMatches(quietManaged: quietManaged)) {

@@ -31,13 +31,26 @@ final class OmniConnectModel {
 
     @ObservationIgnored let client: OmniConnectionsClient
     @ObservationIgnored weak var presenter: UIViewController?
+    /// [omni-perf] This agent's last list, kept for the session so the page opens on it at once and refreshes behind.
+    @ObservationIgnored let cacheKey: String?
+    static var lastLists: [String: OmniConnections.List] = [:]
+    /// [omni-connectors] Staff: the agent's raw tool servers (MCP), apart from the apps.
+    @ObservationIgnored var openAdvanced: (() -> Void)?
     @ObservationIgnored private var authSession: NSObject?
     @ObservationIgnored private var provider: WebAuthAnchorProvider?
     @ObservationIgnored private var searchTask: Task<Void, Never>?
     /// Tests: stands in for the system sign-in sheet.
     static var driver: ((URL) async -> URL?)?
 
-    init(client: OmniConnectionsClient) { self.client = client }
+    init(client: OmniConnectionsClient, cacheKey: String? = nil) {
+        self.client = client
+        self.cacheKey = cacheKey
+        if let cacheKey, let cached = Self.lastLists[cacheKey] {
+            list = cached
+            profileId = cached.agents.first { $0.catalogToken != nil }?.id
+            phase = .ready
+        }
+    }
 
     var profiles: [OmniConnections.Profile] { list?.agents ?? [] }
     var profile: OmniConnections.Profile? { profiles.first { $0.id == profileId } ?? profiles.first { $0.catalogToken != nil } }
@@ -48,6 +61,8 @@ final class OmniConnectModel {
         do {
             let fresh = try await client.list()
             list = fresh
+            failure = nil
+            if let cacheKey { Self.lastLists[cacheKey] = fresh }
             if profileId == nil || !fresh.agents.contains(where: { $0.id == profileId }) {
                 profileId = fresh.agents.first { $0.catalogToken != nil }?.id
             }
@@ -207,13 +222,23 @@ final class OmniConnectModel {
 
 @MainActor enum OmniConnectAppsScreens {
     /// The bearer is the current agent's own Omni token, read fresh (and renewed when due) for every call.
-    static func makeRoot(services: any AppServices) -> UIViewController {
+    static func makeRoot(services: any AppServices, title: String = OmniConnectApps.title) -> UIViewController {
         let app = services as? AppModel
         let client = OmniConnectionsClient { @MainActor [weak app] in
             guard let live = app?.client as? LiveGatewayClient else { throw OmniConnections.Failure.signIn }
             return try await live.omniBearer()
         }
-        return OmniConnectAppsController(model: OmniConnectModel(client: client))
+        let model = OmniConnectModel(client: client, cacheKey: services.account?.id)
+        let controller = OmniConnectAppsController(model: model)
+        controller.title = title
+        if OmniEdition.isAdmin {   // [omni-connectors] raw MCP servers: staff only, under Advanced
+            model.openAdvanced = { [weak controller] in
+                let page = CapabilitiesViewController(services: services, profile: nil, tab: .connectors)
+                page.title = "Tool Servers"
+                controller?.navigationController?.pushViewController(page, animated: true)
+            }
+        }
+        return controller
     }
 }
 
@@ -281,6 +306,20 @@ struct OmniConnectAppsView: View {
             }
             connectedSection
             addSection
+            if let openAdvanced = model.openAdvanced {
+                Section {
+                    Button(action: openAdvanced) {
+                        HStack {
+                            Label("Tool Servers (MCP)", systemImage: "server.rack").foregroundStyle(Color.hqLabel)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(Font.hq(.footnote, weight: .semibold)).foregroundStyle(Color.hqLabel2)
+                        }
+                    }
+                    .accessibilityIdentifier("omni-connect.advanced")
+                } header: { HQSectionLabel { Text("Advanced") } } footer: { HQSectionFooter {
+                    Text("Omni staff: the agent’s raw tool servers, including the one that serves the apps above.")
+                } }
+            }
         }
         .listStyle(.insetGrouped)
         .refreshable { await model.load() }

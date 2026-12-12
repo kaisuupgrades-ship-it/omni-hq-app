@@ -30,6 +30,11 @@ final class CapabilitiesHubController: UIHostingController<HQScaledRoot<Capabili
 @MainActor enum CapabilitiesPages {
     /// The page for one list: Connectors with an issue is the newest issue's bot, scrolled to it; otherwise Hermes'.
     static func page(_ tab: CapabilitiesTab, services: any AppServices, settingsPage: Bool = false) -> UIViewController {
+        // [omni-connectors] In Omni, Connectors is the agent's connected apps (Gmail, Calendar, …) and Add an App, as
+        // the Omni website lists them; staff reach the raw tool servers from its Advanced row.
+        if tab == .connectors, OmniConnectApps.isOn, !(OmniEdition.isAdmin && !ServerIssues.shared.issues.isEmpty) {
+            return OmniConnectAppsScreens.makeRoot(services: services, title: CapabilitiesTab.connectors.title)
+        }
         if tab == .connectors, let newest = ServerIssues.shared.issues.first {
             return CapabilitiesViewController(services: services, profile: newest.profile, tab: .connectors, focus: newest.name,
                                               settingsPage: settingsPage)
@@ -64,7 +69,13 @@ struct CapabilitiesHubView: View {
     @State private var revealed: String?
     @State private var didReveal = false
 
-    static let footer = "Each bot has its own. Choose the bot at the top of each page."
+    /// [omni-botpicker] Jon 2026-12-12: "No bot choice on this screen". The choice is on each list's own page (its
+    /// Bot row); with one bot there is nothing to choose, so say whose they are.
+    static func footer(bots: Int, current: String?) -> String {
+        if bots <= 1 { return current.map { "These are \($0)’s. Each bot you add gets its own." } ?? "Each bot has its own." }
+        return "Each bot has its own. Open a list, then choose the bot in its Bot row at the top."
+    }
+    static let footer = footer(bots: 2, current: nil)
     /// [composio-row] Under the Mac's Composio row: why it is apart from the four lists.
     static var composioFooter: String {
         OmniConnectApps.isOn ? "Apps your agent can use, connected with your Omni sign-in."   // [omni-connect]
@@ -92,7 +103,7 @@ struct CapabilitiesHubView: View {
                         .accessibilityIdentifier("capabilities.row.\(tab.rawValue)")
                     }
                 } footer: { HQSectionFooter {
-                    Text(Self.footer)
+                    Text(Self.footer(bots: (services as? AppModel)?.bots.count ?? 2, current: (services as? AppModel)?.bots.first?.name))
                 } }
                 if Self.showsComposio {
                     Section {
