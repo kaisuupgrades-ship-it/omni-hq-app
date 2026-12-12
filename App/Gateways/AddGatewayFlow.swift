@@ -12,8 +12,9 @@ import UIKit
 
 @MainActor enum AddGatewayFlow {
     /// `address`: a gateway address to fill in (the hermes://connect QR), when there is no saved account to prefill.
+    /// `otherWays`: [omni-role] staff's Settings › Other Ways to Connect, the form with its address fields open.
     static func present(from presenter: UIViewController?, services: any AppServices, prefill: GatewayAccount? = nil,
-                        address typed: String? = nil) {
+                        address typed: String? = nil, otherWays: Bool = false) {
         guard let settings = services as? SettingsServices, let host = FailureAlert.topmost(presenter) else { return }
         // A connect link while the sheet is already up goes into its form (the web's `showConnect`).
         // The sheet may be under its own share sheet or browser: look down from the top for it.
@@ -44,7 +45,8 @@ import UIKit
                 driver.flow?.push(locked: screen)
             }
         }
-        if prefill?.isOpenClaw == true { flow.formModel.engine = .openclaw }
+        if prefill?.isOpenClaw == true { flow.formModel.engine = .openclaw }   // refused while OmniEdition.allowsOpenClaw is off
+        if otherWays, OmniEdition.allowsOtherWaysToConnect { flow.formModel.otherWaysOpen = true }
         let nav = flow.navigationController
         // Its guide offers Hermes Cloud too: this sheet makes way for that one (the switch was already confirmed).
         if prefill == nil, OmniEdition.allowsNousCloud {   // [omni] client edition: no Nous Portal hosting

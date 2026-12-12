@@ -456,6 +456,7 @@ nonisolated struct OAuthStartSession: Sendable, Hashable {
         self.authURL = RosterText.trimmed(value["auth_url"])
             ?? RosterText.trimmed(value["verification_uri_complete"])
             ?? RosterText.trimmed(value["verification_uri"])
+            ?? RosterText.trimmed(value["verification_url"])   // [omni-provider-sign-in] the gateway's device-code answer
         self.userCode = RosterText.trimmed(value["user_code"])
         self.expiresIn = value["expires_in"]?.int
     }
@@ -480,6 +481,7 @@ nonisolated struct OAuthPollResult: Sendable, Hashable {
         }
         error = RosterText.trimmed(value["error"])
         message = RosterText.trimmed(value["message"]) ?? RosterText.trimmed(value["detail"])
+            ?? RosterText.trimmed(value["error_message"])   // [omni-provider-sign-in] the gateway's poll answer
     }
 }
 

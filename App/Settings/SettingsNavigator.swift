@@ -104,7 +104,8 @@ enum SettingsNavigator {
                     router.push(phone)
                 }
             }
-        case "providers": router.push("Providers", ProvidersPageView(router: router))
+        // [omni-provider-sign-in] Providers by their own sign-in; staff reach the key pages from there.
+        case "providers": router.push("Providers", ProviderSignInPage(router: router))
         case "keys": router.push("Keys", KeysPageView(router: router))
         case "vault": router.push(PasswordsPageController(router: router))   // [passwords-page] the page More › Passwords opens
         case "shopping": router.push(ShoppingPaymentsPageController(router: router))   // [shopping-payments] Stripe Link + Shop Pay
@@ -200,7 +201,8 @@ enum SettingsNavigator {
             } else {
                 router.push(about)
             }
-        case "diagnostics": router.push("Diagnostics", DiagnosticsView(services: services, router: router))
+        case "diagnostics":   // [omni-role] staff only
+            if OmniEdition.allowsDiagnostics { router.push("Diagnostics", DiagnosticsView(services: services, router: router)) }
         case "tool-calls": if let screen = SettingsHooks.toolCallsScreen { router.push(screen()) }
         case "sound-picker": router.push("Sound", CompletionSoundPicker())
         case "attachment-limit":   // [settings]

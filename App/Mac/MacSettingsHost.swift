@@ -1033,6 +1033,9 @@ final class MacSettingsController {
         case .shopping:
             return ShoppingPaymentsPageController(router: router)
         case .providers:
+            if !OmniEdition.allowsProviderAPIKeys {   // [omni-provider-sign-in]
+                return SettingsPageController(title: "Providers", ProviderSignInPage(router: router))
+            }
             return SettingsPageController(title: "Providers", ProvidersPageView(router: router))
         case .keys:
             return SettingsPageController(title: "Keys", KeysPageView(router: router))

@@ -137,6 +137,45 @@ nonisolated enum OmniProtocol {
     }
 }
 
+/// [omni-role] Which edition of the app this phone shows: `staff` (Omni's own team: the host-admin tools too) or
+/// `client`. The website decides it on every agent-list read (`GET /api/app/agents` answers `role`, from its staff list)
+/// and the app keeps the last answer here. It only chooses screens: it grants nothing, and every website and agent call
+/// still checks its own authority. Unknown, missing or odd answers are `client`, and so is a phone that has never
+/// signed in with Omni. Kept in the standard defaults, so a UI test can pass `-omni.appRole staff`.
+nonisolated enum OmniAppRole: String, Sendable, Equatable, CaseIterable {
+    case staff
+    case client
+
+    static let defaultsKey = "omni.appRole"
+    /// Posted on the main queue when a sign-in changes the role (screens built before it redraw their rows).
+    static let changed = Notification.Name("omni.appRole.changed")
+
+    /// The `role` of an agent-list answer; anything but exactly `"staff"` is a client.
+    static func parse(_ body: Data) -> OmniAppRole {
+        guard let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+              let raw = object["role"] as? String else { return .client }
+        return raw == OmniAppRole.staff.rawValue ? .staff : .client
+    }
+
+    /// Tests set a role for the code they run (`OmniAppRole.$testing.withValue(.staff) { ... }`) without touching the
+    /// phone's saved role or racing other suites.
+    @TaskLocal static var testing: OmniAppRole?
+
+    /// The role the last Sign in with Omni answered (client until one has).
+    static var current: OmniAppRole {
+        get {
+            if let testing { return testing }
+            return UserDefaults.standard.string(forKey: defaultsKey) == OmniAppRole.staff.rawValue ? .staff : .client
+        }
+        set {
+            let old = current
+            UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey)
+            guard old != newValue else { return }
+            DispatchQueue.main.async { NotificationCenter.default.post(name: changed, object: nil) }
+        }
+    }
+}
+
 /// The website calls of Sign in with Omni (everything but the browser sheet), over one cookieless transport.
 nonisolated struct OmniAccountClient: Sendable {
     var issuer: URL = OmniProtocol.issuer
@@ -158,11 +197,17 @@ nonisolated struct OmniAccountClient: Sendable {
     }
 
     func agents(accessToken: String) async throws -> [OmniProtocol.Agent] {
+        try await agentList(accessToken: accessToken).agents
+    }
+
+    /// [omni-role] The agent list and the role the website gives this login (`OmniAppRole`).
+    func agentList(accessToken: String) async throws -> (agents: [OmniProtocol.Agent], role: OmniAppRole) {
         var request = URLRequest(url: issuer.appendingPathComponent("api/app/agents"), timeoutInterval: 30)
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await transport.data(for: request, pool: .control, ceiling: 1 << 20)
-        return try OmniProtocol.agents(status: response.statusCode, body: data).get()
+        let agents = try OmniProtocol.agents(status: response.statusCode, body: data).get()
+        return (agents, OmniAppRole.parse(data))
     }
 
     func agentTokens(appAccessToken: String, slug: String) async throws -> OmniProtocol.AppTokens {
@@ -186,7 +231,7 @@ nonisolated struct OmniAccountClient: Sendable {
         }
         let app = try await client.redeem(code: outcome.code, verifier: outcome.verifier, redirect: redirect)
         defer { Task { await client.revoke(app.refreshToken) } }
-        let agents = try await client.agents(accessToken: app.accessToken)
+        let (agents, role) = try await client.agentList(accessToken: app.accessToken)
         guard !agents.isEmpty else { throw OmniProtocol.Failure.noAgents }
         var out: [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)] = []
         for agent in agents {
@@ -197,7 +242,8 @@ nonisolated struct OmniAccountClient: Sendable {
             }
         }
         guard !out.isEmpty else { throw OmniProtocol.Failure.noAgents }
-        AppLog.note("auth", "omni signed in: \(out.count) agent(s)")
+        OmniAppRole.current = role   // [omni-role] the website's answer for this login, every sign-in
+        AppLog.note("auth", "omni signed in: \(out.count) agent(s), role \(role.rawValue)")
         return out
     }
 }

@@ -771,10 +771,15 @@ private struct ProviderSelectBar: View {
     static func openProvider(_ providerId: String, from presenter: UIViewController?) {
         let target = CredentialPoolSupport.poolKey(for: providerId)
         let push: (SettingsRouter) -> Void = { router in
-            router.push("Providers", ProvidersPageView(router: router, openProvider: target))
+            // [omni-provider-sign-in] A client signs in to providers; the key and pool pages are staff's.
+            if OmniEdition.allowsProviderAPIKeys {
+                router.push("Providers", ProvidersPageView(router: router, openProvider: target))
+            } else {
+                router.push("Providers", ProviderSignInPage(router: router))
+            }
         }
         #if targetEnvironment(macCatalyst)
-        if MacSettingsWindow.open(section: .providers, rootOverride: { router in
+        if OmniEdition.allowsProviderAPIKeys, MacSettingsWindow.open(section: .providers, rootOverride: { router in
             SettingsPageController(title: "Providers", ProvidersPageView(router: router, openProvider: target))
         }) { return }
         #endif

@@ -279,7 +279,8 @@ final class OnboardingNavigationController: UINavigationController {
                 self.formModel.engine = .openclaw
                 self.go(.connect)
             }
-            return OnboardingStepController(step: step) { StartView(go: go, fill: fill, cloud: cloud, access: access, openClaw: openClaw) }
+            return OnboardingStepController(step: step) { StartView(go: go, fill: fill, cloud: cloud, access: access,
+                                                                                    openClaw: OmniEdition.allowsOpenClaw ? openClaw : nil) }
         case .getHermes:
             return OnboardingStepController(step: step) { GetHermesView(actions: actions, go: go, cloud: cloud) }
         case .hermes:
@@ -335,7 +336,8 @@ final class OnboardingNavigationController: UINavigationController {
                 self.formModel.engine = .openclaw
                 self.go(.connect)
             }
-            return arrival.screen(step) { ArrivalWhereView(kit: kit, entrance: entrance, go: go, back: back, cloud: cloud, access: access, openClaw: openClaw) }
+            return arrival.screen(step) { ArrivalWhereView(kit: kit, entrance: entrance, go: go, back: back, cloud: cloud, access: access,
+                                                          openClaw: OmniEdition.allowsOpenClaw ? openClaw : nil) }
         case .hermes:
             let note = ArrivalNoteModel(actions: actions, reach: reach, kit: kit)
             return arrival.screen(step) { ArrivalNoteView(kit: kit, entrance: entrance, model: note, go: go, back: back) }

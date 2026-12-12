@@ -6405,7 +6405,13 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         guard let services = MainTabController.current?.services else { return }
         let nav = UINavigationController()
         let router = SettingsRouter(services: services, navigation: nav)
-        let page = SettingsPageController(title: "Providers", ProvidersPageView(router: router))
+        // [omni-provider-sign-in] A client signs in to a provider; staff get the key pages.
+        let page: UIViewController
+        if OmniEdition.allowsProviderAPIKeys {
+            page = SettingsPageController(title: "Providers", ProvidersPageView(router: router))
+        } else {
+            page = SettingsPageController(title: "Providers", ProviderSignInPage(router: router))
+        }
         let close = UIBarButtonItem.hqClose(action: UIAction { [weak nav] _ in nav?.dismiss(animated: true) })
         close.accessibilityIdentifier = "sheet.close"
         page.navigationItem.hqPlaceClose(close)

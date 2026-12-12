@@ -134,6 +134,7 @@ enum MorePages {
     /// opens the page, which explains. The iPhone leaves it out (D-M16).
     static func row(_ page: Page) -> MoreRow? {
         guard let context else { return nil }
+        guard OmniEdition.showsMorePage(page.id) else { return nil }   // [omni-role] staff-only pages (Terminal)
         if context.account.isOpenClaw {
             guard openClawPageIDs.contains(page.id) else { return nil }
             let title = page.id == "messaging" ? "Channels" : page.title
