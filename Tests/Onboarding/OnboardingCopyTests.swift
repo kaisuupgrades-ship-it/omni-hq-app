@@ -75,7 +75,7 @@ struct OnboardingCopyTests {
         #expect(OnboardingCopy.connectPage == WebGuideStrings.connectPage)
         #expect(OnboardingCopy.hermesConnectPrompt == WebGuideStrings.hermesConnectPrompt)
         #expect(OnboardingCopy.setupStepsText == WebGuideStrings.setupStepsText)
-        #expect(OnboardingCopy.setupStepsText.hasSuffix("web-dashboard\n"), "the trailing newline is the web's")
+        #expect(OnboardingCopy.setupStepsText.hasSuffix("support\n"), "the trailing newline is the web's")
         #expect(OnboardingCopy.hermesSetupPrompt == WebGuideStrings.hermesSetupPrompt)
         #expect(OnboardingCopy.Setup.serve == WebGuideStrings.setupCommands["serve"])
         #expect(OnboardingCopy.Setup.secret == WebGuideStrings.setupCommands["secret"])
@@ -112,7 +112,7 @@ struct OnboardingCopyTests {
         #expect(OnboardingCopy.couldNotShare == "Couldn’t open sharing. Tap Copy instead.")
         #expect(OnboardingCopy.couldNotOpen("https://x.example") == "Couldn’t open it. Open this address in Safari: https://x.example")
         #expect(OnboardingCopy.couldNotOpenGuide(OnboardingCopy.Links.hermes)
-                == "Couldn’t open the guide. Open this address in Safari: https://hermes-agent.nousresearch.com/docs/")
+                == "Couldn’t open the guide. Open this address in Safari: https://www.omniaiagency.co/support")
     }
 
     @Test func macWordsNeverShowOnTheLinuxPath() {
@@ -194,7 +194,7 @@ struct TailscaleCopyTests {
     /// doesn't need Tailscale.
     @Test func tailnetOnlyCopy() {
         let t = OnboardingCopy.Tailnet.self
-        #expect(t.command == "curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh -s -- --private")
+        #expect(t.command == "curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh -s -- --private")
         #expect(t.prompt.contains(OnboardingCopy.connectCommand + " -s -- --agent --private\n"))
         #expect(t.prompt.contains("only devices on my Tailscale network can reach it. My phone already runs Tailscale, so sign this computer in to the same Tailscale account."))
         #expect(t.prompt.contains("so I can reach you from my phone over Tailscale"))

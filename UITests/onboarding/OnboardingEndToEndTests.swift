@@ -134,10 +134,10 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(app.buttons["onboarding.get-hermes.install"].label.hasPrefix("Install it on a computer"))
         shot("03-get-hermes")
         tap("onboarding.get-hermes.install")
-        XCTAssertTrue(waitUntil(timeout: 5) { self.read(out, "open.txt") == "https://hermes-agent.nousresearch.com/docs/" }, "the row asked for the docs")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.read(out, "open.txt") == "https://www.omniaiagency.co/support" }, "the row asked for the docs")
         let error = app.descendants(matching: .any)["onboarding.get-hermes.error"]
         XCTAssertTrue(error.waitForExistence(timeout: 5))
-        XCTAssertEqual(error.label, "Couldn’t open the guide. Open this address in Safari: https://hermes-agent.nousresearch.com/docs/")
+        XCTAssertEqual(error.label, "Couldn’t open the guide. Open this address in Safari: https://www.omniaiagency.co/support")
         shot("03-get-hermes-link-error")
         // Installed: the way on is a button here, not a trip back.
         XCTAssertTrue(text(containing: "Nous credit").exists || text(containing: "Nous account").exists || app.buttons["onboarding.get-hermes.cloud"].label.contains("Nous"), "the cost is said on the row")
@@ -163,7 +163,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertEqual(status.label, "Copied. Paste it into your chat with your Omni Agent.")
         let copied = read(out, "copy.txt") ?? ""
         XCTAssertTrue(copied.hasPrefix("Please connect this computer to HQ, the iPhone app for Hermes"), copied)
-        XCTAssertTrue(copied.contains("curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh -s -- --agent"))
+        XCTAssertTrue(copied.contains("curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh -s -- --agent"))
         XCTAssertTrue(copied.contains("my phone doesn't need Tailscale"))
         shot("04-hermes-copied")
 
@@ -203,7 +203,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         start(); tap("onboarding.hermes.myself"); tap("onboarding.where.mac")
         XCTAssertEqual(heading("onboarding.mac-1").label, "Get the setup command onto your Mac.")
         XCTAssertEqual(app.navigationBars.staticTexts.firstMatch.label, "Step 1 of 3")
-        let command = "curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh"
+        let command = "curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh"
         XCTAssertEqual(app.staticTexts["onboarding.mac-1.command"].label, command)
         XCTAssertEqual(app.buttons["onboarding.mac-1.share"].label, "Send to Your Mac…")
         shot("05-mac-1")
@@ -252,7 +252,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         tap("onboarding.linux-1.copy")
         XCTAssertTrue(app.staticTexts["onboarding.linux-1.status"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["onboarding.linux-1.status"].label, "Copied. Paste it into the terminal on that computer, or your SSH session to it.")
-        XCTAssertEqual(read(out, "copy.txt"), "curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh")
+        XCTAssertEqual(read(out, "copy.txt"), "curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh")
         tap("onboarding.linux-1.next")
         XCTAssertTrue(heading("onboarding.linux-2").waitForExistence(timeout: 5))
         XCTAssertFalse(text(containing: "your Mac").exists, "no Mac words on the Linux path")
@@ -307,7 +307,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["onboarding.manual.status"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["onboarding.manual.status"].label, "Copied. Paste them on your computer, or into a note or message to yourself.")
         let steps = read(out, "copy.txt") ?? ""
-        XCTAssertTrue(steps.hasSuffix("web-dashboard\n"), "the steps end as the web's do")
+        XCTAssertTrue(steps.hasSuffix("support\n"), "the steps end as the web's do")
         for line in ["tailscale serve --bg 9119", "openssl rand -base64 32", "HERMES_DASHBOARD_BASIC_AUTH_USERNAME=", "HERMES_DASHBOARD_PUBLIC_URL=", "hermes dashboard --no-open"] {
             XCTAssertTrue(steps.contains(line), line)
         }
@@ -830,7 +830,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         // The choice carries to the Mac guide: the private command, and the phone's Tailscale asked for.
         tap("onboarding.hermes.myself"); tap("onboarding.where.mac")
         XCTAssertEqual(app.switches["onboarding.mac-1.tailnet"].value as? String, "1", "still on")
-        let command = "curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh -s -- --private"
+        let command = "curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh -s -- --private"
         XCTAssertEqual(app.staticTexts["onboarding.mac-1.command"].label, command)
         shot("26-mac-1-tailnet")
         tap("onboarding.mac-1.copy")
@@ -847,7 +847,7 @@ final class OnboardingEndToEndTests: XCTestCase {
         back(); back()
         reveal(app.switches["onboarding.mac-1.tailnet"])
         app.switches["onboarding.mac-1.tailnet"].tap()
-        XCTAssertTrue(waitUntil(timeout: 5) { self.app.staticTexts["onboarding.mac-1.command"].label == "curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh" })
+        XCTAssertTrue(waitUntil(timeout: 5) { self.app.staticTexts["onboarding.mac-1.command"].label == "curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh" })
         assertNothingForbidden()
     }
 

@@ -281,7 +281,7 @@ import Testing
                 return .object(["plugins": .array([])])
             case "install":
                 guard params["force"]?.bool == true else {
-                    throw RPCError(code: 5026, message: "Security scan blocked plugin install: Requires confirmation (caution verdict, 78 findings)\n\nScan: hermes-hq-push (mrcharlesiv/hermes-hq-plugins/hermes-hq-push/community)  Verdict: CAUTION")
+                    throw RPCError(code: 5026, message: "Security scan blocked plugin install: Requires confirmation (caution verdict, 78 findings)\n\nScan: hermes-hq-push (kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push/community)  Verdict: CAUTION")
                 }
                 if params["identifier"]?.string == pushSource {
                     installedByProfile.withLock { $0[profile] = true }

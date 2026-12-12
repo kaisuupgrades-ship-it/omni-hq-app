@@ -246,7 +246,7 @@ final class PushEndToEndTests: XCTestCase {
         // (The full install request may still be in this chat from test1: the stand-in gateway keeps its messages, so
         // "only the restart" is the restart title above plus the manager's install below.)
         let install = ((state()["manage"] as? [[String: Any]]) ?? []).first { ($0["action"] as? String) == "install" }
-        XCTAssertEqual(install?["identifier"] as? String, "mrcharlesiv/hermes-hq-plugins/hermes-hq-push")
+        XCTAssertEqual(install?["identifier"] as? String, "kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push")
         XCTAssertEqual(install?["enable"] as? Bool, true)
         XCTAssertTrue(waitUntil(timeout: 10) { self.headline() == "Restarting Omni Agent…" }, "the sheet stays over the chat: \(headline())")
         attach("setup-restart-asked")
@@ -307,7 +307,7 @@ final class PushEndToEndTests: XCTestCase {
         XCTAssertFalse(app.textViews["composer.text"].exists, "no chat opened: nothing goes to the bot")
         XCTAssertTrue(app.buttons["addon-update.ask-bot"].exists, "the bot can still be asked")
         let install = ((state()["manage"] as? [[String: Any]]) ?? []).first { ($0["action"] as? String) == "install" }
-        XCTAssertEqual(install?["identifier"] as? String, "mrcharlesiv/hermes-hq-plugins/hermes-hq-push", "the app installed it itself")
+        XCTAssertEqual(install?["identifier"] as? String, "kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push", "the app installed it itself")
         settleUpdateSheet()
         attach("manual-restart-waiting")
         try account.control("/__fixture/push", ["plugin": "ready"])   // the owner restarted Hermes

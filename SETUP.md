@@ -49,11 +49,12 @@ bundle ID `co.omniaiagency.hq`, SKU e.g. `omni-hq`. Upload needs the record to e
 Apple ID in `HermesKit/WhatsNew/WhatsNewGate.swift` (`appStoreID`) and set `reviewAvailable = true` if you want the
 in-app "Rate" prompt.
 
-## 4. Support and privacy pages (placeholders in the app)
+## 4. Support and privacy pages
 
-The app links to **https://www.omniaiagency.co/support** and **https://www.omniaiagency.co/privacy**
-(`App/Omni/OmniEdition.swift`, `OmniLinks`). Create those pages on the website; App Store Connect also asks for a
-privacy policy URL and a support URL (use the same two).
+Live: **https://www.omniaiagency.co/support** and **https://www.omniaiagency.co/privacy/omni-app** (website repo
+`kaisuupgrades-ship-it/ramped`, `web/app/support`, `web/app/privacy/omni-app`; the main `/privacy` links to the app's).
+The app links to them (`App/Omni/OmniEdition.swift`, `OmniLinks`), and App Store Connect has them as the support URL
+(version localization) and the privacy policy URL (app info). Keep the app policy in step with what the app sends.
 
 ## 5. TestFlight from GitHub Actions
 
@@ -84,15 +85,24 @@ privacy policy URL and a support URL (use the same two).
 
 ## 6. Push notifications
 
-The upstream public push relay only delivers to the upstream app. For Omni:
+The upstream public push relay only delivers to the upstream app. Omni uses its own fork of the push add-on,
+**kaisuupgrades-ship-it/hermes-hq-plugins** (`hermes-hq-push`): topic `co.omniaiagency.hq`, never the upstream relay,
+and the APNs settings are read live from `~/.hermes/.env`, so adding them needs no restart. The app offers to install
+it from there (`PushSetupOffer.pluginSource`).
 
-1. developer.apple.com › Keys › + › enable **Apple Push Notifications service (APNs)** › download `AuthKey_YYYY.p8`
-   (note its Key ID).
-2. On each client's Hermes computer, give the Hermes HQ push add-on Omni's key so it sends to Apple directly:
-   `HERMES_HQ_APNS_KEY_PATH=/path/AuthKey_YYYY.p8`, `HERMES_HQ_APNS_KEY_ID=YYYY`, `HERMES_HQ_APNS_TEAM_ID=<TEAMID>`.
-   The topic is Omni's bundle ID, `co.omniaiagency.hq` (`AppIdentity.pushTopic`).
-3. Push only works in the shipping identity (`HQ_ORIGINAL=YES`, TestFlight input `identity=full`); current TestFlight
-   builds use `identity=lite` (no extensions, App Group or push) until the App Group is assigned and a full run passes.
+1. developer.apple.com › Keys › + › **Apple Push Notifications service (APNs)** (Sandbox & Production) › download
+   `AuthKey_YYYY.p8` once (note its Key ID). Keep it in `~/.hermes/secrets/appstore/` (600).
+2. On each agent computer: `hermes plugins install kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push --enable`
+   (the install scanner flags it as a community plugin: `--force` after review), restart the dashboard service the app
+   reaches, copy the .p8 there (600) and add to `~/.hermes/.env`:
+   `HERMES_HQ_APNS_KEY_PATH=/path/AuthKey_YYYY.p8`, `HERMES_HQ_APNS_KEY_ID=YYYY`, `HERMES_HQ_APNS_TEAM_ID=7XUQ54FV2A`.
+   Reply alerts are sent by the dashboard process (`ReplyWatcher`), approval/question alerts by the gateway's hooks
+   (loaded live by `hermes plugins install`). TestFlight and App Store builds register `production` tokens.
+3. Push needs the shipping identity: TestFlight input `identity=push` (push + notification and Live Activity/widget
+   extensions; no App Group, Share extension or Communication Notifications, which need the portal steps in §2) or
+   `identity=full` (everything; needs the App Group `group.co.omniaiagency.hq` created and assigned to
+   `co.omniaiagency.hq` and `co.omniaiagency.hq.share`, and Communication Notifications enabled on `co.omniaiagency.hq`,
+   in the developer portal — the App Store Connect API can't do either).
 
 Keep the .p8 files out of the repository.
 

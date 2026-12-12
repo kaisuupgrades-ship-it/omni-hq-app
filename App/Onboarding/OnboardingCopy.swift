@@ -14,8 +14,8 @@ nonisolated enum OnboardingCopy {
     // MARK: Links (`SETUP_LINKS`)
 
     enum Links {
-        static let hermes = "https://hermes-agent.nousresearch.com/docs/"
-        static let dashboard = "https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard"
+        static let hermes = "https://www.omniaiagency.co/support"
+        static let dashboard = "https://www.omniaiagency.co/support"
         static let tailscaleServe = "https://tailscale.com/docs/features/tailscale-serve"
         static let tailscaleApp = "https://apps.apple.com/app/tailscale/id1470499037"
         static let tailscaleAdmin = "https://login.tailscale.com/admin/dns"
@@ -28,8 +28,8 @@ nonisolated enum OnboardingCopy {
 
     // MARK: Commands and messages
 
-    static let connectCommand = "curl -fsSL https://raw.githubusercontent.com/mrcharlesiv/hermes-hq/main/connect.sh | sh"
-    static let connectPage = "github.com/mrcharlesiv/hermes-hq"
+    static let connectCommand = "curl -fsSL https://raw.githubusercontent.com/kaisuupgrades-ship-it/omni-hq-app/main/connect.sh | sh"
+    static let connectPage = "github.com/kaisuupgrades-ship-it/omni-hq-app"
 
     /// The message for the person's own Hermes (`HERMES_CONNECT_PROMPT`). Text for an agent: straight apostrophes, and
     /// "the iPhone app" on every device, as the web's.

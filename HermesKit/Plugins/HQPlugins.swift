@@ -11,7 +11,7 @@
 import Foundation
 
 extension PluginCatalogEntry {
-    static let hqRepo = "https://github.com/mrcharlesiv/hermes-hq-plugins"
+    static let hqRepo = "https://github.com/kaisuupgrades-ship-it/hermes-hq-plugins"
 
     /// In the order they are shown.
     static let fromHermesHQ: [PluginCatalogEntry] = [proactivity, gbrain]
@@ -47,7 +47,7 @@ extension PluginCatalogEntry {
             name: name, description: description, repo: hqRepo, sha: "", subdir: name, tier: hqTier, category: category,
             maintainer: "Omni", version: "", requiresHermes: requiresHermes, platforms: [], providesTools: tools, requiresEnv: [],
             docsURL: URL(string: "\(hqRepo)/tree/main/\(name)#readme"), image: nil, stars: nil, addedAt: nil, updatedAt: nil,
-            readmeURL: URL(string: "https://raw.githubusercontent.com/mrcharlesiv/hermes-hq-plugins/main/\(name)/README.md"),
+            readmeURL: URL(string: "https://raw.githubusercontent.com/kaisuupgrades-ship-it/hermes-hq-plugins/main/\(name)/README.md"),
             shownTitle: title, beta: beta, addsPage: addsPage, setupNote: setupNote)
     }
 

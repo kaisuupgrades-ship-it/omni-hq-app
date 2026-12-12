@@ -61,7 +61,7 @@ struct AboutView: View {
                     .accessibilityIdentifier("about.rate")
                     .revealRow("about.rate", revealed)
                 }
-                LinkRow(title: "Support", url: OmniLinks.support)          // [omni] placeholder pages (SETUP.md)
+                LinkRow(title: "Support", url: OmniLinks.support)          // [omni] www.omniaiagency.co/support
                 LinkRow(title: "Privacy Policy", url: OmniLinks.privacy)
                 // [omni] GPL-3.0: where this app's complete source is, and the project it is based on.
                 LinkRow(title: "Source Code (GPL-3.0)", url: OmniLinks.source)
