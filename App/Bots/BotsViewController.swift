@@ -1477,7 +1477,9 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
 
     /// Opens the bot's chat: the chat model is built from cache synchronously, then pushed — at once when it has rows
     /// to show, else as soon as its first rows land (at most 0.35 s), so the push never slides in blank.
-    func open(_ id: String) {
+    /// `latest` [omni-one-history]: a tap on the bot's row opens the conversation that moved last (Telegram included)
+    /// when it is newer than the Bot Chat; ⌘N, Bot Info › Bot Chat and the launch hooks ask for the Bot Chat itself.
+    func open(_ id: String, latest: Bool = false) {
         // [botslist] The pick may come while this list has never been on screen (a launch that lands on Sessions or in a
         // chat; Bot Info › Bot Chat from there): its own rows are then stale or empty, so the bot is looked up in the
         // roster itself, and a pick made before the first roster arrives waits for it (parity §3 L227).
@@ -1496,7 +1498,10 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
             tabs.selectedViewController = navigation
         }
         Haptics.play(.soft)
-        let chat = makeChat(services.chat(for: bot))
+        // [omni-one-history] The conversation that moved last, Telegram included; the Bot Chat when it is the newest.
+        let newer = latest ? BotOpenRules.latestConversation(for: bot, in: services.sessions) : nil
+        let model = newer.map { services.chat(for: $0) } ?? services.chat(for: bot)
+        let chat = makeChat(model)
         chat.hidesBottomBarWhenPushed = true
         chat.navigationItem.largeTitleDisplayMode = .never
         opening = true
@@ -1981,7 +1986,7 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         switch dataSource.itemIdentifier(for: indexPath) {
-        case .row(let id), .tile(let id): open(id)
+        case .row(let id), .tile(let id): open(id, latest: true)
         case .room(let key), .roomTile(let key): openRoom(key)   // [groups]
         case .chat(let key):   // [chats-under]
             if let session = chatRows[key]?.session { push(services.chat(for: session)) }

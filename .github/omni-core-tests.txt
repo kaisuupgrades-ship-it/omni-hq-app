@@ -24,3 +24,4 @@ BrandCopyTests
 ReplySwipeTests
 ReplyQuoteTests
 OmniAppFixesTests
+OmniSessionsTests

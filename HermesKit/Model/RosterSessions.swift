@@ -310,11 +310,31 @@ nonisolated enum SessionRules {
     /// app (`desktop`) or a messaging platform, where a person typed it.
     static func isProbe(_ row: SidebarSessionRow) -> Bool {
         let source = ChatSource.id(row.source)
+        if isOpsProbe(row) { return true }
         guard source != "desktop", !ChatSource.isMessaging(source), (row.toolCallCount ?? 0) == 0,
               (row.messageCount ?? 0) <= 6,
               let first = row.preview?.trimmingCharacters(in: .whitespacesAndNewlines), first.count <= 160
         else { return false }
         return probeToken.test(first) || probeExactly.test(first)
+    }
+
+    /// [omni-one-history] Omni's own checks: the ops benchmark ("Benchmark ping from Omni ops. Reply…", 45 of them on
+    /// Jon's list, owner 2026-12-12) and a short script run from a temp folder (`cwd` /tmp) by a terminal, the API or a
+    /// one-off run. Never a desktop or messaging chat, where a person typed it.
+    static let opsProbePrefixes = ["benchmark ping from omni ops"]
+    static let probeSources: Set<String> = ["cli", "api", "api_server", "oneshot", "tool"]
+    static let tempFolders: Set<String> = ["/tmp", "tmp", "/private/tmp", "/var/tmp"]
+
+    static func isOpsProbe(_ row: SidebarSessionRow) -> Bool {
+        let source = ChatSource.id(row.source)
+        guard source != "desktop", !ChatSource.isMessaging(source) || source == "api_server" else { return false }
+        let title = (row.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let first = (row.preview ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if opsProbePrefixes.contains(where: { title.hasPrefix($0) || first.hasPrefix($0) }) { return true }
+        var cwd = (row.cwd ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        while cwd.count > 1, cwd.hasSuffix("/") { cwd.removeLast() }
+        return probeSources.contains(source) && tempFolders.contains(cwd) && (row.toolCallCount ?? 0) == 0
+            && (row.messageCount ?? 0) <= 6
     }
 
     private static let probeLead = #"^(?i:(?:do not|don't) (?:use|call) (?:any )?tools?[.,;:!]?\s+)?(?i:please\s+)?"#

@@ -2613,6 +2613,18 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     /// The UI Scale the bar's buttons were made at (`themeWatch` makes them again when it changes).
     private var barButtonsChrome: CGFloat = 1
 
+    #if !targetEnvironment(macCatalyst)
+    /// [omni-one-history] The header's compose button: New Chat with this chat's bot (as ⋯ › New Chat).
+    private func newChatItems() -> [UIBarButtonItem] {
+        guard let menus, menus.canStartNewChat else { return [] }
+        let item = UIBarButtonItem(image: Self.headerImage("square.and.pencil"),
+                                   primaryAction: UIAction { [weak self] _ in self?.menus?.startNewChat() })
+        item.accessibilityLabel = "New Chat"
+        item.accessibilityIdentifier = "chat.newChat"
+        return [item]
+    }
+    #endif
+
     private func updateMoreButton() {
         guard isViewLoaded else { return }
         barButtonsChrome = ChatTitleView.macChrome
@@ -2641,7 +2653,9 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
             navigationItem.rightBarButtonItems = [headerItems[0]] + browserItem + items + ocTrailing + readAloudItem
             tipHeader()
             #else
-            navigationItem.rightBarButtonItems = items + ocTrailing
+            // [omni-one-history] A bot tap opens its newest conversation (Telegram included): a fresh one is one tap
+            // away, beside the ⋯ (the bar's rightmost item comes first).
+            navigationItem.rightBarButtonItems = items + newChatItems() + ocTrailing
             #endif
         } else {
             navigationItem.rightBarButtonItems = ocTrailing.isEmpty ? nil : ocTrailing
