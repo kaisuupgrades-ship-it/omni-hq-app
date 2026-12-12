@@ -1,0 +1,83 @@
+# [omni] App Store screenshots: builds the client edition for the simulator on a 6.9-inch iPhone and takes the welcome
+# screen plus the UI test TranscriptEndToEndTests/testAS1_AppStoreShots against scripts/fixtures/appstore-gateway.py
+# (invented demo content). Status bar at 9:41, full battery. Artifact: appstore-screenshots.
+name: App Store screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [appstore-shots]
+permissions:
+  contents: read
+env:
+  SIM_SIGNING: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGNING_REQUIRED=NO
+  OMNI_EDITION: client
+jobs:
+  shots:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick Xcode 27.2 (or the newest 27.x)
+        run: |
+          XCODE=/Applications/Xcode_27.2.app
+          [ -d "$XCODE" ] || XCODE=$(ls -d /Applications/Xcode_2[7-9]*.app 2>/dev/null | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Generate the project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+      - name: Pick a 6.9-inch iPhone simulator
+        run: |
+          xcrun simctl list devices available
+          SIM=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          rows = [x for r in sorted(d, reverse=True) if "iOS" in r for x in d[r]]
+          for want in ("Pro Max", "Plus"):
+              hit = [x for x in rows if x["name"].startswith("iPhone") and want in x["name"]]
+              if hit:
+                  print(hit[0]["udid"]); break
+          else:
+              print(next(x["udid"] for x in rows if x["name"].startswith("iPhone")))')
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$SIM"
+      - name: Build (client edition)
+        run: |
+          set -o pipefail
+          xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -destination "platform=iOS Simulator,id=$SIM" \
+            -derivedDataPath build/dd $SIM_SIGNING OMNI_EDITION=$OMNI_EDITION build-for-testing -quiet 2>&1 \
+            | grep -v '^note:' | tail -300
+      - name: Welcome screen
+        continue-on-error: true
+        run: |
+          mkdir -p build/shots
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl ui "$SIM" appearance light || true
+          xcrun simctl status_bar "$SIM" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$SIM" build/dd/Build/Products/Debug-iphonesimulator/HermesHQNative.app
+          xcrun simctl launch "$SIM" co.omniaiagency.hq -HQDebugWelcome YES -HQFirstRunArrival YES
+          sleep 14
+          xcrun simctl io "$SIM" screenshot build/shots/appstore-1-welcome.png 2>/dev/null || for d in 1 2 3; do
+            xcrun simctl io "$SIM" screenshot --display=$d build/shots/appstore-1-welcome-display$d.png || true; done
+          xcrun simctl terminate "$SIM" co.omniaiagency.hq || true
+      - name: Chats and agent list (UI test against the demo fixture)
+        continue-on-error: true
+        run: |
+          xcrun simctl status_bar "$SIM" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+          HQN_SKIP_XCODEGEN=1 HQN_DD=build/dd HQN_TRANSCRIPT_FIXTURE=appstore-gateway.py HQN_TRANSCRIPT_ONLY=testAS1_AppStoreShots \
+            HQN_TRANSCRIPT_APPEARANCES=light HQN_UI_SHOTS=$PWD/build/shots HQN_XCODEBUILD_ARGS="$SIM_SIGNING OMNI_EDITION=$OMNI_EDITION" \
+            zsh scripts/e2e-transcript.sh "$SIM" 10030 || { tail -80 build/last-e2e-transcript-light.log; tail -40 build/fixtures/transcript.log; exit 1; }
+      - name: Sizes
+        if: always()
+        run: for f in build/shots/*.png; do echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | tail -2 | awk '{print $2}' | tr '\n' ' ')"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: appstore-screenshots
+          path: |
+            build/shots/*.png
+            build/last-e2e-transcript-light.log
+          if-no-files-found: warn

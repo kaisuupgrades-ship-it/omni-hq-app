@@ -6,6 +6,7 @@
 #   runs TranscriptEndToEndTests in light and then dark appearance (HQN_TRANSCRIPT_APPEARANCES="light" for one),
 #   writes screenshots to build/shots/transcript-<name>-<appearance>.png and stops only the fixture it started.
 #   HQN_TRANSCRIPT_ONLY="testT1_CronDeliveries,…" runs only those tests. HQN_DD: derived data (default build/dd).
+#   HQN_TRANSCRIPT_FIXTURE: another fixture script in scripts/fixtures (the App Store shots use appstore-gateway.py).
 #   HQN_XCODEBUILD_ARGS: extra build settings for xcodebuild (CI passes its ad hoc simulator signing and edition).
 set -e
 cd "$(dirname "$0")/.."
@@ -17,7 +18,7 @@ DD=${HQN_DD:-build/dd}
 mkdir -p $FIX $SHOTS && chmod 700 $FIX
 if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then echo "port $PORT is already in use"; exit 1; fi
 rm -f $FIX/transcript.json
-python3 scripts/fixtures/transcript-gateway.py --port $PORT --credentials $FIX/transcript.json > $FIX/transcript.log 2>&1 &
+python3 scripts/fixtures/${HQN_TRANSCRIPT_FIXTURE:-transcript-gateway.py} --port $PORT --credentials $FIX/transcript.json > $FIX/transcript.log 2>&1 &
 FIXTURE_PID=$!
 trap 'kill $FIXTURE_PID 2>/dev/null || true; xcrun simctl ui $SIM appearance light >/dev/null 2>&1 || true' EXIT INT TERM
 for i in {1..50}; do
