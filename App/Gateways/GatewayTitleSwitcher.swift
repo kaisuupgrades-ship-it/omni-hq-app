@@ -19,6 +19,8 @@ import UIKit
     private var token: UUID?
     /// [backdrop-ink] The bar's ink changed (the app's picture, its Dim, the mode): the line is drawn again.
     private var inkWatch: NSObjectProtocol?
+    /// [omni-staff] A sign-in that changes the role turns the staff switcher on or off.
+    private var roleWatch: NSObjectProtocol?
 
     init(host: UIViewController, services: any AppServices, settings: any SettingsServices, baseTitle: String) {
         self.host = host
@@ -29,19 +31,24 @@ import UIKit
         inkWatch = NotificationCenter.default.addObserver(forName: BackdropBarInk.didChange, object: host.navigationItem, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.apply() }
         }
+        roleWatch = NotificationCenter.default.addObserver(forName: OmniAppRole.changed, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
         refresh()
     }
 
     isolated deinit {
         if let token { settings.gateways.stopObserving(token) }
         inkWatch.map(NotificationCenter.default.removeObserver)
+        roleWatch.map(NotificationCenter.default.removeObserver)
     }
 
     var gateways: any GatewayAccounts { settings.gateways }
 
     func refresh() {
         guard let item = host?.navigationItem else { return }
-        let active = gateways.accounts.count > 1
+        // [omni-staff] Staff always get the menu: it leads to every client's agent (All Agents…).
+        let active = gateways.accounts.count > 1 || OmniAgentSwitcher.isAvailable
         if active {
             isActive = true
             apply()
@@ -247,13 +254,23 @@ import UIKit
             desktop.accessibilityIdentifier = "gateway-menu-cloud-desktop"
             openDesktop = desktop
         }
+        // [omni-staff] Every client's agent, grouped by client (staff only).
+        var allAgents: UIAction?
+        if OmniAgentSwitcher.isAvailable {
+            let action = UIAction(title: OmniAgentSwitcher.menuTitle, image: UIImage(systemName: "person.2.circle")) { [weak self] _ in
+                guard let self else { return }
+                OmniAgentSwitcher.present(from: self.host, services: self.services)
+            }
+            action.accessibilityIdentifier = "gateway-menu-omni-agents"
+            allAgents = action
+        }
         let manage = UIAction(title: "Manage Gateways…", image: UIImage(systemName: "gearshape")) { [weak self] _ in
             guard let self, let host = self.host else { return }
             SettingsScreens.presentGateways(from: host, services: self.services)
         }
         return UIMenu(title: "Gateways", children: [
             UIMenu(options: .displayInline, children: gatewayItems),
-            UIMenu(options: .displayInline, children: [openDesktop, manageCloud, add, OmniEdition.allowsNousCloud ? cloud : nil, manage].compactMap { $0 }),
+            UIMenu(options: .displayInline, children: [allAgents, openDesktop, manageCloud, add, OmniEdition.allowsNousCloud ? cloud : nil, manage].compactMap { $0 }),
         ])
     }
 

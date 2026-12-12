@@ -155,30 +155,12 @@ import UIKit
         defer { signingIn = false }
         let website = client ?? OmniAccountClient(transport: HTTPTransport(cookies: false))
         do {
-            let granted = try await OmniSignIn.run(browser: browser, relay: relay, client: website)
+            // [omni-staff] Staff connect their own agents and the ones already on this phone; the rest wait in the switcher.
+            let savedHosts = Set(store.accounts.compactMap { $0.baseURL.host?.lowercased() })
+            let granted = try await OmniSignIn.run(browser: browser, relay: relay, client: website, savedHosts: savedHosts)
             var saved: [(stored: StoredAccount, transport: HTTPTransport)] = []
             for (agent, tokens) in granted {
-                guard GatewayAddress.reachable(agent.gateway) else { continue }
-                let transport = HTTPTransport(cookies: false)
-                let candidate = StoredAccount(url: agent.gateway.absoluteString,
-                                              username: StoredAccount.nousUsername(userId: tokens.userId),
-                                              label: Self.accountLabel(agent.name), nous: OmniProtocol.nousTokens(tokens))
-                // As Sign In with Browser: check the bearer on its gateway (an isolated renewal ledger, nothing persisted)
-                // and save only what the gateway honours. A gateway that refuses is skipped, not fatal.
-                let check = GatewayAuth(stored: candidate, base: agent.gateway, transport: transport, vault: store.vault,
-                                        verified: false, persisted: false, renewals: NousRenewals())
-                do {
-                    try await check.verify(budget: nil)
-                    await check.close()
-                    let checked = await check.stored
-                    try await store.saveOffMain(checked)
-                    await NousRenewals.shared.forgetSignedIn(candidate.key, tokens: checked.nous)
-                    saved.append((checked, transport))
-                } catch {
-                    await check.close()
-                    transport.invalidate()
-                    AppLog.note("auth", "omni: an agent's gateway did not take its session: \(GatewayFailure.from(error).code)")
-                }
+                if let checked = await saveOmniAgent(agent, tokens: tokens) { saved.append(checked) }
             }
             guard let first = saved.first else { throw GatewayFailure.omniNoAgents }
             for other in saved.dropFirst() { other.transport.invalidate() }
@@ -188,6 +170,50 @@ import UIKit
             }
             NousSheetLogin.finished()
             return adopt(store.storedCurrent ?? first.stored, transport: first.transport, verified: true)
+        } catch let failure as OmniProtocol.Failure {
+            throw Self.omniFailure(failure)
+        } catch {
+            throw GatewayFailure.from(error)
+        }
+    }
+
+    /// As Sign In with Browser: an agent's pair is checked on its gateway (an isolated renewal ledger, nothing
+    /// persisted) and only what the gateway honours is saved (it becomes current). nil when the gateway refuses it.
+    private func saveOmniAgent(_ agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens) async
+        -> (stored: StoredAccount, transport: HTTPTransport)? {
+        guard GatewayAddress.reachable(agent.gateway) else { return nil }
+        let transport = HTTPTransport(cookies: false)
+        let candidate = StoredAccount(url: agent.gateway.absoluteString,
+                                      username: StoredAccount.nousUsername(userId: tokens.userId),
+                                      label: Self.accountLabel(agent.name), nous: OmniProtocol.nousTokens(tokens))
+        let check = GatewayAuth(stored: candidate, base: agent.gateway, transport: transport, vault: store.vault,
+                                verified: false, persisted: false, renewals: NousRenewals())
+        do {
+            try await check.verify(budget: nil)
+            await check.close()
+            let checked = await check.stored
+            try await store.saveOffMain(checked)
+            await NousRenewals.shared.forgetSignedIn(candidate.key, tokens: checked.nous)
+            return (checked, transport)
+        } catch {
+            await check.close()
+            transport.invalidate()
+            AppLog.note("auth", "omni: an agent's gateway did not take its session: \(GatewayFailure.from(error).code)")
+            return nil
+        }
+    }
+
+    /// [omni-staff] Staff's agent switcher: opens one more agent with the kept Omni sign-in (the website checks the
+    /// audience and audits the exchange), checks it on its gateway, saves it and makes it current, as Add Gateway does;
+    /// the caller then adopts the account (`adoptSignedInAccount`).
+    func connectOmniAgent(_ agent: OmniProtocol.Agent, session: OmniStaffSession? = nil) async throws -> GatewayAccount {
+        try beginSignIn()
+        defer { signingIn = false }
+        do {
+            guard GatewayAddress.reachable(agent.gateway) else { throw GatewayFailure.omniFailed }
+            let tokens = try await (session ?? OmniStaffSession.shared).agentTokens(slug: agent.slug)
+            guard let saved = await saveOmniAgent(agent, tokens: tokens) else { throw GatewayFailure.omniFailed }
+            return adopt(store.storedCurrent ?? saved.stored, transport: saved.transport, verified: true)
         } catch let failure as OmniProtocol.Failure {
             throw Self.omniFailure(failure)
         } catch {

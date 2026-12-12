@@ -21,8 +21,9 @@ nonisolated enum OmniProtocol {
     static let scope = "agents"
     static let tokenExchange = "urn:ietf:params:oauth:grant-type:token-exchange"
     static let accessTokenType = "urn:ietf:params:oauth:token-type:access_token"
-    /// More than this many agents in one answer is not believed (the site caps its list at 50).
-    static let maxAgents = 50
+    /// More than this many agents in one answer is not believed (the site caps its list at 500: staff see every
+    /// client's agents).
+    static let maxAgents = 500
 
     struct AppTokens: Sendable, Equatable {
         var accessToken: String
@@ -35,6 +36,21 @@ nonisolated enum OmniProtocol {
         var slug: String
         var name: String
         var gateway: URL
+        /// [omni-staff] The client workspace the agent belongs to, as the website names it (the switcher's groups).
+        var workspaceId: String? = nil
+        var workspaceName: String? = nil
+        /// When the agent's computer last checked in with Omni (the switcher's dot).
+        var status: AgentStatus = .unknown
+        /// Reached only through Omni staff access (another client's agent): the website audits every token for it.
+        var admin: Bool = false
+
+        /// Its gateway's host, lowercased (how a saved account on this phone is matched to it).
+        var host: String { gateway.host?.lowercased() ?? "" }
+    }
+
+    /// [omni-staff] The website's `status` of an agent: checked in within 15 minutes, longer ago, or never.
+    enum AgentStatus: String, Sendable, Equatable {
+        case online, offline, unknown
     }
 
     enum Failure: Error, Equatable, Sendable {
@@ -76,6 +92,11 @@ nonisolated enum OmniProtocol {
               ("redirect_uri", redirect), ("client_id", clientId)])
     }
 
+    /// [omni-staff] Staff keep the app's own pair to list and open agents later; it rotates on every use.
+    static func refreshGrant(refreshToken: String) -> Data {
+        form([("grant_type", "refresh_token"), ("refresh_token", refreshToken), ("client_id", clientId)])
+    }
+
     static func exchangeGrant(appAccessToken: String, slug: String) -> Data {
         form([("grant_type", tokenExchange), ("client_id", clientId), ("subject_token", appAccessToken),
               ("subject_token_type", accessTokenType), ("audience", "agent:\(slug)")])
@@ -110,9 +131,28 @@ nonisolated enum OmniProtocol {
                   let raw = row["gateway_url"] as? String, let gateway = gatewayURL(raw) else { continue }
             let name = ((row["name"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             seen.insert(slug)
-            out.append(Agent(slug: slug, name: name.isEmpty ? slug : String(name.prefix(60)), gateway: gateway))
+            var agent = Agent(slug: slug, name: name.isEmpty ? slug : String(name.prefix(60)), gateway: gateway)
+            // [omni-staff] The switcher's facts; anything odd reads as none.
+            if let workspace = row["workspace"] as? [String: Any] {
+                agent.workspaceId = (workspace["id"] as? String).flatMap { $0.isEmpty || $0.count > 64 ? nil : $0 }
+                agent.workspaceName = (workspace["name"] as? String)
+                    .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)) }.flatMap { $0.isEmpty ? nil : $0 }
+            }
+            agent.status = (row["status"] as? String).flatMap(AgentStatus.init(rawValue:)) ?? .unknown
+            agent.admin = (row["admin"] as? Bool) == true
+            out.append(agent)
         }
         return .success(out)
+    }
+
+    /// [omni-staff] Which listed agents a sign-in connects at once. A client: every one (only their own workspace's
+    /// are ever listed). Staff: their own workspace's agents and the ones already on this phone, else the first listed;
+    /// every other client's agent waits in the switcher until it is picked, so no token is issued (and audited) for an
+    /// agent nobody opened.
+    static func connectAtSignIn(_ agents: [Agent], role: OmniAppRole, savedHosts: Set<String>) -> [Agent] {
+        guard role == .staff else { return agents }
+        let picked = agents.filter { !$0.admin || savedHosts.contains($0.host) }
+        return picked.isEmpty ? Array(agents.prefix(1)) : picked
     }
 
     static func isSlug(_ value: String) -> Bool {
@@ -210,6 +250,12 @@ nonisolated struct OmniAccountClient: Sendable {
         return (agents, OmniAppRole.parse(data))
     }
 
+    /// [omni-staff] A rotated app pair (staff's kept sign-in).
+    func refresh(refreshToken: String) async throws -> OmniProtocol.AppTokens {
+        let (status, data) = try await post("api/oauth/token", body: OmniProtocol.refreshGrant(refreshToken: refreshToken))
+        return try OmniProtocol.tokens(status: status, body: data).get()
+    }
+
     func agentTokens(appAccessToken: String, slug: String) async throws -> OmniProtocol.AppTokens {
         let (status, data) = try await post("api/oauth/token", body: OmniProtocol.exchangeGrant(appAccessToken: appAccessToken, slug: slug))
         return try OmniProtocol.tokens(status: status, body: data).get()
@@ -224,17 +270,20 @@ nonisolated struct OmniAccountClient: Sendable {
 
 @MainActor enum OmniSignIn {
     /// The browser half and the website calls: the agents this login may use, each with its own token pair.
-    static func run(browser: NousBrowser, relay: LoopbackRelay = .shared, client: OmniAccountClient)
+    /// [omni-staff] `savedHosts`: the gateways already on this phone (staff connect those again, not every client's).
+    static func run(browser: NousBrowser, relay: LoopbackRelay = .shared, client: OmniAccountClient, savedHosts: Set<String> = [])
         async throws -> [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)] {
         let (outcome, redirect) = try await NousSignIn.run(browser: browser, relay: relay) { redirect, challenge, state in
             OmniProtocol.authorizeURL(issuer: client.issuer, redirect: redirect, challenge: challenge, state: state)
         }
         let app = try await client.redeem(code: outcome.code, verifier: outcome.verifier, redirect: redirect)
-        defer { Task { await client.revoke(app.refreshToken) } }
+        // A client's app pair is used once, then given back; staff keep theirs for the agent switcher (OmniStaffSession).
+        var kept = false
+        defer { if !kept { Task { await client.revoke(app.refreshToken) } } }
         let (agents, role) = try await client.agentList(accessToken: app.accessToken)
         guard !agents.isEmpty else { throw OmniProtocol.Failure.noAgents }
         var out: [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)] = []
-        for agent in agents {
+        for agent in OmniProtocol.connectAtSignIn(agents, role: role, savedHosts: savedHosts) {
             do {
                 out.append((agent, try await client.agentTokens(appAccessToken: app.accessToken, slug: agent.slug)))
             } catch OmniProtocol.Failure.refused(_) {
@@ -243,7 +292,12 @@ nonisolated struct OmniAccountClient: Sendable {
         }
         guard !out.isEmpty else { throw OmniProtocol.Failure.noAgents }
         OmniAppRole.current = role   // [omni-role] the website's answer for this login, every sign-in
-        AppLog.note("auth", "omni signed in: \(out.count) agent(s), role \(role.rawValue)")
+        if role == .staff {
+            kept = OmniStaffSession.shared.keep(app, agents: agents)
+        } else {
+            OmniStaffSession.shared.forget()   // a client never keeps a staff sign-in (or its switcher)
+        }
+        AppLog.note("auth", "omni signed in: \(out.count) of \(agents.count) agent(s), role \(role.rawValue)")
         return out
     }
 }
