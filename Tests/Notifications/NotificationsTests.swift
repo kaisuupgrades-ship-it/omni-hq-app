@@ -274,9 +274,9 @@ enum UIImageForTests {
         #expect(!PushSetupOffer.shouldOffer(state: .unknown, account: "O", offered: nil, fromSettings: true))
         #expect(!PushSetupOffer.shouldOffer(state: .missing, account: nil, offered: nil, fromSettings: true))
         #expect(PushPolicy.offerLevel == PushPolicy.wantedVersion + "/" + PushPolicy.everyBotVersion)
-        #expect(PushSetupOffer.prompt.contains("hermes plugins install mrcharlesiv/hermes-hq-plugins/hermes-hq-push --enable"))
+        #expect(PushSetupOffer.prompt.contains("hermes plugins install kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push --enable"))
         #expect(PushSetupOffer.prompt.contains("not through launchctl submit"))
-        #expect(PushSetupOffer.prompt.contains("hermes -p <profile> plugins install mrcharlesiv/hermes-hq-plugins/hermes-hq-push --enable"))
+        #expect(PushSetupOffer.prompt.contains("hermes -p <profile> plugins install kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push --enable"))
         #expect(!PushSetupOffer.prompt.contains("One install covers every bot"))
     }
 

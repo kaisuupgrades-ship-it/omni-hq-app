@@ -1,6 +1,6 @@
 // [addon-whats-new] Tester 2026-11-05: "Plugin updates — it'd be nice to see what it's updating/installing." The update
 // sheet asked "Update the Add-on?" without saying which add-on, from which version to which, or what the new one does.
-// The add-ons' own history says it: release commits in mrcharlesiv/hermes-hq-plugins name the plugin and version
+// The add-ons' own history says it: release commits in kaisuupgrades-ship-it/hermes-hq-plugins name the plugin and version
 // ("hermes-hq-push 0.9.39: Task ideas", "Proactivity 0.4.0-beta.2: …", or joint releases separated by "&"). This reads
 // those subjects into one line per version newer than the one Hermes has, merges them with curated built-in release
 // notes so offline/rate-limited or non-standard commits never leave an HQ plugin update unexplained, and formats clear
@@ -15,7 +15,7 @@ nonisolated enum AddOnChanges {
         var line: String
     }
 
-    /// Any first-party Hermes HQ plugin published in `mrcharlesiv/hermes-hq-plugins` (including future `hermes-hq-*`
+    /// Any first-party Hermes HQ plugin published in `kaisuupgrades-ship-it/hermes-hq-plugins` (including future `hermes-hq-*`
     /// plugins).
     static func isHQPlugin(_ plugin: String) -> Bool {
         plugin.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("hermes-hq-")
@@ -32,7 +32,7 @@ nonisolated enum AddOnChanges {
         }
     }
 
-    /// Commit subject prefixes used in `mrcharlesiv/hermes-hq-plugins` for each plugin.
+    /// Commit subject prefixes used in `kaisuupgrades-ship-it/hermes-hq-plugins` for each plugin.
     static func commitAliases(for plugin: String) -> [String] {
         switch plugin {
         case ProactivityBeta.pluginName: [plugin, "Proactivity"]
@@ -54,7 +54,7 @@ nonisolated enum AddOnChanges {
 
     /// GitHub's commit list for one add-on's folder, newest first (no sign-in: 60 reads an hour per address is plenty
     /// for a sheet opened by hand).
-    static func url(plugin: String, repo: String = "mrcharlesiv/hermes-hq-plugins") -> URL? {
+    static func url(plugin: String, repo: String = "kaisuupgrades-ship-it/hermes-hq-plugins") -> URL? {
         URL(string: "https://api.github.com/repos/\(repo)/commits?path=\(plugin)&per_page=60")
     }
 

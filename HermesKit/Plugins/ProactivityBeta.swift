@@ -1,5 +1,5 @@
 // [proactivity-beta] Wire contract and REST client for the optional hermes-hq-proactive Beta plugin
-// (mrcharlesiv/hermes-hq-plugins/hermes-hq-proactive). Off by default on the gateway; toggling it on or off
+// (kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-proactive). Off by default on the gateway; toggling it on or off
 // calls PATCH /api/plugins/hermes-hq-proactive/settings for the chosen bot profile.
 //
 // [proactivity-settings] 0.6.0: the status carries the everyday check-in settings (morning check-in, time, days,
@@ -18,7 +18,7 @@ import Foundation
 
 nonisolated enum ProactivityBeta {
     static let pluginName = "hermes-hq-proactive"
-    static let pluginSource = "mrcharlesiv/hermes-hq-plugins/hermes-hq-proactive"
+    static let pluginSource = "kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-proactive"
     static let pageLabel = "Proactivity (Beta)"
     static let route = "/api/plugins/hermes-hq-proactive"
     /// The SF Symbol for Proactivity everywhere in Settings (a sunrise: it checks in each morning).

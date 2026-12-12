@@ -23,11 +23,11 @@ nonisolated enum OmniEdition {
     static var editionName: String { isClient ? "Client Edition" : "Full Edition" }
 }
 
-/// Omni's public links. Support and Privacy are placeholders until those pages exist (SETUP.md).
+/// Omni's public links: the app's support page and its own privacy policy (also App Store Connect's two URLs).
 nonisolated enum OmniLinks {
     static let website = URL(string: "https://www.omniaiagency.co")!
     static let support = URL(string: "https://www.omniaiagency.co/support")!
-    static let privacy = URL(string: "https://www.omniaiagency.co/privacy")!
+    static let privacy = URL(string: "https://www.omniaiagency.co/privacy/omni-app")!
     /// The complete corresponding source of this app (GPL-3.0 §6).
     static let source = URL(string: "https://github.com/kaisuupgrades-ship-it/omni-hq-app")!
     /// The project Omni is based on.

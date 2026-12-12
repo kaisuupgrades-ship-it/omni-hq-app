@@ -1532,7 +1532,7 @@ final class BrowserPill: UIVisualEffectView {
 
 /// The request the main bot gets to install the browser plugin (the web app's setup.ts, word for word but the name).
 enum BrowserSetupPrompt {
-    static let source = "mrcharlesiv/hermes-hq-plugins/hermes-hq-browser"
+    static let source = "kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-browser"
     static let text = """
     Please install Omni's browser plugin on this Omni Agent, so I can watch a bot's browser from my iPhone and take it over when it needs me. Do it yourself with your terminal tools; ask me only for what you can't do.
 

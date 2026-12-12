@@ -247,7 +247,7 @@ final class CapabilitiesEndToEndTests: XCTestCase {
         let made = plugin("hermes-hq-proactive")
         XCTAssertEqual(made["source"] as? String, "git", "by address, not as a catalog pick")
         XCTAssertEqual(made["description"] as? String,
-                       "Installed from https://github.com/mrcharlesiv/hermes-hq-plugins#hermes-hq-proactive.", "the folder of HQ's repository")
+                       "Installed from https://github.com/kaisuupgrades-ship-it/hermes-hq-plugins#hermes-hq-proactive.", "the folder of HQ's repository")
         XCTAssertNil(made["pinned_sha"] as? String, "the newest version: no pin")
         XCTAssertEqual(made["status"] as? String, "enabled")
         XCTAssertTrue(app.descendants(matching: .any)["plugin-page"].waitForExistence(timeout: 10), "straight on to the plugin's own page")

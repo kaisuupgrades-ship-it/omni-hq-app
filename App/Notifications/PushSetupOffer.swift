@@ -17,7 +17,7 @@ import UserNotifications
 @MainActor final class PushSetupOffer {
     static let shared = PushSetupOffer()
 
-    static let pluginSource = "mrcharlesiv/hermes-hq-plugins/hermes-hq-push"
+    static let pluginSource = "kaisuupgrades-ship-it/hermes-hq-plugins/hermes-hq-push"
     static let oldPlugin = "dispatch-push"
 
     /// Who is asking and what for, ahead of every request: a bot shown a bare install command and a restart for an app
@@ -29,7 +29,7 @@ import UserNotifications
             + "which I publish myself at https://github.com/\(repo) (the hermes-hq-push folder)."
     }
 
-    nonisolated static let repo = "mrcharlesiv/hermes-hq-plugins"
+    nonisolated static let repo = "kaisuupgrades-ship-it/hermes-hq-plugins"
 
     /// The restart, once only (the web server loads a plugin's routes when it starts).
     nonisolated static var restartStep: String {
@@ -196,7 +196,7 @@ import UserNotifications
     /// Ideas (before 0.9.39) is updated too; it used to say Up to Date and change nothing.
     /// `requestedAddOn`: non-nil when the user explicitly tapped Update on an HQ add-on's own page in
     /// Capabilities › Plugins. When the installed copy already meets this build's hardcoded floor, checks that
-    /// add-on's folder in `mrcharlesiv/hermes-hq-plugins` (via `AddOnChanges`) so newer published releases can still
+    /// add-on's folder in `kaisuupgrades-ship-it/hermes-hq-plugins` (via `AddOnChanges`) so newer published releases can still
     /// be installed between app builds without false positives from unrelated monorepo commits.
     @discardableResult
     func check(model: AppModel, fromSettings: Bool, confirm: Bool = true, needsIdeas: Bool = false, browserSetup: Bool = false,

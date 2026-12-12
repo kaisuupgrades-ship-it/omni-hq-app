@@ -86,7 +86,7 @@ import UIKit
         log.openWorks = false
         guide.open(OnboardingCopy.Links.hermes)
         await guide.task?.value
-        #expect(guide.error == "Couldn’t open the guide. Open this address in Safari: https://hermes-agent.nousresearch.com/docs/")
+        #expect(guide.error == "Couldn’t open the guide. Open this address in Safari: https://www.omniaiagency.co/support")
     }
 
     /// A second tap while the browser is already up (the live `open` answers true: nothing to do) is not an error.

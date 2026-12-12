@@ -20,9 +20,9 @@ on:
         options: [client, full]
         default: client
       identity:
-        description: "lite = the app alone; full = + extensions, App Group, push (needs the App Group, SETUP.md §2)"
+        description: "lite = the app alone; push = + push, notification and Live Activity/widget extensions (no App Group, no Share); full = + Share extension and App Group (needs the App Group, SETUP.md §2)"
         type: choice
-        options: [lite, full]
+        options: [lite, push, full]
         default: lite
       compile:
         description: "Swift compilation of the Release archive: incremental (parallel, much faster on CI) or wholemodule"
@@ -50,7 +50,8 @@ jobs:
       OMNI_EDITION: ${{ inputs.edition }}
       # full: the shipping identity with extensions, App Group, push (project-original.yml). Always the iPhone-only App
       # Store build (project-appstore.yml).
-      HQ_ORIGINAL: ${{ inputs.identity == 'full' && 'YES' || '' }}
+      HQ_ORIGINAL: ${{ inputs.identity != 'lite' && 'YES' || '' }}
+      OMNI_IDENTITY: ${{ inputs.identity }}
       HQ_APP_STORE: "YES"
       ASC_APP_ID: "6846168226"   # App Store Connect app "Omni AI Agency" (SKU omni-agent-ios)
       BUNDLE_ID: co.omniaiagency.hq
@@ -86,7 +87,8 @@ jobs:
           OMNI_DIST_KEY_PEM: ${{ secrets.OMNI_DIST_KEY_PEM }}
         run: |
           BUNDLES="$BUNDLE_ID"
-          [ -n "$HQ_ORIGINAL" ] && BUNDLES="$BUNDLE_ID $BUNDLE_ID.notifications $BUNDLE_ID.share $BUNDLE_ID.talk"
+          [ "$OMNI_IDENTITY" = full ] && BUNDLES="$BUNDLE_ID $BUNDLE_ID.notifications $BUNDLE_ID.share $BUNDLE_ID.talk"
+          [ "$OMNI_IDENTITY" = push ] && BUNDLES="$BUNDLE_ID $BUNDLE_ID.notifications $BUNDLE_ID.talk"
           echo "BUNDLES=$BUNDLES" >> "$GITHUB_ENV"
           SIGN=$RUNNER_TEMP/sign; mkdir -p "$SIGN"; chmod 700 "$SIGN"
           python3 scripts/omni/asc.py signing "$SIGN" $BUNDLES
@@ -115,6 +117,26 @@ jobs:
               cp "$p" "$dir/$uuid.mobileprovision"
             done
           done
+      - name: Trim the shipping identity to push (no App Group, Share extension or Communication Notifications)
+        if: inputs.identity == 'push'
+        # Those two capabilities can only be set up in the developer portal (SETUP.md §2); everything else of the
+        # shipping identity (push, the notification extension, Live Activities and widgets) works without them.
+        run: |
+          python3 - <<'PY'
+          import plistlib, re
+          path = "App/Identity/HermesHQ-original.entitlements"
+          with open(path, "rb") as f: ent = plistlib.load(f)
+          for key in ("com.apple.security.application-groups", "com.apple.developer.usernotifications.communication"):
+              ent.pop(key, None)
+          with open(path, "wb") as f: plistlib.dump(ent, f)
+          text = open("project-original.yml").read()
+          text = re.sub(r"\n\s*- target: HermesHQShare[^\n]*", "", text)
+          open("project-original.yml", "w").write(text)
+          text = open("project.yml").read()
+          text = text.replace("HQ_APP_GROUP_original: group.co.omniaiagency.hq", 'HQ_APP_GROUP_original: ""')
+          open("project.yml", "w").write(text)
+          print(sorted(ent)); print(open("project-original.yml").read())
+          PY
       - name: Generate the project
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
