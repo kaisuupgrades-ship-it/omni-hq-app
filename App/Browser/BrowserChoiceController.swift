@@ -261,7 +261,7 @@ struct BrowserChoiceView: View {
                     blockedSection(choice, explanation: explanation)
                 }
                 if choice.hosted { if OmniEdition.allowsNousBrowser { hostedSection(choice) } } else { profileSection(choice) }   // [omni] no hosted browser in the client edition
-                if model.cloud != nil { cloudSection(choice) }
+                if model.cloud != nil, OmniEdition.allowsCloudBrowser || choice.cloud { cloudSection(choice) }   // [omni] client: only to leave it
                 if !choice.cloud, !choice.hosted { windowSection(choice) }
             } else {
                 Section {
@@ -352,7 +352,8 @@ struct BrowserChoiceView: View {
                     .accessibilityIdentifier("browser.choice.refresh")
             }
         } header: { HQSectionLabel {
-            Text("Profile")
+            // [omni] Client edition: Chrome on the agent's own computer is the browser, so the page says which.
+            Text(OmniEdition.allowsCloudBrowser ? "Profile" : "Chrome on \(model.bot.name)’s Computer")
         } } footer: { HQSectionFooter {
             if choice.cloud {
                 Text("Its Own Profile brings back \(model.bot.name)’s Chrome on \(HostWord.phrase), with the sign-ins it had there.")

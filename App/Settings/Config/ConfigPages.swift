@@ -133,7 +133,7 @@ struct ConfigSectionView: View {
 
     /// Extra consolidated sections appended to Browser and Workspace (both flattened on Mac and pageList on iPhone).
     @ViewBuilder private var extraSections: some View {
-        if section.id == "browser" {
+        if section.id == "browser", OmniEdition.allowsCloudBrowser {   // [omni] no third-party cloud browser in the client edition
             Section {
                 NavRow(title: "Browser Use Cloud", systemImage: "cloud") {
                     router.push("Browser Use Cloud", BrowserCloudSettingsView(model: BrowserCloudSettingsModel(

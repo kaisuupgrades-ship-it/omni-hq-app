@@ -52,7 +52,9 @@ struct BrowserCloudTests {
     }
 
     @Test func settingsFindsBrowserUseCloud() {
-        #expect(SettingsSearch.results("browser use", in: SettingsSearch.rootPages).first?.label == "Browser Use Cloud")
+        if OmniEdition.allowsCloudBrowser {   // [omni] the client edition has no Browser Use Cloud page
+            #expect(SettingsSearch.results("browser use", in: SettingsSearch.rootPages).first?.label == "Browser Use Cloud")
+        }
         #expect(SettingsNavigator.category(of: "browser-use-cloud") == .gateway)
     }
 

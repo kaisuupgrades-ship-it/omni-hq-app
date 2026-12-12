@@ -32,11 +32,15 @@ nonisolated enum OmniEdition {
     /// Bot Info › Browser's "Hosted Browser" (the cloud browser a Nous Portal agent comes with): bots use their own
     /// browser or Browser Use Cloud.
     static var allowsNousBrowser: Bool { !isClient }
+    /// Browser Use Cloud (a third-party cloud browser on the client's own Browser Use account). Jon 2026-12-11: every
+    /// Omni agent has its own computer, and its browser is Chrome there, the one and only browser in the client edition
+    /// (watched and taken over through the browser add-on like any local Chrome).
+    static var allowsCloudBrowser: Bool { !isClient }
     /// The Marketplace's official-skills shelf and its links to Nous's developer guide and Marketplace website.
     static var allowsNousMarketplace: Bool { !isClient }
     /// Every Nous entry point, for the tests: all off in the client edition.
     static var nousEntryPoints: [String: Bool] {
-        ["cloud": allowsNousCloud, "services": allowsNousServices, "signIn": allowsNousSignIn, "browser": allowsNousBrowser,
+        ["cloud": allowsNousCloud, "services": allowsNousServices, "signIn": allowsNousSignIn, "browser": allowsNousBrowser, "cloudBrowser": allowsCloudBrowser,
          "marketplace": allowsNousMarketplace]
     }
 

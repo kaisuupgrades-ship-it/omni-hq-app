@@ -33,6 +33,9 @@ import Testing
         #expect(!SignInFlows.offersNousSignIn(status: status), "a gateway's Nous sign-in isn't offered")
         #expect(!CloudGatewayFlow.isCloud(hosted), "no Nous Portal agent page, panel, provisioning or Desktop")
         #expect(!OfflineCopy.nousHosted(hosted))
+        // Settings search can't open what the edition hasn't got.
+        let pages = SettingsSearch.rootPages.map(\.id)
+        #expect(!pages.contains("page:browser-use-cloud") && !pages.contains("page:billing"), "\(pages)")
         #else
         #expect(OmniEdition.nousEntryPoints.values.allSatisfy { $0 })
         #expect(SignInFlows.offersNousSignIn(status: status) && CloudGatewayFlow.isCloud(hosted))
