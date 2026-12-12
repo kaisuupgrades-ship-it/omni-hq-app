@@ -83,7 +83,26 @@ extension BotStore {
         let failTitle = "Couldn’t Delete \(display)"
         if readOnlyGateway { throw BotWriteError(title: failTitle, reason: BotWriteError.readOnlyReason) }
         guard !isDefaultBot(name) else { throw BotWriteError(title: failTitle, reason: "The default profile cannot be deleted.") }
-        let path = "/api/profiles/" + (name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(["/"])) ?? name)
+        let escaped = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(["/"])) ?? name
+        let path = "/api/profiles/" + escaped
+        // [omni-newbot] On an Omni agent the bot is archived (a copy Omni can restore) rather than erased.
+        do {
+            let data = try await client.rest("POST", OmniBotBackend.path("/bots/\(escaped)/archive"), query: [], body: nil, timeout: 60)
+            if let reply = try? JSONValue.parse(data), RosterText.trimmed(reply["archived_as"]) != nil {
+                forgetDeleted(name)
+                Task { [weak self] in await self?.refresh() }
+                return
+            }
+        } catch let error as HTTPError where error.status == 404 && error.body?.contains("No such bot") != true || error.status == 405 {
+            // No Omni backend on this agent: the gateway's own delete below.
+        } catch let error as HTTPError where error.status == 404 {
+            forgetDeleted(name)
+            return
+        } catch let error as HTTPError {
+            throw BotWriteError(title: failTitle, reason: Self.restReason(error), detail: "HTTP \(error.status)")
+        } catch {
+            throw BotWriteError(title: failTitle, reason: BotWriteOutcome.reason(error), detail: "\(error)")
+        }
         do {
             _ = try await client.rest("DELETE", path, query: [], body: nil)
         } catch let error as HTTPError where error.status == 404 {

@@ -179,7 +179,8 @@ import UIKit
                 guard let model else { return nil }
                 return ConnectAppsScreens.makeRoot(services: model)
             }
-            return [market, capabilities, connectors] + (ConnectAppsFeature.isOn ? [composio] : [])
+            // [omni-connectors] Connectors opens the agent's connected apps in Omni: no second row for the same page.
+            return [market, capabilities, connectors] + (ConnectAppsFeature.isOn && !OmniConnectApps.isOn ? [composio] : [])
         })
         // System:
         // - Hermes: Passwords (+ Bot Profiles, Status & Maintenance, Import Sessions).

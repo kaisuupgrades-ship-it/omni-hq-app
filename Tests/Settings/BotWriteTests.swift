@@ -384,7 +384,7 @@ private func makeStore(_ gateway: MetaGateway) async -> BotStore {
     }
 
     /// `profiles.create` timed out after the gateway made the profile: New Bot carries on (meta, Bot Chat) instead of
-    /// failing, and asked with a 300 s timeout (Hermes 0.23.5 `PROFILE_CREATE_TIMEOUT_MS`).
+    /// failing. [omni-newbot] Asked with a bounded 120 s timeout (upstream's 300 s left Omni's sheet spinning).
     @Test func aCreateWhoseAnswerWasLostCarriesOn() async throws {
         let gateway = MetaGateway(["ivy": [:]])
         gateway.client.on("profiles.create") { [unowned gateway] params in
@@ -398,7 +398,7 @@ private func makeStore(_ gateway: MetaGateway) async -> BotStore {
         let store = await makeStore(gateway)
         let result = try await store.createBot(name: "Inbox Triage", title: "", description: "Sorts my email")
         #expect(result.bot.id == "inbox-triage")
-        #expect(gateway.client.calls("profiles.create").last?.timeout == .seconds(300))
+        #expect(gateway.client.calls("profiles.create").last?.timeout == .seconds(120))
         #expect(gateway.client.calls("profiles.configure").contains { $0.params["name"] == "inbox-triage" })
         #expect(gateway.client.calls("session.create").count == 1)
         // Not made at all: the failure stands.

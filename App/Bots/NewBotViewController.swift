@@ -99,6 +99,7 @@ final class NewBotController: UIHostingController<HQScaledRoot<NewBotView>>, Edi
         withObservationTracking {
             _ = model.canCreate
             _ = model.creating
+            _ = NewBotProgress.shared.step
             _ = model.name
             _ = model.title
             _ = model.description
@@ -193,6 +194,18 @@ struct NewBotView: View {
                 .listRowBackground(Color.clear)
             }
             .listSectionSpacing(.compact)
+            if model.creating {   // [omni-newbot] what the agent is doing, so the wait reads as progress
+                Section {
+                    HStack(spacing: dp(10)) {
+                        ProgressView()
+                        Text(NewBotProgress.shared.step ?? "Creating…").font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("new-bot.progress")
+                } footer: { HQSectionFooter {
+                    Text("Usually 10–30 seconds. Your new bot shares this agent’s connected apps, model and tools.")
+                } }
+            }
             Section {
                 TextField("inbox-triage", text: $model.name)
                     .textInputAutocapitalization(.never)

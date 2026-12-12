@@ -758,12 +758,23 @@ extension BotStore {
         let teammates = profiles.map { (name: $0.name, description: $0.description) }
         let soul = BotIdentity.composeSoul(slug: slug, title: identity.title, description: description,
                                            serverInjectsProtocol: editing.botModeProtocol ?? true, teammates: teammates)
+        defer { NewBotProgress.shared.step = nil }
         do {
-            // A long handler on the gateway (bundled skills + default-plugins preflight on 0.23.5+): 300 s.
+            // [omni-newbot] The agent's Omni backend makes it as a job with steps and a 90 s deadline; without one, the
+            // gateway's own create (bundled skills + default-plugins preflight), bounded.
+            if try await createViaOmniBackend(slug: slug, description: descriptionText, soul: soul, failTitle: failTitle) {
+                AppLog.trace("bots", "create bot \(slug): made by the agent's Omni backend")
+            } else {
+            NewBotProgress.shared.step = "Making the bot…"
             _ = try await client.call("profiles.create", [
                 "name": .string(slug), "description": .string(descriptionText), "clone_from": "default",
                 "no_skills": false, "share_auth": true, "soul": .string(soul),
-            ], timeout: editing.createTimeout)
+            ], timeout: min(editing.createTimeout, OmniBotBackend.gatewayCreateTimeout))
+            }
+        } catch let error as NewBotError {
+            throw error
+        } catch let error as BotWriteError {
+            throw error
         } catch let error as RPCError where error.code == 4062 {
             AppLog.note("bots", "create bot \(slug): refused, \(error.message)")
             throw NewBotError.inline(error.message)
@@ -789,10 +800,12 @@ extension BotStore {
         rebuild(force: true)
         // Step 2: the meta write (best effort; a failure doesn't undo the bot).
         _ = try? await writeBotMeta(slug, failureTitle: failTitle) { _ in meta }
+        NewBotProgress.shared.step = "Checking its model…"
         // Step 4: only an explicit ok:false counts.
         let readiness = try? await client.call("setup.runtime_check", ["profile": .string(slug)], timeout: .seconds(30))
         let needsModel = readiness?["ok"] == .bool(false)
         // Step 5: the Bot Chat.
+        NewBotProgress.shared.step = "Opening its chat…"
         _ = try? await mintFreshChat(profile: slug, displayName: display)
         let bot = self.bot(named: slug) ?? Bot(id: slug, name: display, role: descriptionText.isEmpty ? nil : descriptionText, preview: nil,
                                               lastActive: nil, isWorking: false, unread: false, pinned: false, pinOrder: nil,
