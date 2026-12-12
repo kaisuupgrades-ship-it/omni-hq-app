@@ -51,7 +51,10 @@ final class TranscriptEndToEndTests: XCTestCase {
 
     @MainActor func signIn(_ app: XCUIApplication, _ account: FixtureAccount) {
         let address = app.textFields["sign-in-address"]
-        XCTAssertTrue(address.waitForExistence(timeout: 20))
+        // [omni-sign-in] Omni's form leads with Sign in with Omni; the address form is under Other Ways to Connect.
+        let otherWays = app.buttons["sign-in-other-ways"]
+        if !address.waitForExistence(timeout: 8), otherWays.waitForExistence(timeout: 12) { otherWays.tap() }
+        XCTAssertTrue(address.waitForExistence(timeout: 20), "the address form shows")
         address.tap()
         if let current = address.value as? String, !current.isEmpty, current != "my-mac.tail1234.ts.net" {
             address.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
