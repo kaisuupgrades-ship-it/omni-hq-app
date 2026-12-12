@@ -47,6 +47,24 @@ import Testing
         }
     }
 
+    /// [omni-newbot] Delete on an Omni agent archives the bot (restorable); without the backend, the gateway's delete.
+    @Test func deleteArchivesOnAnOmniAgent() async throws {
+        let gateway = MetaGateway(["ivy": [:], "research": [:]])
+        gateway.client.onREST { _, path, _, _ in
+            if path == "/api/plugins/omni_app_backend/bots/research/archive" { return Data(#"{"ok":true,"name":"research","archived_as":"research-20261212"}"#.utf8) }
+            throw HTTPError(status: 404, body: #"{"detail":"Not Found"}"#)
+        }
+        let store = await makeOmniStore(gateway)
+        try await store.deleteBot(name: "research", display: "Research")
+        #expect(!gateway.client.restCalls.contains { $0.method == "DELETE" })
+        gateway.client.onREST { method, path, _, _ in
+            if method == "DELETE" { return Data(#"{"ok":true}"#.utf8) }
+            throw HTTPError(status: 404, body: #"{"detail":"Not Found"}"#)
+        }
+        try await store.deleteBot(name: "ivy", display: "Ivy")
+        #expect(gateway.client.restCalls.contains { $0.method == "DELETE" && $0.path == "/api/profiles/ivy" })
+    }
+
     @Test func connectorsIsTheAgentsConnectedApps() {
         let page = CapabilitiesPages.page(.connectors, services: FakeAppServices())
         #expect(page is OmniConnectAppsController)
