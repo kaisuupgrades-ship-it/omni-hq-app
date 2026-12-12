@@ -117,7 +117,10 @@ jobs:
         continue-on-error: true
         with:
           name: chat-gesture-screenshots
-          path: build/shots/transcript-*.png
+          path: |
+            build/shots/transcript-*.png
+            build/last-e2e-transcript-light.log
+            build/dd/Logs/Test/Test-HermesHQNativeUI-*.xcresult
           if-no-files-found: ignore
       - name: Failed tests
         if: failure()
