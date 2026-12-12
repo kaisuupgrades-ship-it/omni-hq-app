@@ -337,6 +337,7 @@ final class SignInModel {
 
     /// Until the address has been asked about, the hosted form says the web's first lead (`connection-onboarding.ts:98`).
     var subtitle: String {
+        if !showsAddressForm { return OmniSignInCopy.subtitle }   // [omni-sign-in] no address fields on show
         if engine == .openclaw { return SignInCopy.OpenClaw.subtitle }
         return ways == nil && heading != nil ? OnboardingCopy.formLead : SignInCopy.subtitle(ways, ownLogin: ownLoginTitle != nil)
     }

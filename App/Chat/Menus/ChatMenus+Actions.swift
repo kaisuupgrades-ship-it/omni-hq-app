@@ -512,6 +512,13 @@ extension ChatMenus {
         return (message.role == .user ? "> My earlier message:\n" + quote.markdown : quote.markdown, quote.excerpt)
     }
 
+    /// What a reply sends: the `> ` quote, a blank line, then your words (the gateway has no reply-to field, so the
+    /// quote is the context the agent reads; your bubble draws it as a small quoted header over your words).
+    static func replyPayload(quote: String, text: String) -> String {
+        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return words.isEmpty ? quote : quote + "\n\n" + text
+    }
+
     /// The quote a reply goes out under: the message's first two lines, at most 160 characters, each as a `> ` line;
     /// and the one line the banner shows. Nil when the message has no words.
     static func replyQuote(_ readable: String) -> (markdown: String, excerpt: String)? {

@@ -86,8 +86,10 @@ import Testing
         let model = SignInModel(driver: driver, onOutcome: { outcomes.append($0) })
         model.successHaptic = {}
         #expect(model.offersOmni && !model.otherWaysOpen && !model.showsAddressForm)
+        #expect(model.subtitle == "Use your Omni account to connect to your agents.", "no address wording while the form is folded")
         model.otherWaysOpen = true
         #expect(model.showsAddressForm)
+        #expect(model.subtitle.contains("address"), "the address wording returns with the address form")
         model.signInWithOmni()
         await model.attemptTask?.value
         #expect(driver.omniCalls == 1 && outcomes == [.enter])

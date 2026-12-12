@@ -100,6 +100,8 @@ nonisolated struct BubbleRow {
     var time: Date?
     /// [a11y] Bubbles draw no inline time; VoiceOver still reads this one on a run's last bubble.
     var spokenTime: Date? = nil
+    /// The message's time for the swipe-left timestamp reveal (never drawn at rest), on each message's last bubble.
+    var peekTime: Date? = nil
     var pending: Bool
     var streaming: Bool
     /// "You" or the bot's name on a message's first bubble (VoiceOver: "Ivy said: …", once per reply); nil after.
@@ -1653,6 +1655,7 @@ nonisolated enum ChatRowBuilder {
             // speaks the run's time via `spokenTime`.
             bubble.time = nil
             bubble.spokenTime = endsRun ? message.timestamp : nil
+            bubble.peekTime = lastBubbleRow[message.id] == r && !message.isPending ? message.timestamp : nil
             if let firstSender, !bubble.mine {
                 bubble.senderInset = true
                 bubble.showsSenderName = bubble.sender != nil && !bubble.joinsAbove
@@ -1672,6 +1675,7 @@ nonisolated enum ChatRowBuilder {
             hasher.combine(bubble.time); hasher.combine(bubble.pending); hasher.combine(bubble.expanded)
             hasher.combine(bubble.openCode)
             if let spoken = bubble.spokenTime { hasher.combine(spoken) }   // only when set: other rows keep their layouts
+            if let peek = bubble.peekTime { hasher.combine(peek) }
             hasher.combine(bubble.memoTitle)
             hasher.combine(bubble.memo)   // VOICE
             // A settled reply's code is highlighted: its layout (same geometry, new colours) is made again once.

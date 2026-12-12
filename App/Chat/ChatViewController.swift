@@ -1924,6 +1924,8 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     #if !targetEnvironment(macCatalyst)
     private let timestampPeekPan = UIPanGestureRecognizer()
     private let timestampPeekGate = TimestampPeekGate()
+    /// The swipe-left reveal's slide distance, fixed at the drag's start so every row moves together.
+    private var timestampPeekRail: CGFloat = TimestampPeek.minRail
     #endif
 
     /// [Mac AAA 2026-11-17] How far the bar's title (the name, and "Working…" under it) reaches below the bar's foot:
@@ -5860,7 +5862,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         guard let quote = replyQuote else { return text }
         replyQuote = nil
         composer.replyBanner = nil
-        return text.isEmpty ? quote : quote + "\n\n" + text
+        return ChatMenus.replyPayload(quote: quote, text: text)
     }
 
     /// Coast catch: a tap on the composer within 120 ms of a momentum scroll stops the coast and doesn't focus it.
@@ -7485,9 +7487,8 @@ extension ChatViewController: TalkPillAnchoring {
     #if !targetEnvironment(macCatalyst)
     fileprivate func timestampPeekShouldBegin(_ pan: UIPanGestureRecognizer) -> Bool {
         guard botChatsDrawer?.isPresented != true else { return false }
-        let v = pan.velocity(in: view)
-        // A left drag on an eligible own bubble quotes; elsewhere it reveals the transcript's timestamps.
-        guard ReplySwipe.canPeek(velocity: v, claimsReply: false) else { return false }
+        // A left drag anywhere reveals the timestamps; right drags on bubbles are Reply (`ReplySwipe`).
+        guard ReplySwipe.canPeek(velocity: pan.velocity(in: view)) else { return false }
         // Never hijack horizontal scrolling inside wide code blocks or tables.
         let location = pan.location(in: tableView)
         let translation = pan.translation(in: tableView)
@@ -7497,10 +7498,7 @@ extension ChatViewController: TalkPillAnchoring {
             if let sv = current as? UIScrollView, sv.isScrollEnabled, sv.contentSize.width > sv.bounds.width + 1 {
                 return false
             }
-            if let cell = current as? ChatBubbleCell {
-                return ReplySwipe.canPeek(velocity: v, claimsReply: cell.claimsReplySwipe(
-                    at: tableView.convert(pt, to: cell), velocity: pan.velocity(in: cell)))
-            }
+            if current is UISlider { return false }
             hit = current.superview
         }
         return true
@@ -7509,14 +7507,31 @@ extension ChatViewController: TalkPillAnchoring {
     fileprivate var transcriptPanGesture: UIPanGestureRecognizer { tableView.panGestureRecognizer }
 
     @objc private func handleTimestampPeek(_ pan: UIPanGestureRecognizer) {
-        let cells = tableView.visibleCells.compactMap { $0 as? ChatBubbleCell }
+        // The whole list slides as one (centered day lines stay put, as in Messages): every message row moves by the
+        // same rail, the widest visible time's width.
+        let cells = tableView.visibleCells.compactMap { $0 as? ChatBaseCell }.filter { !($0 is ChatLineCell) }
+        let bubbles = cells.compactMap { $0 as? ChatBubbleCell }
         switch pan.state {
-        case .began, .changed:
-            let dx = max(0, -pan.translation(in: view).x)
-            let progress = min(1, dx / 64)
-            for cell in cells { cell.setTimestampPeek(progress, animated: false) }
+        case .began:
+            timestampPeekRail = TimestampPeek.rail(widestLabel: bubbles.map(\.timestampPeekWidth).max() ?? 0)
+            fallthrough
+        case .changed:
+            let rail = timestampPeekRail
+            let progress = TimestampPeek.progress(translationX: pan.translation(in: view).x, rail: rail)
+            for cell in cells {
+                if let bubble = cell as? ChatBubbleCell {
+                    bubble.setTimestampPeek(progress, rail: rail)
+                } else {
+                    cell.slideLeft = rail * progress
+                }
+            }
         case .ended, .cancelled, .failed:
-            for cell in cells { cell.setTimestampPeek(0, animated: true) }
+            let rail = timestampPeekRail
+            let back = {
+                for cell in cells where !(cell is ChatBubbleCell) { cell.slideLeft = 0 }
+            }
+            for cell in bubbles { cell.setTimestampPeek(0, rail: rail, animated: true) }
+            HQMotion.ease(HQMotion.pane, snap: true, changes: back)   // Reduce Motion: settles at once
         default:
             break
         }
