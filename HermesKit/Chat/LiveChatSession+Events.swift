@@ -714,7 +714,7 @@ extension LiveChatSession {
         AppLog.trace("turn", "complete on \(lids): final text → \(AppLog.tag(target)) (\(targetWhy)), error=\(isError), already shown=\(alreadyShown), live row \(AppLog.tag(turn.streamId)) sealed, warning=\(p["warning"]?.nonEmptyString != nil)")
         if let target {
             let partial = p["partial"]?.bool == true
-            let errorText = (p["error"]?.nonEmptyString) ?? (ChatText.trimmed(text).isEmpty ? "Hermes couldn't finish this turn." : text)
+            let errorText = (p["error"]?.nonEmptyString) ?? (ChatText.trimmed(text).isEmpty ? "Omni Agent couldn’t finish this turn." : text)
             // Verify a foreign-started queued steer actually owns this completed turn: if `user_row_id` belongs to a
             // non-voice message (cron/bot DM/another device), unhide this reply and restore the queued steer.
             var foreignMismatch = false
@@ -904,7 +904,7 @@ extension LiveChatSession {
     }
 
     private func onError(_ p: JSONValue) {
-        let message = p["message"]?.string ?? p["message"]?["message"]?.string ?? "Hermes couldn't finish this turn."
+        let message = p["message"]?.string ?? p["message"]?["message"]?.string ?? "Omni Agent couldn’t finish this turn."
         let range = NSRange(message.startIndex..., in: message)
         if LiveChatSession.cancelledBeforeReady.firstMatch(in: message, range: range) != nil {
             AppLog.trace("turn", "error on \(logIds) is a cancel-before-ready: treated as a stop (stopped=\(turn.interrupted), busy=\(turn.busy))")

@@ -530,7 +530,7 @@ struct ChatCacheScopeTests {
 
     @Test func errorReasonRule() {
         #expect(ChatRowBuilder.errorReason("overloaded") == "overloaded")
-        #expect(ChatRowBuilder.errorReason("   ") == "Hermes ended this turn without a reply.")
+        #expect(ChatRowBuilder.errorReason("   ") == "Omni Agent ended this turn without a reply.")
         #expect(ChatRowBuilder.errorReason(String(repeating: "x", count: 161)).hasPrefix("Something went wrong"))
         #expect(ChatRowBuilder.errorReason("line one\nline two").hasPrefix("Something went wrong"))
     }

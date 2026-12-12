@@ -557,7 +557,7 @@ struct ReviewRegressionTests {
         s.start()                                                // back on screen while the turn still runs
         #expect(s.watchdogTask != nil)
         #expect(await waitUntil(timeout: .seconds(3)) { !s.isRunning })   // the lost turn end is still caught
-        #expect(await waitUntil { s.messages.last?.error == "Hermes ended this turn without a reply." })
+        #expect(await waitUntil { s.messages.last?.error == "Omni Agent ended this turn without a reply." })
     }
 
     @Test func aSnapshotSayingNotRunningFreesTheNextSend() async throws {

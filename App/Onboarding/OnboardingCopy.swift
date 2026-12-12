@@ -183,7 +183,7 @@ nonisolated enum OnboardingCopy {
         }
         static let installSymbol = "arrow.down.circle"
         static let installTitle = "Install it on a computer"
-        static let installText = "Opens the install guide for the agent software (Hermes Agent). Follow it on a Mac, Linux, Windows or a server."
+        static let installText = "Opens the install guide for the agent software. Follow it on a Mac, Linux, Windows or a server."
 static let after = "After you install it, come back here and \(DeviceWord.tap) **\(installed)**."
         /// The way on once Hermes is on a computer: the setup message ([mac] the question, where This Mac is a row).
         static let installed = "I’ve Installed Omni Agent"

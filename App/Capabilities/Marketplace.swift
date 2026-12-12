@@ -965,7 +965,7 @@ struct MarketplaceView: View {
                     narrow(to: .plugins, query: spotlight.maker)
                 })) { cards { ForEach(wholeRows(spotlight.picks)) { pluginCard($0) } } }
             }
-            if skills.entries == nil || !skillEntries.isEmpty {
+            if OmniEdition.allowsNousMarketplace, skills.entries == nil || !skillEntries.isEmpty {   // [omni] no official-skills shelf in the client edition
                 let official = skillEntries.filter { $0.source == "optional" }
                 gridSection("Official Skills", about: "Ready-made know-how your bots load when a task needs it.",
                             seeAll: skills.entries == nil ? nil : ("See All \(skillEntries.count.formatted()) Skills", "marketplace.shelf.skills.all", {
@@ -1018,10 +1018,12 @@ struct MarketplaceView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("marketplace.connectors")
                     }
-                    linkCard("Make an Omni Agent Plugin", "Build a plugin or a skill for your Omni Agent and send it to the Marketplace to be listed.",
-                             MarketplaceMore.developerURL, id: "marketplace.developer")
-                    linkCard("Open the Marketplace Website", "Everything in the Marketplace, in your browser.",
-                             MarketplaceMore.websiteURL, id: "marketplace.website")
+                    if OmniEdition.allowsNousMarketplace {   // [omni] Nous's developer guide and Marketplace website
+                        linkCard("Make an Omni Agent Plugin", "Build a plugin or a skill for your Omni Agent and send it to the Marketplace to be listed.",
+                                 MarketplaceMore.developerURL, id: "marketplace.developer")
+                        linkCard("Open the Marketplace Website", "Everything in the Marketplace, in your browser.",
+                                 MarketplaceMore.websiteURL, id: "marketplace.website")
+                    }
                 }
             }
         }
@@ -1472,7 +1474,7 @@ struct MarketplaceView: View {
                     router.push(MarketplaceController(model: model, router: router, kind: .plugins, query: spotlight.maker))
                 }
             }
-            if skills.entries == nil || !skillEntries.isEmpty {
+            if OmniEdition.allowsNousMarketplace, skills.entries == nil || !skillEntries.isEmpty {   // [omni] no official-skills shelf in the client edition
                 let official = skillEntries.filter { $0.source == "optional" }
                 Section {
                     if skills.entries == nil {
@@ -2248,6 +2250,10 @@ struct MarketplaceMore: View {
     var body: some View {
         // [connect-find] Connectors is one of the page's kinds now (All · Plugins · Skills · Connectors): its row under
         // the last shelf here was a second way in on the same page, and the one nobody reached.
+        if OmniEdition.allowsNousMarketplace { section }   // [omni] Nous's developer guide and Marketplace website
+    }
+
+    @ViewBuilder private var section: some View {
         Section {
             link("Make an Omni Agent Plugin", Self.developerURL, id: "marketplace.developer")
             link("Open the Marketplace Website", Self.websiteURL, id: "marketplace.website")

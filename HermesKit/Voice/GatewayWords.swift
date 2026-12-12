@@ -352,7 +352,7 @@ nonisolated final class GatewayLiveWords: LiveWordsListening, @unchecked Sendabl
         socket?.close()
         if why == .noLiveProvider { GatewayWordsMemory.noteRefusal(link.key) }
         VoiceEvents.noteLater("words from your Omni Agent stopped: \(why.words)")
-        AppLog.note("voice", "words from Hermes stopped: \(AppLog.scrub(why.words))")
+        AppLog.note("voice", "words from the gateway stopped: \(AppLog.scrub(why.words))")
         waiter?.resume()
         if !ended {
             let onText = self.onText

@@ -1027,7 +1027,7 @@ struct SignInView: View {
                     .controlSize(.large)
                     .disabled(model.busy != nil)
                     .accessibilityIdentifier("sign-in-nous")
-                    if model.ownLoginTitle == nil {   // [own-login] a Nous matter: their own sign-in page picks the account
+                    if model.ownLoginTitle == nil, OmniEdition.allowsNousSignIn {   // [own-login] a Nous matter: their own sign-in page picks the account
                         NousOtherAccountLink(id: "sign-in-nous-other") { focus = nil; model.signInWithOtherNousAccount() }
                             .disabled(model.busy != nil)
                     }

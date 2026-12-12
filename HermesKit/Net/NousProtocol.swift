@@ -274,7 +274,7 @@ actor NousRenewals {
         let priorUnsaved = unsaved[key].flatMap { $0.renewed.samePair(tokens) ? $0.sent : nil }
         let flightID = UUID()
         let task = Task<Outcome, Never> {
-            let release = await hold("Hermes HQ sign-in renewal")
+            let release = await hold("Omni sign-in renewal")
             var outcome = await post(tokens)
             if case .tokens(let renewed) = outcome, renewed.userId == tokens.userId {
                 if Self.isUnchanged(sent: tokens, renewed: renewed) {
@@ -313,7 +313,7 @@ actor NousRenewals {
         // honours the spent token for only 5 minutes, so a relaunch after that (an update) read the spent pair back and
         // was signed out. Write it the moment the device unlocks, not only on the next trip to the background.
         unsaved[key] = (expectedInVault, renewed, keep)
-        AppLog.note("auth", "rotated Nous pair not saved (Keychain locked); retrying when unlocked")
+        AppLog.note("auth", "rotated sign-in pair not saved (Keychain locked); retrying when unlocked")
         watchUnlock()
     }
 
@@ -342,7 +342,7 @@ actor NousRenewals {
     func retryUnsaved() {
         for (key, pair) in unsaved where pair.keep(pair.sent, pair.renewed) {
             unsaved[key] = nil
-            AppLog.note("auth", "rotated Nous pair saved after unlock")
+            AppLog.note("auth", "rotated sign-in pair saved after unlock")
         }
     }
 

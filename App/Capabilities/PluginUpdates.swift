@@ -835,7 +835,7 @@ nonisolated enum PluginUpdateWords {
                 PluginUpdateReminder.shared.noteNeedsComputer(account: account, name: name, to: items.first { $0.plugin.name == name }?.plugin.newVersion)
             }
         }
-        AppLog.note("plugins", "update: \(done.count) of \(items.count) copies installed; \(tally.updated.count) of \(plugins.count) plugin(s) whole, \(tally.computer.count) for Hermes's computer, \(tally.failed.count) failed, \(tally.declined.count) declined, restart \(restart ? "needed" : "not needed")")
+        AppLog.note("plugins", "update: \(done.count) of \(items.count) copies installed; \(tally.updated.count) of \(plugins.count) plugin(s) whole, \(tally.computer.count) for the agent's computer, \(tally.failed.count) failed, \(tally.declined.count) declined, restart \(restart ? "needed" : "not needed")")
         // [plugin-ask-bot] What only Hermes's computer can approve is the main bot's to do, on the owner's tap.
         handOff = nil
         var handsOn = false
@@ -950,7 +950,7 @@ nonisolated enum PluginUpdateWords {
                 guard dropped, let model, model.connection == .ready, let store = model.settingsHub.capabilitiesStore,
                       (try? await store.plugins(waiting.done[0].profile)) != nil else { continue }
                 guard !Task.isCancelled else { return }
-                AppLog.note("plugins", "update: Hermes is back after the restart")
+                AppLog.note("plugins", "update: the gateway is back after the restart")
                 self?.pending = nil
                 update.complete([.install, .restart])
                 update.work()

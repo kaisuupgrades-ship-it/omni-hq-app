@@ -9,7 +9,7 @@ final class DesktopLookEndToEndTests: XCTestCase {
     /// iOS's "Save Password?" offer was declined after the last sign-in (see `declineSavePassword`).
     var savePasswordDeclined = false
     /// The bundled App/Resources/DesktopTheme/hermes-hq-theme.js (v9), as DesktopThemeInstall.sha256 says.
-    static let themeSHA = "41c31d701da1415a9bfe0c84fa725526d63499b484bab7aea74258b8bcbb68ca", themeBytes = 187585
+    static let themeSHA = "4863eabaad6b040ece69df39677786f88c0343d275204222b9dc6b7e3ce5865a", themeBytes = 187585
 
     override func setUpWithError() throws {
         continueAfterFailure = false

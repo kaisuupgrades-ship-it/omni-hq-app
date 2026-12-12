@@ -271,11 +271,11 @@ extension CapabilitiesStore {
                                             query: [URLQueryItem(name: "lines", value: "1"), URLQueryItem(name: "profile", value: profile)], body: nil)
             let status = Self.status(try JSONValue.parse(raw), name: action)
             if !status.running {
-                if status.exitCode != 0 { throw HTTPError(status: 500, body: #"{"detail":"The install didn’t finish. See why on the computer running Hermes."}"#) }
+                if status.exitCode != 0 { throw HTTPError(status: 500, body: #"{"detail":"The install didn’t finish. See why on the computer running your agent."}"#) }
                 _ = try? await client.call("reload.mcp", ["confirm": true], timeout: .seconds(30))
                 return
             }
         }
-        throw HTTPError(status: 504, body: #"{"detail":"The install is taking more than 10 minutes. It may still finish on the computer running Hermes."}"#)
+        throw HTTPError(status: 504, body: #"{"detail":"The install is taking more than 10 minutes. It may still finish on the computer running your agent."}"#)
     }
 }

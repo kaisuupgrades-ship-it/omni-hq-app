@@ -61,7 +61,7 @@ nonisolated struct PluginCatalogEntry: Sendable, Hashable, Identifiable {
 
     /// The plugin's page in the Hermes Marketplace (hermes-agent.nousresearch.com/marketplace/<name>).
     var pageURL: URL? {
-        if fromHQ { return nil }
+        if fromHQ || !OmniEdition.allowsNousMarketplace { return nil }   // [omni] no link to Nous's website in the client edition
         return URL(string: "https://hermes-agent.nousresearch.com/marketplace/\(name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name)")
     }
 

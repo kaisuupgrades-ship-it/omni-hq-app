@@ -258,7 +258,7 @@ actor GatewayAuth {
         noteCookies(response)
         guard response.statusCode == 401, !retried, route.contains("/api/") else { return false }
         if let body, !GatewayRefusal.isHermes(body) {
-            AppLog.note("auth", "transfer answered 401, not by Hermes: session kept")
+            AppLog.note("auth", "transfer answered 401, not by the gateway: session kept")
             return false
         }
         try await refresh(sentAccess: sentAccess, trigger: "401 transfer")
@@ -362,7 +362,7 @@ actor GatewayAuth {
     private func schedulePendingCollection(for pair: NousTokens, after: TimeInterval) {
         guard pendingCollector == nil, !closed, rejection == nil else { return }
         pendingCollector = Task {
-            let release = await self.renewals.beginHold("Hermes HQ sign-in renewal")
+            let release = await self.renewals.beginHold("Omni sign-in renewal")
             var wait = after
             for _ in 0..<Self.pendingMaxAttempts {
                 let safeWait = wait.isFinite ? min(max(wait, 1), 10) : 2
@@ -456,7 +456,7 @@ actor GatewayAuth {
             stored.nous = kept
             tokens = kept
             adopted = true
-            AppLog.note("auth", "adopted a Nous pair rotated elsewhere")
+            AppLog.note("auth", "adopted a sign-in pair rotated elsewhere")
             if !kept.needsRenewal() { return "adopted a pair saved by another process" }
         }
         // [reliability] B16: the Share extension may be renewing this same pair right now. Wait for its pair rather
@@ -515,7 +515,7 @@ actor GatewayAuth {
                 // [kept-session] A 400/401/403 lands here only when Hermes did not write it (`NousGatewayProtocol.answer`).
                 let failure: GatewayFailure = status == 429 ? .rateLimited
                     : [400, 401, 403].contains(status) ? .blocked : .from(status: status, body: nil)
-                if failure == .blocked { AppLog.note("auth", "refresh answered \(status), not by Hermes: session kept") }
+                if failure == .blocked { AppLog.note("auth", "refresh answered \(status), not by the gateway: session kept") }
                 if let after { throw RetryLater(failure: failure, after: after, pending: pending) }
                 if pending { throw RetryLater(failure: failure, after: 2, pending: true) }
                 throw failure
@@ -606,7 +606,7 @@ actor GatewayAuth {
     /// Hermes answered (`GatewayRefusal`), which ends nothing.
     private func refusal(_ status: Int, _ body: Data, on what: String) -> GatewayFailure {
         if GatewayRefusal.isHermes(body) { return .sessionEnded }
-        AppLog.note("auth", "\(what) answered \(status), not by Hermes: session kept")
+        AppLog.note("auth", "\(what) answered \(status), not by the gateway: session kept")
         return .blocked
     }
 

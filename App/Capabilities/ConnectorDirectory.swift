@@ -72,7 +72,8 @@ struct ConnectorsSections: View {
         // [composio-row] Owner 2026-11-12: Composio is a row of its own in More, under Connectors, and off this page,
         // so Hermes' own connectors and Composio are apart and neither sits over the other.
         let quietManaged = ManagedAppsSection.isQuiet(model)
-        if !quietManaged { ManagedAppsSection(model: model, router: router) }   // [connectors] the Nous apps, as on the desktop
+        let showsManaged = OmniEdition.allowsNousServices   // [omni] client edition: no Nous-account managed apps
+        if showsManaged, !quietManaged { ManagedAppsSection(model: model, router: router) }   // [connectors] the Nous apps, as on the desktop
         // [connectors-ux] Popular ends in See All Apps (its own page): the ~65 catalog rows made this page about 7,000 pt
         // long, with Popular's apps listed twice. A search still lists every matching app here.
         if query.isEmpty { popularSection } else { catalogMatches }
@@ -82,12 +83,12 @@ struct ConnectorsSections: View {
             ComposioSection(model: model, router: router)
         }
         otherWays
-        if quietManaged { ManagedAppsSection(model: model, router: router) }    // just a footer line: below the rows that work
+        if showsManaged, quietManaged { ManagedAppsSection(model: model, router: router) }    // just a footer line: below the rows that work
     }
 
     /// How many rows a search found on this page: connected ones, Hermes' apps, and the Nous apps while they list.
     private func searchMatches(quietManaged: Bool) -> Int {
-        let managed = quietManaged ? 0 : (model.managed?.apps ?? []).filter { $0.matches(query) }.count
+        let managed = quietManaged || !OmniEdition.allowsNousServices ? 0 : (model.managed?.apps ?? []).filter { $0.matches(query) }.count
         return model.shownServers.count + model.catalogAvailable.filter { $0.matches(query) }.count + managed
     }
 

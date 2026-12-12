@@ -452,7 +452,7 @@ final class ConnectorPageModel {
                     await parent.reloadServers()
                 }
             } catch let error as BotWriteError {
-                if error.reason.contains("can be changed on the computer running Hermes") { redacted = true }
+                if error.reason.contains("can be changed on the computer running your agent") { redacted = true }
                 AppLog.note("connect", "connector \(name) tool rules save failed after \(AppLog.ms(since: start)) ms: \(error.reason)")
                 FailureAlert.present(title: "Couldn’t Save", reason: error.reason, from: presenter)
             } catch {

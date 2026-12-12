@@ -267,7 +267,7 @@ import UIKit
             await check.close()
             try await store.saveOffMain(candidate)
             isSaved = true
-            AppLog.note("auth", "signed in over SSH to a Hermes without a sign-in gate")
+            AppLog.note("auth", "signed in over SSH to a gateway without a sign-in gate")
             return adopt(store.storedCurrent ?? candidate, transport: transport, verified: true)
         } catch {
             transport.invalidate()

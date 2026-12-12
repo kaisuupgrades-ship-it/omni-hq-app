@@ -118,7 +118,9 @@ nonisolated enum OfflineCopy {
     }
 
     /// A gateway Nous hosts (`<name>.agents.nousresearch.com`, as `CloudGatewayFlow.isCloud`).
-    static func nousHosted(_ url: URL?) -> Bool { url?.host?.lowercased().hasSuffix(".agents.nousresearch.com") == true }
+    static func nousHosted(_ url: URL?) -> Bool {
+        OmniEdition.allowsNousCloud && url?.host?.lowercased().hasSuffix(".agents.nousresearch.com") == true   // [omni]
+    }
 
     /// The card's two lines; nil when it is hidden (no address known and the Keychain is the reason: the title and
     /// words already say what happened, and "could not be read" would contradict "Unlock Your iPhone").

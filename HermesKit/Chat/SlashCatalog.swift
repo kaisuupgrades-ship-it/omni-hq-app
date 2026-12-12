@@ -303,7 +303,7 @@ nonisolated enum SlashCatalog {
         "/backup": "Export or import a profile archive (/backup export|import)",
         "/mute": "Mute or unmute notifications and voice output",
         "/verbose": "Toggle verbose tool output and diagnostics",
-        "/billing": "View or manage Nous billing (/billing, /billing topup, /billing upgrade)",
+        "/billing": "View or manage billing (/billing, /billing topup, /billing upgrade)",
         "/reload": "Reload skills or MCP servers (/reload skills|mcp)",
         "/platforms": "Inspect or manage connected messaging platforms",
         "/stop": "Stop the active turn and background processes",
@@ -341,8 +341,8 @@ nonisolated enum SlashCatalog {
         "/browser": "Manage browser CDP connection [connect|disconnect|status] (local gateway only)",
         "/palette": "Open the fuzzy command palette (also Ctrl+P)",
         "/usage": "Show token usage and rate limits; `reset` redeems a banked Codex limit reset",
-        "/subscription": "View your Nous plan and change it in the browser",
-        "/topup": "Show your Nous balance and manage billing on the portal",
+        "/subscription": "View your plan and change it in the browser",
+        "/topup": "Show your balance and manage billing on the portal",
         "/platform": "Pause, resume, or list a failing gateway platform", "/version": "Show Omni Agent version",
         "/debug": "Upload debug report (system info + logs) and get shareable links", "/model": "Switch the model for this session",
     ]
@@ -367,8 +367,8 @@ nonisolated enum SlashCatalog {
     private static func appStoreDescriptionOverride(_ command: String) -> String? {
         #if APP_STORE
         switch command {
-        case "/subscription": return "Show your Nous plan"
-        case "/topup": return "Show your Nous balance"
+        case "/subscription": return "Show your plan"
+        case "/topup": return "Show your balance"
         default: return nil
         }
         #else

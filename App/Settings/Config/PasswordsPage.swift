@@ -390,7 +390,7 @@ struct PasswordsPageView: View {
 
     private func confirmDisconnect() {
         TextPrompt.confirm(title: "Disconnect 1Password?",
-                           message: "Your bots stop filling logins from 1Password. To cancel the key itself, remove the “Hermes HQ” service account at 1Password.com › Developer.",
+                           message: "Your bots stop filling logins from 1Password. To cancel the key itself, remove its service account at 1Password.com › Developer › Service Accounts.",
                            action: "Disconnect", from: router.presenter) {
             Task {
                 if await OnePasswordAllowModel.disconnect() { Haptics.play(.success) } else { Haptics.play(.error) }

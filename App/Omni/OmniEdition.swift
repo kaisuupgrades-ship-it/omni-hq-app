@@ -22,6 +22,23 @@ nonisolated enum OmniEdition {
     /// Add Gateway's and the gateway menu's "Nous Portal…" (an agent Nous hosts and bills): Omni runs its clients'
     /// agents, so the client edition doesn't offer another company's hosting. A gateway Nous already hosts keeps its page.
     static var allowsNousCloud: Bool { !isClient }
+    /// Nous account services: Connectors' managed apps (Gmail, Slack… through a Nous account) and Settings › Billing (the
+    /// gateway's Nous Portal plan). Omni connects its clients' apps and bills them itself, so the client edition hides both.
+    static var allowsNousServices: Bool { !isClient }
+    /// Sign in with Nous (a gateway's Nous Portal login, and "Use Another Account" for it): the client edition signs in
+    /// with Omni, or a gateway's own login page, or a password. Sign in with Omni and saved Omni sessions are separate
+    /// (OmniSignIn) and unaffected.
+    static var allowsNousSignIn: Bool { !isClient }
+    /// Bot Info › Browser's "Hosted Browser" (the cloud browser a Nous Portal agent comes with): bots use their own
+    /// browser or Browser Use Cloud.
+    static var allowsNousBrowser: Bool { !isClient }
+    /// The Marketplace's official-skills shelf and its links to Nous's developer guide and Marketplace website.
+    static var allowsNousMarketplace: Bool { !isClient }
+    /// Every Nous entry point, for the tests: all off in the client edition.
+    static var nousEntryPoints: [String: Bool] {
+        ["cloud": allowsNousCloud, "services": allowsNousServices, "signIn": allowsNousSignIn, "browser": allowsNousBrowser,
+         "marketplace": allowsNousMarketplace]
+    }
 
     static var editionName: String { isClient ? "Client Edition" : "Full Edition" }
 }

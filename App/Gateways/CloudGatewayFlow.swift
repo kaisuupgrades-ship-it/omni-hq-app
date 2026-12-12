@@ -14,6 +14,9 @@ import UIKit
 @MainActor enum CloudGatewayFlow {
     /// A gateway Nous hosts (`<name>.agents.nousresearch.com`): its row and the title menu offer Manage on Hermes Cloud….
     static func isCloud(_ url: URL?) -> Bool {
+        // [omni] The client edition has no Nous Portal hosting at all: no gateway counts as one, so its panel, Manage on
+        // Nous Portal, provisioning, its Desktop and its update path never show (OmniEdition.allowsNousCloud).
+        guard OmniEdition.allowsNousCloud else { return false }
         #if DEBUG
         // Screenshots: the fixture gateway passes for a Nous one (`-HQDebugCloudHost YES`).
         if url != nil, UserDefaults.standard.bool(forKey: "HQDebugCloudHost") { return true }
