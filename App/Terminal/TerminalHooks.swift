@@ -35,7 +35,8 @@ import UIKit
 
 extension MorePages {
     static func installTerminal() {
-        guard OmniEdition.allowsTerminal else { return }   // [omni] client edition: no More › Terminal row (no factory)
+        // [omni-role] Always registered (the role can change at the next Omni sign-in); the row is staff-only
+        // (`MorePages.row`, `OmniEdition.showsMorePage`) and the page itself is nil for a client.
         factories["terminal"] = { _ in TerminalHooks.page(presented: false) }
     }
 }
@@ -54,10 +55,10 @@ extension AppModel {
             }
         }
         #endif
-        guard OmniEdition.allowsTerminal else { return }   // [omni] client edition: no Bot Info › Terminal row
         guard !Self.terminalInstalled else { return }
         Self.terminalInstalled = true
-        BotComputerHooks.terminalRow = { _, host in AnyView(TerminalInfoRow(host: host)) }
+        // [omni-role] Bot Info › Terminal for staff only, asked each time the row is drawn.
+        BotComputerHooks.terminalRow = { _, host in OmniEdition.allowsTerminal ? AnyView(TerminalInfoRow(host: host)) : nil }
     }
 }
 

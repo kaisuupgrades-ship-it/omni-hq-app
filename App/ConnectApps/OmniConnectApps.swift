@@ -5,9 +5,10 @@
 import SwiftUI
 import UIKit
 
-/// Which Connect Apps this build shows: Omni's (the client edition) or the key-based Composio page (the full edition).
+/// Which Connect Apps this build shows: Omni's, for clients and staff alike ([omni-role] owner 2026-12-11: Connect Apps
+/// is through the Omni website for everyone). The key-based Composio page stays in the code, unreachable.
 nonisolated enum OmniConnectApps {
-    static var isOn: Bool { OmniEdition.isClient }
+    static var isOn: Bool { true }
     static let title = "Connect Apps"
 }
 

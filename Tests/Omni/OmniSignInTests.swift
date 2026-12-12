@@ -81,6 +81,11 @@ import Testing
     }
 
     @Test func omniIsTheFirstWayInAndTheFormIsUnderOtherWays() async {
+        // [omni-role] Other Ways to Connect is staff's (OmniEditionTests covers a client's form).
+        await OmniAppRole.$testing.withValue(.staff) { await omniFirstThenOtherWays() }
+    }
+
+    private func omniFirstThenOtherWays() async {
         let driver = OmniDriver()
         var outcomes: [SignInOutcome] = []
         let model = SignInModel(driver: driver, onOutcome: { outcomes.append($0) })

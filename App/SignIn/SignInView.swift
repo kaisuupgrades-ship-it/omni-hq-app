@@ -41,6 +41,8 @@ final class SignInModel {
     /// [openclaw] Gateway engine selected by the picker or auto-detected by `probe`.
     var engine: GatewayEngine = .hermes {
         didSet {
+            // [omni-role] No OpenClaw in Omni: nothing (a pasted link, a probe, a saved account) switches the form to it.
+            if engine == .openclaw, !OmniEdition.allowsOpenClaw { engine = .hermes; return }
             if engine != oldValue {
                 error = nil
                 passwordInvalid = false
@@ -153,8 +155,8 @@ final class SignInModel {
         self.address = address
         self.lastNormalizedAddress = Self.normalizedAddressKey(address)
         self.onOutcome = onOutcome
-        if !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            otherWaysOpen = true   // [omni-sign-in] the form came with an address: it's the way in being used
+        if OmniEdition.allowsOtherWaysToConnect, !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            otherWaysOpen = true   // [omni-sign-in] the form came with an address: it's the way in being used (staff only)
             ask()
         }
         #if DEBUG
@@ -257,7 +259,7 @@ final class SignInModel {
             return
         }
         // [openclaw] Pasting a `/pair qr` setup code or `openclaw://gateway?...` link directly into the address field.
-        if let setupLink = OpenClawSetupCode.parseStructured(text) {
+        if OmniEdition.allowsOpenClaw, let setupLink = OpenClawSetupCode.parseStructured(text) {
             applyOpenClawSetupLink(setupLink, connectImmediately: true)
             return
         }
@@ -353,7 +355,8 @@ final class SignInModel {
     /// Other Ways to Connect is open: the address form shows. Open from the start when the form comes with an address.
     var otherWaysOpen = false
 
-    var showsAddressForm: Bool { !offersOmni || otherWaysOpen }
+    /// [omni-role] Clients have Sign in with Omni only: the address form is staff's fallback (`OmniEdition`).
+    var showsAddressForm: Bool { OmniEdition.allowsOtherWaysToConnect && (!offersOmni || otherWaysOpen) }
 
     func signInWithOmni() {
         guard busy == nil else { return }
@@ -418,7 +421,7 @@ final class SignInModel {
 
     /// [openclaw] Applies a parsed `/pair qr` / `openclaw qr` / `openclaw://gateway` link and optionally connects right away.
     func applyOpenClawSetupLink(_ link: OpenClawSetupLink, connectImmediately: Bool = true) {
-        guard busy == nil else { return }
+        guard busy == nil, OmniEdition.allowsOpenClaw else { return }
         engine = .openclaw
         error = nil
         notice = nil
@@ -461,7 +464,7 @@ final class SignInModel {
 
     /// [openclaw] One-tap connect to a discovered local/Bonjour OpenClaw gateway.
     func connectDiscoveredOpenClaw(_ gateway: DiscoveredOpenClawGateway) {
-        guard busy == nil else { return }
+        guard busy == nil, OmniEdition.allowsOpenClaw else { return }
         engine = .openclaw
         error = nil
         notice = nil
@@ -658,9 +661,9 @@ struct SignInView: View {
                     .padding(.top, centred ? 0 : dp(48))
                     .padding(.bottom, dp(28))
                 VStack(alignment: .leading, spacing: dp(16)) {
-                    if model.offersOmni { omniSection }   // [omni-sign-in]
+                    if model.offersOmni || !OmniEdition.allowsOtherWaysToConnect { omniSection }   // [omni-sign-in]
                     if model.showsAddressForm {
-                    enginePicker
+                    if OmniEdition.allowsOpenClaw { enginePicker }
                     if model.engine == .hermes {
                         addressField
                     }
@@ -998,15 +1001,17 @@ struct SignInView: View {
                 .foregroundStyle(Color.hqLabel2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button(model.otherWaysOpen ? OmniSignInCopy.hideOtherWays : OmniSignInCopy.otherWays) {
-                HQMotion.withAnimation(.snappy) { model.otherWaysOpen.toggle() }
-                if model.otherWaysOpen, model.engine == .hermes, model.ways == nil { focus = .address }
+            if OmniEdition.allowsOtherWaysToConnect {   // [omni-role] staff only
+                Button(model.otherWaysOpen ? OmniSignInCopy.hideOtherWays : OmniSignInCopy.otherWays) {
+                    HQMotion.withAnimation(.snappy) { model.otherWaysOpen.toggle() }
+                    if model.otherWaysOpen, model.engine == .hermes, model.ways == nil { focus = .address }
+                }
+                .font(Font.hq(.subheadline))
+                .foregroundStyle(Color.hqTintText)
+                .frame(maxWidth: .infinity, minHeight: dp(44))
+                .disabled(model.busy != nil)
+                .accessibilityIdentifier("sign-in-other-ways")
             }
-            .font(Font.hq(.subheadline))
-            .foregroundStyle(Color.hqTintText)
-            .frame(maxWidth: .infinity, minHeight: dp(44))
-            .disabled(model.busy != nil)
-            .accessibilityIdentifier("sign-in-other-ways")
         }
     }
 

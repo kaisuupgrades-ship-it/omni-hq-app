@@ -188,10 +188,15 @@ private extension ProviderAddRoute {
     static func openFromChat(from presenter: UIViewController) {
         AppLog.note("settings", "add provider: from the model list")
         let push: (SettingsRouter) -> Void = { router in
-            router.push("Providers", ProvidersPageView(router: router, startAdding: true))
+            // [omni-provider-sign-in] A client signs in to a provider instead of adding one by key.
+            if OmniEdition.allowsProviderAPIKeys {
+                router.push("Providers", ProvidersPageView(router: router, startAdding: true))
+            } else {
+                router.push("Providers", ProviderSignInPage(router: router))
+            }
         }
         #if targetEnvironment(macCatalyst)
-        if MacSettingsWindow.open(section: .providers, rootOverride: { router in
+        if OmniEdition.allowsProviderAPIKeys, MacSettingsWindow.open(section: .providers, rootOverride: { router in
             SettingsPageController(title: "Providers", ProvidersPageView(router: router, startAdding: true))
         }) { return }
         #endif

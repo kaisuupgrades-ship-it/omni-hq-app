@@ -3,7 +3,7 @@
 // share and notification targets, and the code they share) is scanned for the three names. What may still say one is
 // listed below as the exact literal, file by file, with why: the GPL attribution, wire markers and patterns the gateway
 // and older chats use, identifiers nothing shows, the Mac helper's real name, real model/provider names, and the Nous
-// Portal and Nous account screens the client edition can't reach (OmniEditionTests.clientEditionHasNoNousEntryPoints).
+// Portal and Nous account screens the client edition can't reach (OmniEditionTests.noEditionHasNousEntryPoints).
 // A literal not on the list fails; so does a listed one that is gone, so the list can't grow stale and loose.
 // Debug-only folders are skipped only for files compiled under `#if DEBUG`.
 

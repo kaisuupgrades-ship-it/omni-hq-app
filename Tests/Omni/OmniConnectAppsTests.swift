@@ -9,17 +9,13 @@ import Testing
     private func data(_ text: String) -> Data { Data(text.utf8) }
 
     @Test func clientEditionUsesOmniNotAKey() {
-        #if OMNI_CLIENT_EDITION
+        // [omni-role] Both editions connect apps through Omni.
         #expect(OmniConnectApps.isOn)
         #expect(ComposioRow.title == "Connect Apps")
         #expect(!ComposioSection.title(keySaved: false).localizedCaseInsensitiveContains("key"))
         #expect(!ComposioSection.detail(keySaved: true).localizedCaseInsensitiveContains("composio"))
         #expect(!CapabilitiesHubView.composioFooter.localizedCaseInsensitiveContains("key"))
         #expect(ConnectAppsScreens.makeRoot(services: FakeAppServices()) is OmniConnectAppsController)
-        #else
-        #expect(!OmniConnectApps.isOn)
-        #expect(ComposioRow.title == "Composio")
-        #endif
     }
 
     @Test func decodesTheWebsitesList() throws {

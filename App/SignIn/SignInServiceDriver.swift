@@ -21,7 +21,7 @@ final class SignInServiceDriver: SignInDriving {
         // `.unknown` (unreachable, not Hermes, odd answer) shows both ways in; the attempt itself says what is wrong.
         return SignInOptions(reachable: result.known, offersNous: result.nous, offersPassword: result.password,
                              ownLoginTitle: result.ownLogin?.buttonTitle, behindAccess: result.behindAccess,
-                             answered: result.answeredWithoutWays, isOpenClaw: result.openClaw)
+                             answered: result.answeredWithoutWays, isOpenClaw: OmniEdition.allowsOpenClaw && result.openClaw)
     }
 
     func signInWithPassword(address: String, username: String, password: String) async throws {
@@ -62,6 +62,8 @@ final class SignInServiceDriver: SignInDriving {
     }
 
     func signInWithOpenClaw(address: String, token: String?, bootstrapToken: String?, password: String?, label: String?, existingKey: Data?) async throws {
+        // [omni-role] Omni doesn't connect to OpenClaw gateways (OmniEdition.allowsOpenClaw).
+        guard OmniEdition.allowsOpenClaw else { throw SignInError("unsupported", detail: "Omni connects to Omni agents only.") }
         do {
             signedIn = try await service.signInWithOpenClaw(address: address, token: token, bootstrapToken: bootstrapToken,
                                                             password: password, label: label, access: access, existingKey: existingKey)

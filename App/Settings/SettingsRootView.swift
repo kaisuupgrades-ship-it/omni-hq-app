@@ -118,9 +118,23 @@ final class SettingsRootModel {
     /// all ask, so none of them offers the hidden Thinking Bar (Mac polish #37).
     /// [Mac UI check 2026-11-13] Nor ⌘N Project while ⌘N opens a bot's own chat, where the row isn't drawn.
     static func searchRowShown(_ entry: SettingsSearchEntry) -> Bool {
+        omniRoleShows(entry) &&
         (entry.id != "app:thinking-drive" || thinkingBarShown)
             && (entry.id != "app:new-chat-project" || NewChatKeyBot.mode == .session)
             && (entry.id != "app:desktop-model-sync" || DeviceWord.isMac)
+    }
+    /// [omni-role] A client's search finds only what a client's Settings shows: no staff-only config sections and no
+    /// Troubleshooting rows.
+    static func omniRoleShows(_ entry: SettingsSearchEntry) -> Bool {
+        guard OmniEdition.isClient else { return true }
+        switch entry.target {
+        case .root(let id):
+            return !["diagnostics", "about:perf-log", "about:detailed-log", "about:mark"].contains(id)
+        case .page(let key), .field(page: let key, key: _):
+            return OmniEdition.showsConfigSection(String(key.split(separator: ".").first ?? ""))
+        case .action:
+            return true
+        }
     }
     var introSplash = IntroSplash.isOn
     /// [app-icons] The icon the app wears (Appearance › App Icon's value).
@@ -1299,7 +1313,9 @@ struct SettingsRootView: View {
         if model.shows(.gateway) {
             if model.configStore != nil {
                 Section {
-                    ForEach(ConfigCatalog.sections) { section in
+                    // [omni-role] A client sees the agent's model and chat behavior; staff see every section.
+                    let shownSections = ConfigCatalog.sections.filter { OmniEdition.showsConfigSection($0.id) }
+                    ForEach(shownSections) { section in
                         if !model.twoColumn, section.id == "advanced" {
                             // [cap-pages] Capabilities sits alongside the gateway configuration sections on iPhone/iPad.
                             let issue = CapabilitiesIssues.moreStatus()
@@ -1313,6 +1329,23 @@ struct SettingsRootView: View {
                             ConfigScreens.open(section: section, router: router)
                         }
                         .accessibilityIdentifier("settings.config.\(section.id)")
+                    }
+                    if !model.twoColumn, !shownSections.contains(where: { $0.id == "advanced" }) {
+                        // [omni-role] Advanced is staff-only; Capabilities (skills, plugins, tools) stays for everyone.
+                        let issue = CapabilitiesIssues.moreStatus()
+                        NavRow(title: "Capabilities", systemImage: "square.grid.2x2", value: issue?.text, valueIsIssue: issue != nil) {
+                            router.push(CapabilitiesHubController(services: model.services, settingsPage: true))
+                        }
+                        .accessibilityValue(issue?.spoken ?? "")
+                        .accessibilityIdentifier("settings.capabilities")
+                    }
+                    if OmniEdition.allowsOtherWaysToConnect, !model.twoColumn {
+                        // [omni-role] Staff's fallback when Sign in with Omni can't be used: the address form, SSH and
+                        // the setup guides, in the Add Agent sheet. Clients have Sign in with Omni only.
+                        NavRow(title: OmniSignInCopy.otherWays, systemImage: "link") {
+                            AddGatewayFlow.present(from: router.presenter, services: model.services, otherWays: true)
+                        }
+                        .accessibilityIdentifier("settings.other-ways-to-connect")
                     }
                 } header: { HQSectionLabel {
                     Text(model.twoColumn ? "Behavior & Runtime" : "Omni Agent")

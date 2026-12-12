@@ -20,7 +20,8 @@ final class TranscriptEndToEndTests: XCTestCase {
     @MainActor func launch(_ account: FixtureAccount, args: [String] = [], covered: Bool = false) -> XCUIApplication {
         if !Self.signedInThisRun {
             let first = XCUIApplication()
-            first.launchArguments = ["-HQDebugResetAccounts", "YES"]
+            // [omni-role] The fixture is reached by address, staff's fallback (Other Ways to Connect); a client can't.
+            first.launchArguments = ["-HQDebugResetAccounts", "YES", "-omni.appRole", "staff"]
             first.launch()
             signIn(first, account)
             XCTAssertTrue(first.cells[Self.botRow].waitForExistence(timeout: 25), "signed in to the fixture")
@@ -34,8 +35,8 @@ final class TranscriptEndToEndTests: XCTestCase {
         // `-HQDebugDesktopLook` is saved, not just read for one launch: a test that asks for no look gets the iOS look,
         // so one run in the Desktop Look doesn't carry over into every test after it.
         let skin = args.contains("-HQDebugDesktopLook") || args.contains("-hqn.theme.desktopLook") ? [] : ["-HQDebugDesktopLook", "NO"]
-        app.launchArguments = ["-hq.voice.tip.talk", "YES", "-HQDebugOpenBot", "default", "-dispatch.notifications.asked", "YES"]
-            + look + skin + args
+        app.launchArguments = ["-hq.voice.tip.talk", "YES", "-HQDebugOpenBot", "default", "-dispatch.notifications.asked", "YES",
+                               "-omni.appRole", "staff"] + look + skin + args
         app.launch()
         let table = app.tables["chat.table"]
         // `covered`: the launch hook puts a sheet over the chat at once (the Safari view), so the chat is not looked for.

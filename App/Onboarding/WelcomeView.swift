@@ -95,9 +95,12 @@ struct WelcomeOtherWays: View {
     let go: (OnboardingStep) -> Void
 
     var body: some View {
-        Button { go(.start) } label: { Label(OnboardingCopy.Welcome.setUpOwn, systemImage: "wrench.and.screwdriver") }
-            .accessibilityIdentifier("onboarding.welcome.start")
-        Button { go(.connect) } label: { Label(OnboardingCopy.Welcome.useAddress, systemImage: "link") }
-            .accessibilityIdentifier("onboarding.welcome.address")
+        // [omni-role] Staff only: a client's one way in is Sign in with Omni (an empty menu doesn't open).
+        if OmniEdition.allowsOtherWaysToConnect {
+            Button { go(.start) } label: { Label(OnboardingCopy.Welcome.setUpOwn, systemImage: "wrench.and.screwdriver") }
+                .accessibilityIdentifier("onboarding.welcome.start")
+            Button { go(.connect) } label: { Label(OnboardingCopy.Welcome.useAddress, systemImage: "link") }
+                .accessibilityIdentifier("onboarding.welcome.address")
+        }
     }
 }

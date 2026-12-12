@@ -74,6 +74,7 @@ struct AboutView: View {
                 .accessibilityIdentifier("about.licenses")
             }
             let isOpenClaw = services.account?.isOpenClaw == true
+            if OmniEdition.allowsDiagnostics {   // [omni-role] Troubleshooting is staff-only
             Section {
                 NavRow(title: "Diagnostics") {
                     router.push("Diagnostics", DiagnosticsView(services: services, router: router))
@@ -147,6 +148,7 @@ struct AboutView: View {
                     Text(perfLog ? "\(base) Mark a Slow Moment flags this moment in the log." : base)
                 }
             } }
+            }   // [omni-role] allowsDiagnostics
         }.hqMacSettingsRowInsets() }
         .hqMacForm(settings: true)   // [mac] Stress test 2026-10-28 #8, #53: the readable width, one inset, small switches
         .hqGroupedPage()   // [desktoplook] the page follows the skin
