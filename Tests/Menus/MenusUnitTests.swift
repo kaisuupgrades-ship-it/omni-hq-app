@@ -799,6 +799,17 @@ struct ReplyQuoteTests {
         #expect(try #require(ChatMenus.replyQuote(message: message)).markdown == "> My earlier message:\n> Review option A.")
     }
 
+    @Test func replyPayloadPutsTheQuoteAboveYourWords() throws {
+        let message = ChatMessage(id: "a", role: .assistant, parts: [.text("Your flight lands at 6:28 PM.\nGate B12.")], timestamp: nil)
+        let quote = try #require(ChatMenus.replyQuote(message: message))
+        #expect(ChatMenus.replyPayload(quote: quote.markdown, text: "Book the car for 7.")
+                == "> Your flight lands at 6:28 PM.\n> Gate B12.\n\nBook the car for 7.")
+        #expect(ChatMenus.replyPayload(quote: quote.markdown, text: "  ") == quote.markdown)
+        let own = ChatMessage(id: "u", role: .user, parts: [.text("Book a table")], timestamp: nil)
+        #expect(ChatMenus.replyPayload(quote: try #require(ChatMenus.replyQuote(message: own)).markdown, text: "for four")
+                == "> My earlier message:\n> Book a table\n\nfor four")
+    }
+
     @Test func noWordsNoQuote() {
         #expect(ChatMenus.replyQuote(" \n\n ") == nil)
     }

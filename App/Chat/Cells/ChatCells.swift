@@ -821,7 +821,13 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         peekTimeLabel.isAccessibilityElement = false
         peekTimeLabel.textAlignment = .right
         peekTimeLabel.alpha = 0
+        #if targetEnvironment(macCatalyst)
         contentView.addSubview(peekTimeLabel)
+        #else
+        // iMessage-style: the row's content slides left and uncovers the time at the cell's trailing edge, so the rail
+        // lives in the cell (which stays put), not the sliding contentView.
+        addSubview(peekTimeLabel)
+        #endif
         showMore.addTarget(self, action: #selector(showMoreTapped), for: .touchUpInside)
         showMore.isHidden = true
         showMore.isAccessibilityElement = false   // the bubble offers it as a custom action
@@ -930,7 +936,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
             configureMemo(b, row: row, speaker: spec.speaker)
             return
         }
-        messageTime = (!spec.streaming && b.timeText == nil) ? spec.time.map(ChatRowBuilder.clock) : nil
+        messageTime = (!spec.streaming && b.timeText == nil) ? (spec.time ?? spec.peekTime).map { TimestampPeek.label($0) } : nil
         if messageTime != nil {
             peekTimeLabel.isHidden = false
             peekTimeFontSize = style.time.pointSize
@@ -969,7 +975,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         // when an accessibility client or test asks, not on every scroll dequeue or streaming frame.
         bubble.spoken = { [weak self] in self?.spokenLabel() }
         let pending = spec.pending
-        let valueDate = spec.time ?? spec.spokenTime
+        let valueDate = spec.time ?? spec.spokenTime ?? spec.peekTime
         let fallbackTimeText = b.timeText
         let valueBuilder: () -> String? = {
             pending ? "Sending" : valueDate.map(Self.spokenWhen) ?? fallbackTimeText
@@ -1378,20 +1384,20 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
     private var replyIcon: UIView?
     /// Past the threshold: letting go begins the reply (the haptic marks each crossing).
     private var replyArmed = false
-    private static let replyThreshold: CGFloat = 72
+    private static let replyThreshold: CGFloat = ReplySwipe.threshold
     private static let replyIconSide: CGFloat = MacIdiom.pt(34)
 
     /// The row slid `dx` (≥ 0) inward, finger for finger. It shifts the contentView's bounds, not its transform:
     /// the cell re-lays out its contentView's frame on every pass, which wipes out a translation in the transform.
     private func setReplyOffset(_ dx: CGFloat) {
-        slideLeft = -dx * ReplySwipe.direction(mine: mine)
+        slideLeft = -dx
         guard let icon = replyIcon else { return }
         // Grows and slides in from the edge as the pull nears the threshold, then pops and fills once armed.
         let progress = min(1, dx / Self.replyThreshold)
         let scale = replyArmed ? 1.12 : 0.5 + 0.5 * progress
         icon.alpha = progress
         icon.transform = CGAffineTransform(scaleX: scale, y: -scale)
-            .translatedBy(x: -ReplySwipe.direction(mine: mine) * (1 - progress) * 24, y: 0)
+            .translatedBy(x: -(1 - progress) * 24, y: 0)
     }
 
     private func setReplyArmedLook(_ armed: Bool) {
@@ -1431,7 +1437,8 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         icon.transform = .identity
         let frame = bubble.convert(bubble.bounds, to: self)
         let y = min(max(fingerY, frame.minY + side / 2), frame.maxY - side / 2)
-        let x = mine ? bounds.width - max(safeAreaInsets.right, 0) - 20 - side : max(safeAreaInsets.left, 0) + 20
+        // Every bubble is pulled right (iMessage), so the arrow is uncovered at the leading edge for both authors.
+        let x = max(safeAreaInsets.left, 0) + 20
         icon.frame = CGRect(x: x, y: y - side / 2, width: side, height: side)
         replyArmed = false
         setReplyOffset(0)
@@ -1441,7 +1448,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
     /// [glass-phone] Screenshots: the row held `pull` points inward as a finger would hold it (armed past 72 pt).
     func debugHoldReplySwipe(pull: CGFloat) {
         placeReplyIcon(fingerY: bubble.convert(CGPoint(x: 0, y: bubble.bounds.midY), to: self).y)
-        replyArmed = pull >= Self.replyThreshold
+        replyArmed = ReplySwipe.isArmed(pull: pull)
         setReplyArmedLook(replyArmed)
         setReplyOffset(pull)
     }
@@ -1454,12 +1461,12 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
             placeReplyIcon(fingerY: gr.location(in: self).y)
         case .changed:
             // The whole row follows the thumb, all the way off the screen if it's pulled that far.
-            let pull = ReplySwipe.pull(mine: mine, translationX: gr.translation(in: self).x, width: bounds.width)
-            let armed = pull >= Self.replyThreshold
+            let pull = ReplySwipe.pull(translationX: gr.translation(in: self).x, width: bounds.width)
+            let armed = ReplySwipe.isArmed(pull: pull)
             if armed != replyArmed {
                 replyArmed = armed
                 setReplyArmedLook(armed)
-                if armed { Haptics.play(.medium) }
+                if armed { Haptics.play(.light) }
                 if !HQMotion.reduced {
                     UIView.animate(withDuration: HQMotion.pane, delay: 0, usingSpringWithDamping: 0.55, initialSpringVelocity: 0,
                                    options: [.allowUserInteraction, .beginFromCurrentState]) { self.setReplyOffset(pull) }
@@ -1476,7 +1483,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         }
     }
 
-    /// The enclosing navigation controller (for yielding right-swipes on bot bubbles to its Back swipe).
+    /// The enclosing navigation controller (for yielding right-swipes to its Back swipe).
     private var owningNavigationController: UINavigationController? {
         var responder: UIResponder? = next
         while let current = responder {
@@ -1489,7 +1496,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
 
     /// Inward on the bubble only: blank transcript space keeps timestamp peek, vertical drags keep scrolling.
     fileprivate func replyShouldBegin() -> Bool {
-        if !mine, let pop = owningNavigationController?.interactivePopGestureRecognizer,
+        if let pop = owningNavigationController?.interactivePopGestureRecognizer,
            pop.state == .began || pop.state == .changed {
             return false
         }
@@ -1501,16 +1508,16 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
 
     /// Timestamp peek uses the same eligibility and hit region so the recognizers cannot claim the same drag.
     func claimsReplySwipe(at point: CGPoint, velocity: CGPoint) -> Bool {
-        ReplySwipe.canBegin(mine: mine, velocity: velocity,
+        ReplySwipe.canBegin(velocity: velocity,
                             insideBubble: bubble.bounds.contains(convert(point, to: bubble)),
                             canReply: delegate?.chatCellCanReply(rowId: rowId) == true,
                             windowX: convert(point, to: window).x,
                             safeLeading: window?.safeAreaInsets.left ?? 0)
     }
 
-    /// A code block or table that scrolls sideways keeps its own drag; the leading 72 pt strip belongs to Back swipe.
+    /// A code block or table that scrolls sideways keeps its own drag; the leading edge strip belongs to Back swipe.
     fileprivate func replyShouldReceive(_ touch: UITouch) -> Bool {
-        if !mine, let window, touch.location(in: window).x <= window.safeAreaInsets.left + ReplySwipe.backSwipeDeadZone {
+        if let window, touch.location(in: window).x <= window.safeAreaInsets.left + ReplySwipe.backSwipeDeadZone {
             return false
         }
         guard bubble.bounds.contains(touch.location(in: bubble)) else { return false }
@@ -1523,9 +1530,8 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         return true
     }
 
-    /// Yields right-swipes on bot bubbles to navigation's edge Back swipe so edge-back never accidentally quotes.
+    /// Yields right-swipes to navigation's edge Back swipe so edge-back never accidentally quotes.
     fileprivate func replyShouldRequireFailure(of other: UIGestureRecognizer) -> Bool {
-        guard !mine else { return false }
         if other is UIScreenEdgePanGestureRecognizer { return true }
         if let nav = owningNavigationController, other === nav.interactivePopGestureRecognizer { return true }
         return false
@@ -1594,30 +1600,61 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
     }
 }
 
-/// Shared routing for reply and timestamp gestures: pull a bubble toward the centre to quote it.
-enum ReplySwipe {
-    /// Leading strip reserved for iOS's interactive Back swipe before a right-swipe on a bot bubble can claim Reply.
-    static let backSwipeDeadZone: CGFloat = 72
-    /// Minimum left-edge margin for own-bubble swipes (which move right-to-left).
-    static let ownBubbleEdgeMargin: CGFloat = 24
+/// Shared routing for reply and timestamp gestures (iMessage): a RIGHT drag on any message bubble quotes it; a LEFT
+/// drag anywhere on the transcript slides the list left and reveals each message's time at the trailing edge.
+nonisolated enum ReplySwipe {
+    /// Leading strip reserved for iOS's interactive Back swipe: a right drag starting this close to the left screen edge
+    /// is never a reply.
+    static let backSwipeDeadZone: CGFloat = 24
+    /// How far the bubble must be pulled before letting go starts a reply (a light haptic marks the crossing).
+    static let threshold: CGFloat = 64
+    /// A horizontal drag must be this much more horizontal than vertical, so scrolling keeps every diagonal flick.
+    static let horizontalBias: CGFloat = 1.5
 
-    static func direction(mine: Bool) -> CGFloat { mine ? -1 : 1 }
-
-    static func pull(mine: Bool, translationX: CGFloat, width: CGFloat) -> CGFloat {
-        min(max(0, translationX * direction(mine: mine)), width)
+    /// How far the row follows the finger: rightward only, never past the row.
+    static func pull(translationX: CGFloat, width: CGFloat) -> CGFloat {
+        min(max(0, translationX), max(0, width))
     }
 
-    static func canBegin(mine: Bool, velocity: CGPoint, insideBubble: Bool, canReply: Bool,
+    static func isArmed(pull: CGFloat) -> Bool { pull >= threshold }
+
+    /// A right drag that starts on a quotable bubble, clear of the Back-swipe edge, and is clearly horizontal.
+    static func canBegin(velocity: CGPoint, insideBubble: Bool, canReply: Bool,
                          windowX: CGFloat, safeLeading: CGFloat = 0) -> Bool {
-        // The left screen edge belongs to navigation's interactive Back gesture (72 pt dead zone for bot bubbles).
-        let edgeMargin = mine ? ownBubbleEdgeMargin : backSwipeDeadZone
-        return insideBubble && canReply && windowX > safeLeading + edgeMargin
-            && velocity.x * direction(mine: mine) > 0
-            && abs(velocity.x) > abs(velocity.y) * 1.5
+        insideBubble && canReply && windowX > safeLeading + backSwipeDeadZone
+            && velocity.x > 0
+            && abs(velocity.x) > abs(velocity.y) * horizontalBias
     }
 
-    static func canPeek(velocity: CGPoint, claimsReply: Bool) -> Bool {
-        !claimsReply && velocity.x < -40 && abs(velocity.x) > abs(velocity.y) * 1.6
+    /// A clearly horizontal LEFT drag reveals the timestamps (directions never overlap with Reply).
+    static func canPeek(velocity: CGPoint) -> Bool {
+        velocity.x < -40 && abs(velocity.x) > abs(velocity.y) * horizontalBias
+    }
+}
+
+/// The swipe-left timestamp reveal: how far the list slides and what each message's time reads.
+nonisolated enum TimestampPeek {
+    /// Bounds on the rail (the distance the list slides) whatever the times' widths.
+    static let minRail: CGFloat = 44
+    static let maxRail: CGFloat = 150
+    /// Space between the time and the screen edge, and between the time and the slid content.
+    static let gap: CGFloat = 12
+
+    /// The shared slide distance for the visible rows: the widest visible time plus gaps, clamped.
+    static func rail(widestLabel: CGFloat) -> CGFloat {
+        min(maxRail, max(minRail, ceil(widestLabel) + gap * 2))
+    }
+
+    /// 0...1 progress for a drag of `translationX` (negative = left) against a rail of `rail` points.
+    static func progress(translationX: CGFloat, rail: CGFloat) -> CGFloat {
+        guard rail > 0 else { return 0 }
+        return min(1, max(0, -translationX) / rail)
+    }
+
+    /// "6:28 PM" for today; "Yesterday 6:28 PM" / "Sep 26 6:28 PM" otherwise, so an older message's day is clear even
+    /// when its centered day separator has scrolled away.
+    static func label(_ date: Date, now: Date = Date(), calendar: Calendar = .autoupdatingCurrent) -> String {
+        calendar.isDate(date, inSameDayAs: now) ? ChatRowBuilder.clock(date) : ChatRowBuilder.dayLabel(date, now: now)
     }
 }
 
@@ -1784,26 +1821,44 @@ extension ChatBubbleCell {
         peekTimeLabel.textAlignment = mine ? .right : .left
         peekTimeLabel.frame = CGRect(x: x.rounded(), y: y, width: w, height: h)
         #else
-        let railTrailing = max(12, ChatMetrics.sideInset - 2)
-        let hiddenX = contentView.bounds.width + 6
-        let shownX = contentView.bounds.width - railTrailing - w
+        // In the cell's own space (the label is not in the sliding contentView): it rides in from just past the
+        // trailing edge with the content, and rests `gap` in from the edge, level with the bubble's last line.
+        let yInCell = contentView.convert(CGPoint(x: 0, y: y), to: self).y
+        let railTrailing = max(TimestampPeek.gap, safeAreaInsets.right + TimestampPeek.gap)
+        let hiddenX = bounds.width + 6
+        let shownX = bounds.width - railTrailing - w
         let x = hiddenX + (shownX - hiddenX) * peekProgress
         peekTimeLabel.textAlignment = .right
-        peekTimeLabel.frame = CGRect(x: x.rounded(), y: y, width: w, height: h)
+        peekTimeLabel.frame = CGRect(x: x.rounded(), y: yInCell.rounded(), width: w, height: h)
         #endif
     }
 
+    /// The width this row's time needs on the rail (0 when it has none).
+    var timestampPeekWidth: CGFloat {
+        guard !peekTimeLabel.isHidden, messageTime != nil else { return 0 }
+        ensurePeekTimeReady()
+        return ceil(peekTimeLabel.sizeThatFits(CGSize(width: TimestampPeek.maxRail, height: 40)).width)
+    }
+
+    /// The row's time, as the swipe-left reveal shows it (tests and VoiceOver checks).
+    var timestampPeekText: String? { messageTime }
+
     /// iOS swipe-to-peek timestamp rail (`--sand-ts-peek`): `0` = hidden at rest, `1` = fully revealed on the right.
-    func setTimestampPeek(_ progress: CGFloat, animated: Bool = false) {
+    /// The row's whole content slides `rail × progress` left (the list moves as one, as in Messages); the time rides in
+    /// at the trailing edge. A reply swipe in flight keeps its own slide.
+    func setTimestampPeek(_ progress: CGFloat, rail: CGFloat? = nil, animated: Bool = false) {
         let clamped = max(0, min(1, progress))
         guard abs(clamped - peekProgress) > 0.001 || animated else { return }
         peekProgress = clamped
         if clamped > 0.001 { ensurePeekTimeReady() }
+        let shift = rail ?? TimestampPeek.rail(widestLabel: timestampPeekWidth)
         let apply = {
-            let maxShift = self.peekTimeLabel.isHidden ? 0 : (ceil(self.peekTimeLabel.sizeThatFits(CGSize(width: 80, height: 24)).width) + 12)
-            let shift = self.mine ? -maxShift * clamped : 0
-            self.bubble.frame = self.baseBubbleFrame.offsetBy(dx: shift, dy: 0)
+            #if targetEnvironment(macCatalyst)
             self.layoutPeekTime()
+            #else
+            self.slideLeft = shift * clamped
+            self.layoutPeekTime()
+            #endif
             self.peekTimeLabel.alpha = self.peekTimeLabel.isHidden ? 0 : clamped
         }
         if animated {

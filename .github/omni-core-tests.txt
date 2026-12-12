@@ -19,3 +19,5 @@ OmniSignInTests
 OnboardingModelTests
 OnboardingFlowTests
 BrandCopyTests
+ReplySwipeTests
+ReplyQuoteTests
