@@ -15,7 +15,9 @@ import importlib.util, io, json, math, os, pathlib, socket, threading, time
 from typing import Optional
 from urllib.parse import urlparse, parse_qs
 
-REF = pathlib.Path('/Users/me/Projects/hermes-hq-native-ref238/scripts')
+# The base gateways: HQN_REF/scripts when set (upstream's reference checkout), else the copies in windows/ci/fixtures.
+_HERE = pathlib.Path(__file__).resolve().parent
+REF = (pathlib.Path(os.environ['HQN_REF']) / 'scripts') if os.environ.get('HQN_REF') else _HERE.parent.parent / 'windows' / 'ci' / 'fixtures'
 _spec = importlib.util.spec_from_file_location('hqn_activity_perf', REF / 'performance-fixture-gateway.py')
 perf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(perf)

@@ -1496,8 +1496,9 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
 
     /// Inward on the bubble only: blank transcript space keeps timestamp peek, vertical drags keep scrolling.
     fileprivate func replyShouldBegin() -> Bool {
-        if let pop = owningNavigationController?.interactivePopGestureRecognizer,
-           pop.state == .began || pop.state == .changed {
+        if let nav = owningNavigationController,
+           [nav.interactivePopGestureRecognizer, nav.interactiveContentPopGestureRecognizer]
+            .contains(where: { $0?.state == .began || $0?.state == .changed }) {
             return false
         }
         let location = replyPan.location(in: self)
@@ -1530,12 +1531,28 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
         return true
     }
 
-    /// Yields right-swipes to navigation's edge Back swipe so edge-back never accidentally quotes.
+    /// Yields right-swipes to other screen-edge pans (the chat-list drawer's right edge). It does NOT wait for the
+    /// navigation's Back swipes: the leading `backSwipeDeadZone` strip never reaches this pan (`replyShouldReceive`),
+    /// so edge Back still works, and waiting on them would make a cycle with `replyMustFailBefore`.
     fileprivate func replyShouldRequireFailure(of other: UIGestureRecognizer) -> Bool {
-        if other is UIScreenEdgePanGestureRecognizer { return true }
-        if let nav = owningNavigationController, other === nav.interactivePopGestureRecognizer { return true }
-        return false
+        if let nav = owningNavigationController,
+           other === nav.interactivePopGestureRecognizer || other === nav.interactiveContentPopGestureRecognizer {
+            return false
+        }
+        return other is UIScreenEdgePanGestureRecognizer
     }
+
+    /// iOS 26's full-screen Back swipe (`interactiveContentPopGestureRecognizer`) starts from anywhere in the content,
+    /// so a right drag on a message popped the chat back to the agent list instead of quoting it (build 116). It must
+    /// wait for this pan to fail: a right drag on a quotable bubble replies, a right drag anywhere else still goes Back
+    /// (this pan never receives those touches, so it fails at once).
+    fileprivate func replyMustFailBefore(_ other: UIGestureRecognizer) -> Bool {
+        guard let nav = owningNavigationController else { return false }
+        return other === nav.interactiveContentPopGestureRecognizer
+    }
+
+    /// Tests: the reply pan and its delegate, to check the gesture dependencies above.
+    var replyPanGesture: UIPanGestureRecognizer { replyPan }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
         // [transcript] A link or a link chip under the finger gets the link's own menu; anywhere else, the message's.
@@ -1724,6 +1741,10 @@ private final class ReplySwipeGate: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(_ gr: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
         cell?.replyShouldRequireFailure(of: other) ?? false
     }
+
+    func gestureRecognizer(_ gr: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        cell?.replyMustFailBefore(other) ?? false
+    }
 }
 
 #if targetEnvironment(macCatalyst)
@@ -1823,13 +1844,19 @@ extension ChatBubbleCell {
         #else
         // In the cell's own space (the label is not in the sliding contentView): it rides in from just past the
         // trailing edge with the content, and rests `gap` in from the edge, level with the bubble's last line.
-        let yInCell = contentView.convert(CGPoint(x: 0, y: y), to: self).y
+        // The transcript table is flipped upside down (newest at the bottom) and only the contentView is flipped
+        // back, so a label hung on the cell itself needs the same counter-flip or it reads upside down (build 116).
+        // Convert the whole rect, not its top point: under the flip the label's top in content space is its bottom here.
+        let inCell = contentView.convert(CGRect(x: 0, y: y, width: w, height: h), to: self)
         let railTrailing = max(TimestampPeek.gap, safeAreaInsets.right + TimestampPeek.gap)
         let hiddenX = bounds.width + 6
         let shownX = bounds.width - railTrailing - w
         let x = hiddenX + (shownX - hiddenX) * peekProgress
         peekTimeLabel.textAlignment = .right
-        peekTimeLabel.frame = CGRect(x: x.rounded(), y: yInCell.rounded(), width: w, height: h)
+        if peekTimeLabel.transform != contentView.transform { peekTimeLabel.transform = contentView.transform }
+        // A transformed view is placed by bounds + center (its frame is undefined under a transform).
+        peekTimeLabel.bounds = CGRect(x: 0, y: 0, width: w, height: h)
+        peekTimeLabel.center = CGPoint(x: (x.rounded() + w / 2), y: inCell.midY.rounded())
         #endif
     }
 

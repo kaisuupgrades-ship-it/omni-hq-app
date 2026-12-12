@@ -51,7 +51,10 @@ final class TranscriptEndToEndTests: XCTestCase {
 
     @MainActor func signIn(_ app: XCUIApplication, _ account: FixtureAccount) {
         let address = app.textFields["sign-in-address"]
-        XCTAssertTrue(address.waitForExistence(timeout: 20))
+        // [omni-sign-in] Omni's form leads with Sign in with Omni; the address form is under Other Ways to Connect.
+        let otherWays = app.buttons["sign-in-other-ways"]
+        if !address.waitForExistence(timeout: 8), otherWays.waitForExistence(timeout: 12) { otherWays.tap() }
+        XCTAssertTrue(address.waitForExistence(timeout: 20), "the address form shows")
         address.tap()
         if let current = address.value as? String, !current.isEmpty, current != "my-mac.tail1234.ts.net" {
             address.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
@@ -806,5 +809,34 @@ final class TranscriptEndToEndTests: XCTestCase {
         XCTAssertTrue(labelled(app, containing: "Half of an answer").exists, "the words that arrived stay")
         XCTAssertTrue(app.textViews["composer.text"].isHittable, "the composer still takes words")
         _ = try? account.control("/__fixture/finish", ["profile": "default", "text": "Done."])
+    }
+
+    // MARK: T21 iMessage gestures (Jon's iPhone, build 116)
+
+    /// A right swipe on a message quotes it and stays in the chat: iOS 26's full-screen Back swipe used to win and pop
+    /// to the agent list. A left swipe on the transcript reveals each message's time, upright (they read upside down).
+    @MainActor func testT21_ChatGestures() throws {
+        let account = try FixtureAccount.load()
+        try preset(account, "text")
+        let app = launch(account, args: ["-HQDebugTimestampPeekHold", "8"])
+        let table = app.tables["chat.table"]
+        let reply = labelled(app, containing: "Install it for")
+        XCTAssertTrue(reply.waitForExistence(timeout: 10), "the agent's message shows")
+        // Left swipe on the transcript: every row slides left and the times show at the right edge (held 8 s by
+        // -HQDebugTimestampPeekHold so the screenshot catches them).
+        table.swipeLeft(velocity: .default)
+        sleep(1)
+        XCTAssertTrue(table.exists, "a left swipe stays in the chat")
+        shot("swipe-times")
+        sleep(9)
+        // Right swipe that starts on the message, well clear of the left screen edge, pulled past the 64 pt threshold.
+        let start = reply.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 160, dy: 0)),
+                    withVelocity: .default, thenHoldForDuration: 0.1)
+        sleep(2)
+        shot("swipe-reply")   // before the checks, so a failure still leaves the picture
+        XCTAssertTrue(table.exists, "still in the chat after a right swipe on a message")   // (the reply raises the keys over it)
+        XCTAssertFalse(app.cells[Self.botRow].isHittable, "not back on the agent list")
+        XCTAssertTrue(labelled(app, containing: "Replying to").waitForExistence(timeout: 5), "the swipe started a reply")
     }
 }

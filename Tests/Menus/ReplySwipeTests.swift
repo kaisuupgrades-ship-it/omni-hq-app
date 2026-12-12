@@ -89,6 +89,23 @@ struct ReplySwipeTests {
         }
     }
 
+    /// Build 116 on a phone: the times read upside down. The transcript table is flipped (newest at the bottom) and
+    /// each cell's contentView is flipped back; the time hangs on the cell itself, so it needs the same counter-flip.
+    @MainActor @Test func revealedTimeIsUprightAndLevelWithItsMessage() throws {
+        for mine in [false, true] {
+            let cell = try makeCell(mine: mine)
+            let label = try #require(cell.subviews.compactMap { $0 as? UILabel }.first)
+            cell.setTimestampPeek(1, rail: 80)
+            #expect(cell.contentView.transform == CGAffineTransform(scaleX: 1, y: -1), "cells are flipped back in the inverted table")
+            #expect(label.transform == cell.contentView.transform, "the time gets the same counter-flip as the message")
+            let bubble = try #require(cell.contentView.subviews.first)
+            let bubbleInCell = bubble.convert(bubble.bounds, to: cell)
+            #expect(label.frame.minY >= bubbleInCell.minY - 1, "level with its own message, not the next one")
+            #expect(label.frame.maxY <= bubbleInCell.maxY + 1)
+            #expect(label.frame.width > 0 && label.frame.height > 0)
+        }
+    }
+
     @MainActor @Test func replyFeedbackSlidesRightAndUncoversTheLeadingEdge() throws {
         for mine in [false, true] {
             let cell = try makeCell(mine: mine)
@@ -149,12 +166,39 @@ struct ReplySwipeTests {
         #expect(ReplySwipe.canBegin(velocity: CGPoint(x: 200, y: 0), insideBubble: true, canReply: true, windowX: 65, safeLeading: 40))
     }
 
-    @MainActor @Test func replyPanRequiresEdgeBackSwipeToFailForBothAuthors() throws {
-        let edgePop = UIScreenEdgePanGestureRecognizer()
+    @MainActor @Test func replyPanWaitsForOtherScreenEdgePansForBothAuthors() throws {
+        let edgePan = UIScreenEdgePanGestureRecognizer()   // e.g. the chat-list drawer's right edge
         for mine in [false, true] {
             let cell = try makeCell(mine: mine)
-            let pan = try #require(cell.contentView.gestureRecognizers?.compactMap { $0 as? UIPanGestureRecognizer }.first)
-            #expect(pan.delegate?.gestureRecognizer?(pan, shouldRequireFailureOf: edgePop) == true)
+            let pan = cell.replyPanGesture
+            #expect(cell.contentView.gestureRecognizers?.contains { $0 === pan } == true)
+            #expect(pan.delegate?.gestureRecognizer?(pan, shouldRequireFailureOf: edgePan) == true)
+        }
+    }
+
+    /// Build 116 on a phone: a right swipe on a message went Back to the agent list. iOS 26's full-screen Back swipe
+    /// (`interactiveContentPopGestureRecognizer`) must wait for the reply pan to fail; the edge Back swipe keeps the
+    /// leading strip (the reply pan never gets those touches), and the reply pan waits on neither (no cycle).
+    @MainActor @Test func contentBackSwipeWaitsForTheReplyPan() throws {
+        for mine in [false, true] {
+            let screen = UIViewController()
+            let nav = UINavigationController(rootViewController: UIViewController())
+            nav.pushViewController(screen, animated: false)
+            nav.loadViewIfNeeded()
+            screen.loadViewIfNeeded()
+            let cell = try makeCell(mine: mine)
+            screen.view.addSubview(cell)
+            let pan = cell.replyPanGesture
+            let gate = try #require(pan.delegate)
+            let contentPop = try #require(nav.interactiveContentPopGestureRecognizer)
+            #expect(gate.gestureRecognizer?(pan, shouldBeRequiredToFailBy: contentPop) == true,
+                    "the full-screen Back swipe waits for Reply on a message")
+            #expect(gate.gestureRecognizer?(pan, shouldRequireFailureOf: contentPop) != true)
+            if let edgePop = nav.interactivePopGestureRecognizer {
+                #expect(gate.gestureRecognizer?(pan, shouldRequireFailureOf: edgePop) != true)
+                #expect(gate.gestureRecognizer?(pan, shouldBeRequiredToFailBy: edgePop) != true)
+            }
+            #expect(gate.gestureRecognizer?(pan, shouldBeRequiredToFailBy: UIPanGestureRecognizer()) != true)
         }
     }
 }

@@ -7530,8 +7530,22 @@ extension ChatViewController: TalkPillAnchoring {
             let back = {
                 for cell in cells where !(cell is ChatBubbleCell) { cell.slideLeft = 0 }
             }
-            for cell in bubbles { cell.setTimestampPeek(0, rail: rail, animated: true) }
-            HQMotion.ease(HQMotion.pane, snap: true, changes: back)   // Reduce Motion: settles at once
+            let settle = {
+                for cell in bubbles { cell.setTimestampPeek(0, rail: rail, animated: true) }
+                HQMotion.ease(HQMotion.pane, snap: true, changes: back)   // Reduce Motion: settles at once
+            }
+            #if DEBUG
+            // UI tests (`-HQDebugTimestampPeekHold <s>`): the revealed times rest that long so a screenshot can catch them.
+            let hold = UserDefaults.standard.double(forKey: "HQDebugTimestampPeekHold")
+            if hold > 0 {
+                for cell in cells {
+                    if let bubble = cell as? ChatBubbleCell { bubble.setTimestampPeek(1, rail: rail) } else { cell.slideLeft = rail }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + hold) { settle() }
+                return
+            }
+            #endif
+            settle()
         default:
             break
         }
