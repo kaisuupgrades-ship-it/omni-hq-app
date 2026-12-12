@@ -369,13 +369,13 @@ struct SkillRow: View {
                     if DeviceWord.isMac {
                         // [mac] Stress test 2026-10-28 #59, round 2: one subtitle line (category and use, then what it
                         // does), not three lines in two sizes; the whole description is the row's tooltip.
-                        Text([caption, skill.description].filter { !$0.isEmpty }.joined(separator: " · "))
+                        Text([caption, BrandText.scrub(skill.description)].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                             .help(skill.description)
                     } else {
                     if !skill.description.isEmpty {
-                        Text(skill.description).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
+                        Text(BrandText.scrub(skill.description)).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : Density.compact ? 1 : 2)   // [ui-sizing] Compact: one line
                     }
                     Text(caption).font(Font.hq(.caption)).foregroundStyle(Color.hqLabel2)
@@ -419,7 +419,7 @@ struct OfficialSkillRow: View {
                     }
                 } else {
                 if !skill.description.isEmpty {
-                    Text(skill.description).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
+                    Text(BrandText.scrub(skill.description)).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : Density.compact ? 1 : 2)   // [ui-sizing] Compact: one line
                 }
                 if let category = skill.category { Text(DisplayName.title(category)).font(Font.hq(.caption)).foregroundStyle(Color.hqLabel2) }
