@@ -46,7 +46,8 @@ import UIKit
             ServerIssues.shared.use(account: account.id)
             if client.capabilities.contains(.composio) {
                 ServerIssueSweep.shared.start(model: model, store: store)
-                ComposioReconciler.shared.start(model: model)   // [capabilities] 3x §10.7: "All Bots" covers bots made later
+                // [capabilities] 3x §10.7: "All Bots" covers bots made later. [omni-connect] Not in Omni's client edition: no key here.
+                if !OmniConnectApps.isOn { ComposioReconciler.shared.start(model: model) }
             }
             let config = GatewayConfigStore(api: GatewaySettingsAPI(client: client), readOnly: model.readOnlyGateway)
             let accountId = account.id

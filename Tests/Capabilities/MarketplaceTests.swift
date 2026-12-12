@@ -238,8 +238,12 @@ private extension MarketplaceItem {
     }
 
     @Test func composioRowNamesTheKey() {
-        #expect(ComposioSection.title(keySaved: false) == "Use Your Composio API Key")
-        #expect(ComposioSection.title(keySaved: true) == "Your Composio Apps")
+        if OmniConnectApps.isOn {   // [omni-connect] Omni's client edition: no key to save
+            #expect(ComposioSection.title(keySaved: false) == "Connect More Apps")
+        } else {
+            #expect(ComposioSection.title(keySaved: false) == "Use Your Composio API Key")
+            #expect(ComposioSection.title(keySaved: true) == "Your Composio Apps")
+        }
         #expect(ComposioSection.detail(keySaved: false) == "Not here? Composio has hundreds more apps")
         #expect(ComposioSection.detail(keySaved: true) == "Not here? Look in your Composio apps")
         #expect(ConnectAppsSetupView.blurb.hasPrefix("All it takes is your Composio API key."))
@@ -258,9 +262,9 @@ private extension MarketplaceItem {
         #expect(UIImage(systemName: ComposioRow.symbol) != nil)
         #expect(TabChoice(key: "page.composio") == .page(ComposioRow.id))
         #expect(TabChoice.pageIDs.firstIndex(of: ComposioRow.id) == 20)   // new pages go after it: its tag stays
-        #expect(TabOrderPage.fallback(ComposioRow.id).title == "Composio")
+        #expect(TabOrderPage.fallback(ComposioRow.id).title == (OmniConnectApps.isOn ? "Connect Apps" : "Composio"))
         #expect(MoreSearch.pageKeywords[ComposioRow.id]?.contains("gmail") == true)
-        #expect(SettingsSearch.rootPages.contains { $0.id == "page:composio" && $0.label == "Composio" })
+        #expect(SettingsSearch.rootPages.contains { $0.id == "page:composio" && $0.label == ComposioRow.title })
         // The Mac has no More: its row is on Capabilities, where Connectors is. The iPhone's is in More, not there too.
         #expect(CapabilitiesHubView.showsComposio == DeviceWord.isMac)
     }

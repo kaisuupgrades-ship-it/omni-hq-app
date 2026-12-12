@@ -7,7 +7,10 @@ import UIKit
 @MainActor enum ConnectAppsScreens {
     /// More › Composio pushes this on More's own stack (DECISION: a pushed page instead of a second sheet over the
     /// tab, so the sign-in sheet and the chat hand-off have one presenter; the content is the spec's).
-    static func makeRoot(services: any AppServices) -> UIViewController { ConnectAppsController(services: services) }
+    /// [omni-connect] Omni's client edition: the agent's apps through Sign in with Omni (no key on this iPhone).
+    static func makeRoot(services: any AppServices) -> UIViewController {
+        OmniConnectApps.isOn ? OmniConnectAppsScreens.makeRoot(services: services) : ConnectAppsController(services: services)
+    }
 }
 
 final class ConnectAppsController: UIHostingController<HQScaledRoot<ConnectAppsRootView>> {
