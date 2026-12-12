@@ -6,6 +6,7 @@
 #   runs TranscriptEndToEndTests in light and then dark appearance (HQN_TRANSCRIPT_APPEARANCES="light" for one),
 #   writes screenshots to build/shots/transcript-<name>-<appearance>.png and stops only the fixture it started.
 #   HQN_TRANSCRIPT_ONLY="testT1_CronDeliveries,…" runs only those tests. HQN_DD: derived data (default build/dd).
+#   HQN_XCODEBUILD_ARGS: extra build settings for xcodebuild (CI passes its ad hoc simulator signing and edition).
 set -e
 cd "$(dirname "$0")/.."
 SIM=$1; PORT=$2
@@ -38,7 +39,7 @@ for appearance in ${=HQN_TRANSCRIPT_APPEARANCES:-light dark}; do
   xcrun simctl ui $SIM appearance $appearance >/dev/null 2>&1 || true
   TEST_RUNNER_HQN_UI_CREDENTIALS=$PWD/$FIX/transcript.json TEST_RUNNER_HQN_SHOTS_DIR=$SHOTS TEST_RUNNER_HQN_SHOTS_SUFFIX=$appearance \
     xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNativeUI \
-    -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath $DD test -quiet $ONLY \
+    -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath $DD ${=HQN_XCODEBUILD_ARGS} test -quiet $ONLY \
     > build/last-e2e-transcript-$appearance.log 2>&1 && STATUS=0 || STATUS=$?
   RESULT=$(ls -td $DD/Logs/Test/Test-HermesHQNativeUI-*.xcresult | head -1)
   python3 scripts/e2e-summary.py "$RESULT" || grep -E "error:|failed" build/last-e2e-transcript-$appearance.log | tail -20

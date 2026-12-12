@@ -104,6 +104,21 @@ jobs:
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -destination "platform=iOS Simulator,id=$SIM" \
             -derivedDataPath build/dd $SIM_SIGNING OMNI_EDITION=$OMNI_EDITION "${ONLY[@]}" "${SKIPS[@]}" \
             -resultBundlePath build/tests.xcresult test-without-building -quiet 2>&1 | grep -v '^note:' | tail -400
+      - name: Chat gestures on the simulator (UI test against the transcript fixture)
+        # Right swipe on a message must quote it and stay in the chat (iOS 26's full-screen Back swipe popped it);
+        # left swipe reveals the times (screenshot in the chat-gesture-screenshots artifact).
+        run: |
+          mkdir -p build/shots
+          HQN_SKIP_XCODEGEN=1 HQN_DD=build/dd HQN_TRANSCRIPT_ONLY=testT21_ChatGestures HQN_TRANSCRIPT_APPEARANCES=light \
+            HQN_UI_SHOTS=$PWD/build/shots HQN_XCODEBUILD_ARGS="$SIM_SIGNING OMNI_EDITION=$OMNI_EDITION" \
+            zsh scripts/e2e-transcript.sh "$SIM" 10020 || { tail -80 build/last-e2e-transcript-light.log; cat build/fixtures/transcript.log | tail -40; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: chat-gesture-screenshots
+          path: build/shots/transcript-*.png
+          if-no-files-found: ignore
       - name: Failed tests
         if: failure()
         run: |
