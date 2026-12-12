@@ -244,8 +244,18 @@ nonisolated enum SettingsSearch {
                                                     "speak up", "pause", "pause until tomorrow", "resume", "night-before",
                                                     "night before", "heads-up", "heads-ups", "heads up", "daytime heads-ups",
                                                     "extra nudges", "nudges", "active days", "chats scanned", "check in now"]),
-    ].map { SettingsSearchEntry(id: "page:\($0.0)", label: $0.1, context: "", keywords: $0.2, target: .root($0.0), isPage: true) }
+    ].filter { Self.offered($0.0) }
+     .map { SettingsSearchEntry(id: "page:\($0.0)", label: $0.1, context: "", keywords: $0.2, target: .root($0.0), isPage: true) }
         + capabilitiesPages + proactivityPages
+
+    /// [omni] Pages the client edition doesn't have: Browser Use Cloud and Nous Portal Billing.
+    static func offered(_ id: String) -> Bool {
+        switch id {
+        case "browser-use-cloud": OmniEdition.allowsCloudBrowser
+        case "billing": OmniEdition.allowsNousServices
+        default: true
+        }
+    }
 
     /// [proactivity-080] Proactivity's own subpages, each opened over its page ("proactivity-beta:<subpage>";
     /// `history` is the plugin's web page). The page's own entry keeps every older word too.

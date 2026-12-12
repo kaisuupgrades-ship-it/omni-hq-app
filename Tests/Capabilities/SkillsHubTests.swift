@@ -41,7 +41,7 @@ import Testing
         let forms = found.results[1], redact = found.results[2]
         #expect(!forms.isCommunity && forms.trustWord == "Trusted" && forms.provenance == "Trusted · GitHub · anthropics/skills")
         #expect(redact.isCommunity && redact.trustWord == "Community" && redact.provenance == "Community · skills.sh")
-        #expect(found.results[0].trustWord == "Built-in" && found.results[0].sourceWord == "Official (Nous)")
+        #expect(found.results[0].trustWord == "Built-in" && found.results[0].sourceWord == "Official")
     }
 
     @Test func searchShowsHubSkillsForWhatIsTyped() async {

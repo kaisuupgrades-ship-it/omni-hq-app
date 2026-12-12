@@ -120,7 +120,7 @@ final class NousAccountModel {
         }
     }
 
-    /// [nous-different-account] Use Another Nous Account: the Nous page opens private, so Safari's saved login can't
+    /// [nous-different-account] Use Another Account: the Nous page opens private, so Safari's saved login can't
     /// approve for the account it holds.
     func startWithOtherAccount() {
         guard polling == nil else { return }

@@ -925,6 +925,7 @@ final class MacSettingsController {
             return true
         case "browser-use-cloud":
             select(.config("browser"))
+            guard OmniEdition.allowsCloudBrowser else { return true }   // [omni] client edition: just the Browser page
             let cloud = SettingsPageController(title: "Browser Use Cloud", BrowserCloudSettingsView(model: BrowserCloudSettingsModel(
                 service: (services as? AppModel)?.browser, router: router, setUp: BrowserCloudSettingsModel.setUp(services, router: router))))
             router.push(cloud)

@@ -192,7 +192,7 @@ struct PluginRow: View {
                     VStack(alignment: .leading, spacing: dp(4)) {
                         Text("\(Text(plugin.title).font(Font.hq(.headline)).foregroundStyle(Color.hqLabel))\(Text(plugin.version.isEmpty ? "" : "  \(plugin.version)").font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2))")
                         if !plugin.description.isEmpty {
-                            Text(plugin.description).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
+                            Text(plugin.shownDescription).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
                                 .lineLimit(typeSize.isAccessibilitySize ? nil : Density.compact ? 1 : 2)   // [ui-sizing] Compact: one line
                         }
                         ForEach(plugin.servers.compactMap(\.words), id: \.self) { words in
@@ -468,7 +468,7 @@ struct PluginPageView: View {
                 Section {
                     VStack(alignment: .leading, spacing: dp(6)) {
                         if !plugin.description.isEmpty {
-                            Text(plugin.description).foregroundStyle(Color.hqLabel).fixedSize(horizontal: false, vertical: true)
+                            Text(plugin.shownDescription).foregroundStyle(Color.hqLabel).fixedSize(horizontal: false, vertical: true)
                         }
                         if !plugin.version.isEmpty { Text("Version \(plugin.version)").font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2) }
                         if let source = plugin.sourceWords { Text(source).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2) }

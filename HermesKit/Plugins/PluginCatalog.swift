@@ -61,7 +61,7 @@ nonisolated struct PluginCatalogEntry: Sendable, Hashable, Identifiable {
 
     /// The plugin's page in the Hermes Marketplace (hermes-agent.nousresearch.com/marketplace/<name>).
     var pageURL: URL? {
-        if fromHQ { return nil }
+        if fromHQ || !OmniEdition.allowsNousMarketplace { return nil }   // [omni] no link to Nous's website in the client edition
         return URL(string: "https://hermes-agent.nousresearch.com/marketplace/\(name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name)")
     }
 
@@ -72,10 +72,10 @@ nonisolated struct PluginCatalogEntry: Sendable, Hashable, Identifiable {
     var tierWord: String? { isOfficial ? "Official" : isVerified ? "Certified" : beta ? "Beta" : nil }
 
     /// What it does, without the "Disclosure — …" paragraph most entries end with.
-    var about: String { Self.split(description).about }
+    var about: String { Self.split(BrandText.scrub(description)).about }
 
     /// The "Disclosure — …" paragraph: what it sends where, what it runs. Nil when the entry has none.
-    var disclosure: String? { Self.split(description).disclosure }
+    var disclosure: String? { Self.split(BrandText.scrub(description)).disclosure }
 
     /// The row's line: the first sentence of `about`, with the name it often starts with dropped ("Mem0 memory
     /// provider — …" keeps its words; "Spotify: play…" loses "Spotify: ").

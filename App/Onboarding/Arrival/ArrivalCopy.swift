@@ -63,7 +63,7 @@ extension OnboardingCopy {
         static let foundLead = "Sign in, so only you can get in."
         static let reachable = "Reachable"
         /// Today's Nous button words (SignInView's).
-        static let signInNous = "Sign in with Nous"
+        static let signInNous = "Sign In with Browser"
         static let usePassword = "Use a Password Instead"
         static let signingIn = "Signing in…"
 

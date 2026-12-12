@@ -121,9 +121,11 @@ enum SettingsNavigator {
             if let section = ConfigCatalog.section("browser"), let store = router.gatewaySettings?.configStore, let navigation = router.navigation {
                 let browser = SettingsPageController(title: ConfigScreens.displayTitle(for: section, services: services),
                                                      ConfigSectionView(section: section, store: store, router: router))
-                for page in [browser, cloud] { page.navigationItem.largeTitleDisplayMode = .never }
-                navigation.setViewControllers(navigation.viewControllers + [browser, cloud], animated: true)
-            } else {
+                // [omni] The client edition has no Browser Use Cloud page: a link to it opens the Browser page.
+                let pages = OmniEdition.allowsCloudBrowser ? [browser, cloud] : [browser]
+                for page in pages { page.navigationItem.largeTitleDisplayMode = .never }
+                navigation.setViewControllers(navigation.viewControllers + pages, animated: true)
+            } else if OmniEdition.allowsCloudBrowser {
                 router.push(cloud)
             }
         case "sessions":

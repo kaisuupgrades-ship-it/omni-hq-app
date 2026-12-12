@@ -343,11 +343,11 @@ nonisolated enum PluginUpdateWords {
     }
 
     static func couldnt(_ names: [String]) -> String {
-        names.count == 1 ? "Couldn’t Update \(DisplayName.title(names[0]))" : "Couldn’t Update \(names.count) Plugins"
+        names.count == 1 ? "Couldn’t Update \(AddOnChanges.displayTitle(for: names[0]))" : "Couldn’t Update \(names.count) Plugins"
     }
 
     static func stillBehind(_ names: [String]) -> String {
-        names.count == 1 ? "\(DisplayName.title(names[0])) Still Needs Its Update" : "\(names.count) Plugins Still Need Their Update"
+        names.count == 1 ? "\(AddOnChanges.displayTitle(for: names[0])) Still Needs Its Update" : "\(names.count) Plugins Still Need Their Update"
     }
 
     /// [update-consent-match] The add-on found the plugin's new version asking for more than the owner approved.
@@ -389,7 +389,7 @@ nonisolated enum PluginUpdateWords {
     static func askBot(_ bot: String, count: Int) -> String { "Ask \(bot) to Update \(count == 1 ? "It" : "Them")" }
 
     static func addsPackages(_ names: [String]) -> String {
-        names.count == 1 ? "\(DisplayName.title(names[0])) Adds Python Packages" : "\(names.count) Plugins Add Python Packages"
+        names.count == 1 ? "\(AddOnChanges.displayTitle(for: names[0])) Adds Python Packages" : "\(names.count) Plugins Add Python Packages"
     }
 
     /// The request in the main bot's chat. `rows`: each plugin, what it adds, and the profiles that have it.
@@ -732,7 +732,7 @@ nonisolated enum PluginUpdateWords {
             let from = rawFrom.isEmpty ? nil : rawFrom
             let rawTo = copies.first?.plugin.newVersion
             let note = several ? "For " + AddOnReminder.names(copies.map(\.bot)) : nil
-            let description = copies.first?.plugin.description
+            let description = copies.first?.plugin.shownDescription
             if AddOnChanges.isHQPlugin(name) {
                 let builtIn = AddOnChanges.builtInChanges(plugin: name, after: from, limit: 25)
                 let bestTo = AddOnChanges.bestTargetVersion(liveNewest: AddOnChanges.newest(builtIn), fallbackTo: rawTo, plugin: name)
@@ -749,7 +749,7 @@ nonisolated enum PluginUpdateWords {
             }
             return AddOnUpdate.Changing(
                 plugin: name,
-                title: DisplayName.title(name),
+                title: AddOnChanges.displayTitle(for: name),
                 from: from,
                 to: rawTo,
                 loading: false,
@@ -766,7 +766,7 @@ nonisolated enum PluginUpdateWords {
                 for: name,
                 from: rawFrom.isEmpty ? nil : rawFrom,
                 targetVersion: copies.first?.plugin.newVersion,
-                description: copies.first?.plugin.description
+                description: copies.first?.plugin.shownDescription
             )
         }
         let go = await update.ask(presenting: update.shownSheet == nil ? presenter : nil)
@@ -835,7 +835,7 @@ nonisolated enum PluginUpdateWords {
                 PluginUpdateReminder.shared.noteNeedsComputer(account: account, name: name, to: items.first { $0.plugin.name == name }?.plugin.newVersion)
             }
         }
-        AppLog.note("plugins", "update: \(done.count) of \(items.count) copies installed; \(tally.updated.count) of \(plugins.count) plugin(s) whole, \(tally.computer.count) for Hermes's computer, \(tally.failed.count) failed, \(tally.declined.count) declined, restart \(restart ? "needed" : "not needed")")
+        AppLog.note("plugins", "update: \(done.count) of \(items.count) copies installed; \(tally.updated.count) of \(plugins.count) plugin(s) whole, \(tally.computer.count) for the agent's computer, \(tally.failed.count) failed, \(tally.declined.count) declined, restart \(restart ? "needed" : "not needed")")
         // [plugin-ask-bot] What only Hermes's computer can approve is the main bot's to do, on the owner's tap.
         handOff = nil
         var handsOn = false
@@ -950,7 +950,7 @@ nonisolated enum PluginUpdateWords {
                 guard dropped, let model, model.connection == .ready, let store = model.settingsHub.capabilitiesStore,
                       (try? await store.plugins(waiting.done[0].profile)) != nil else { continue }
                 guard !Task.isCancelled else { return }
-                AppLog.note("plugins", "update: Hermes is back after the restart")
+                AppLog.note("plugins", "update: the gateway is back after the restart")
                 self?.pending = nil
                 update.complete([.install, .restart])
                 update.work()

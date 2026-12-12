@@ -45,7 +45,7 @@ struct HubSection: View {
                 } else if results == nil {
                     Text("Find skills beyond Omni Agent’s own: the official index, GitHub and community sources.")
                 } else if results?.contains(where: \.isCommunity) == true {
-                    Text("Community skills come from outside Nous. The gateway checks each one before it is installed.")
+                    Text("Community skills come from outside the official catalog. The gateway checks each one before it is installed.")
                 }
             } }
         }
@@ -65,7 +65,7 @@ struct HubSkillRow: View {
             VStack(alignment: .leading, spacing: Theme.isDesktop ? dp(4) : dp(1)) {
                 Text(DisplayName.title(skill.name)).font(Font.hq(.body, weight: SkillRowMetrics.titleWeight)).foregroundStyle(Color.hqLabel)
                 if !skill.description.isEmpty {
-                    Text(skill.description).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
+                    Text(BrandText.scrub(skill.description)).font(Font.hq(.subheadline)).foregroundStyle(Color.hqLabel2)
                         .lineLimit(typeSize.isAccessibilitySize ? nil : Density.compact ? 1 : 2)   // [ui-sizing] Compact: one line
                 }
                 HStack(spacing: dp(HQSpace.s6)) {

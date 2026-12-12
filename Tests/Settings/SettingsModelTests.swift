@@ -215,7 +215,7 @@ private func home(_ id: String, _ name: String) -> JSONValue { .object(["id": .s
 
     @Test func nousAccountsReadNousAccount() {
         let nous = GatewayAccount(id: "x", baseURL: URL(string: "http://127.0.0.1:9739")!, kind: .nous, username: nil, label: "x")
-        #expect(GatewayNaming.accountName(nous) == "Nous account")
+        #expect(GatewayNaming.accountName(nous) == "Browser sign-in")
         let password = GatewayAccount(id: "y", baseURL: URL(string: "http://127.0.0.1:9738")!, kind: .password, username: "qa", label: "y")
         #expect(GatewayNaming.accountName(password) == "qa")
         #expect(SettingsHub.cleanVersion("v0.21.5+abc") == "0.21.5")

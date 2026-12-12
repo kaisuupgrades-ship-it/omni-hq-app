@@ -335,6 +335,8 @@ nonisolated struct PluginInfo: Sendable, Hashable, Identifiable {
     var canUninstall: Bool { source == "user" || source == "git" }
     /// [tiles] The name as Marketplace shows it ("Weather Now" for weather-now): its own page said the folder name.
     var title: String { DisplayName.title(name) }
+    /// [omni] The description as shown: the gateway's words with the upstream product named as Omni (BrandText).
+    var shownDescription: String { BrandText.scrub(description) }
 
     var sourceWords: String? {
         switch source {

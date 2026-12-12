@@ -126,7 +126,7 @@ import UIKit
         let keptAlive = await NousSessionKeepAlive.refreshDue(vault: .app)
         guard TileWidgetWriter.shared.accountKey != nil else {
             if keptAlive > 0 {
-                AppLog.note("widgets", "\(reason) (\(state)): renewed \(keptAlive) Nous session(s) with no window")
+                AppLog.note("widgets", "\(reason) (\(state)): renewed \(keptAlive) browser sign-in session(s) with no window")
                 return .unchanged
             }
             AppLog.note("widgets", "\(reason) (\(state)): nobody signed in in this launch, nothing to refresh")

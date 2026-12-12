@@ -1,6 +1,6 @@
 // [omni-sign-in] Sign in with Omni: one browser sign-in on the Omni website connects every agent that login may use.
 //
-// 1. The browser half is Sign in with Nous's (`NousSignIn.run`): PKCE S256 + state, a 127.0.0.1 loopback listener
+// 1. The browser half is Sign In with Browser's (`NousSignIn.run`): PKCE S256 + state, a 127.0.0.1 loopback listener
 //    started before the sheet opens, the website's own login page in ASWebAuthenticationSession (Safari's cookies, so
 //    a phone already signed in to the website isn't asked again).
 // 2. The code becomes the app's own token pair (`client_id` omni-hq-app); `GET /api/app/agents` lists the agents the

@@ -269,7 +269,7 @@ extension CapabilitiesModel {
                 let result = try await store.plugin(.toggle(key: key, enable: enabled), profile: profile)
                 guard profile == self.profile else { return }
                 if !result.missingEnv.isEmpty {
-                    pluginNotice = "\(plugin.name) needs \(result.missingEnv.joined(separator: ", ")) before it can run. Add it under Settings › Keys."
+                    pluginNotice = "\(plugin.title) needs \(result.missingEnv.joined(separator: ", ")) before it can run. Add it under Settings › Keys."
                     pluginNeedsKeys = true
                 } else if result.needsRestart {
                     pluginNotice = "Restart your gateway to finish."
@@ -281,7 +281,7 @@ extension CapabilitiesModel {
                 if profile == self.profile { flipPlugin(plugin.name, !enabled) }
                 let reason = CapabilitiesStore.detail(error)
                 AppLog.note("plugins", "plugin \(plugin.name) set enabled \(enabled) failed: \(reason)")
-                FailureAlert.present(title: enabled ? "Couldn’t Turn On \(plugin.name)" : "Couldn’t Turn Off \(plugin.name)",
+                FailureAlert.present(title: enabled ? "Couldn’t Turn On \(plugin.title)" : "Couldn’t Turn Off \(plugin.title)",
                                      reason: reason, detail: "\(error)", from: presenter)
             }
         }

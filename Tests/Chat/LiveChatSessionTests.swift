@@ -463,7 +463,7 @@ struct LiveChatSessionTests {
         #expect(s.isRunning)
         #expect(s.computeStatus() != OwnerWait.backgroundTask.status)
         #expect(s.ownerWaitNotice == nil)
-        #expect(!s.messages.contains { $0.error == "Hermes ended this turn without a reply." })
+        #expect(!s.messages.contains { $0.error == "Omni Agent ended this turn without a reply." })
     }
 
     /// Owner, 2026-10-23: the app went to the background while a send waited for a cron job; its next try found the link
@@ -990,7 +990,7 @@ struct LiveChatSessionTests {
         s.send("anyone?")
         await h.emit([h.event("message.start")])
         #expect(await waitUntil(timeout: .seconds(3)) { !s.isRunning })
-        #expect(await waitUntil { s.messages.last?.error == "Hermes ended this turn without a reply." })
+        #expect(await waitUntil { s.messages.last?.error == "Omni Agent ended this turn without a reply." })
         #expect(!h.client.calls("session.active_list").isEmpty)
     }
 

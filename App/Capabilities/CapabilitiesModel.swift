@@ -582,8 +582,8 @@ final class CapabilitiesModel {
         guard !running.contains(skill.identifier) else { return }
         let bot = botName
         let source = skill.isCommunity
-            ? "It comes from the community (\(skill.sourceWord)), not from Nous. Read it before you trust the author. "
-            : "It comes from \(skill.sourceWord). "
+            ? "It comes from the community (\(skill.sourceWord)) and isn’t an official skill. Read it before you trust the author. "
+            : skill.sourceWord == "Official" ? "It is an official skill. " : "It comes from \(skill.sourceWord). "
         TextPrompt.confirmPlain(title: "Install \(DisplayName.title(skill.name)) for \(bot)?",
                                 message: source + "The gateway downloads it and checks it before it is installed. \(bot) can use it in new chats.",
                                 action: "Install", from: presenter) { [weak self] in

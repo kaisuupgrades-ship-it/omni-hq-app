@@ -185,8 +185,8 @@ struct VerificationRoundThreeTests {
     }
 
     @Test func retryWordingFollowsTheButton() {
-        #expect(ChatRowBuilder.errorReason("", retry: true) == "Hermes ended this turn without a reply. Tap Try Again to send it again.")
-        #expect(ChatRowBuilder.errorReason("", retry: false) == "Hermes ended this turn without a reply.")
+        #expect(ChatRowBuilder.errorReason("", retry: true) == "Omni Agent ended this turn without a reply. Tap Try Again to send it again.")
+        #expect(ChatRowBuilder.errorReason("", retry: false) == "Omni Agent ended this turn without a reply.")
         #expect(ChatRowBuilder.errorReason("Hermes ended this turn without a reply.", retry: true).hasSuffix("Tap Try Again to send it again."))
         #expect(ChatRowBuilder.errorReason(String(repeating: "x", count: 200), retry: true)
                 == "Something went wrong while Hermes was replying. Try again, or copy the details if it keeps happening.")

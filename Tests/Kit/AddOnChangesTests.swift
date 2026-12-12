@@ -132,7 +132,7 @@ import Testing
         #expect(AddOnChanges.isHQPlugin("hermes-hq-future"))
         #expect(!AddOnChanges.isHQPlugin("web-clipper"))
 
-        #expect(AddOnChanges.displayTitle(for: "hermes-hq-push") == "Omni Add-on")
+        #expect(AddOnChanges.displayTitle(for: "hermes-hq-push") == "Omni App Connector")
         #expect(AddOnChanges.displayTitle(for: "hermes-hq-browser") == "Browser Add-on")
         #expect(AddOnChanges.displayTitle(for: "hermes-hq-proactive") == "Proactivity (Beta)")
         #expect(AddOnChanges.displayTitle(for: "hermes-hq-gbrain") == "GBrain (Beta)")

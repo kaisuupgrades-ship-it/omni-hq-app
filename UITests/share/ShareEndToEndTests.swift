@@ -796,7 +796,7 @@ final class ShareEndToEndTests: XCTestCase {
         resized = false
     }
 
-    // MARK: §6.5 A Sign in with Nous account shares after its bearer lapsed
+    // MARK: §6.5 A Sign In with Browser account shares after its bearer lapsed
 
     @MainActor func testS14_NousAccountShares() throws {
         guard let path = ProcessInfo.processInfo.environment["HQN_SHARE_NOUS"], !path.isEmpty,
@@ -811,7 +811,7 @@ final class ShareEndToEndTests: XCTestCase {
         field.tap()
         field.typeText(address)
         let button = app.buttons["sign-in-nous"]
-        XCTAssertTrue(button.waitForExistence(timeout: 15), "the gateway offers Sign in with Nous")
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "the gateway offers Sign In with Browser")
         button.tap()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let consent = springboard.buttons["Continue"]

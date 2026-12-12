@@ -33,13 +33,13 @@ nonisolated struct MarketSkill: Sendable, Hashable, Identifiable, Codable {
     /// Ships inside Hermes: every bot has it unless it was removed.
     var isBuiltIn: Bool { source == "built-in" || source == "bundled" }
 
-    /// "Hermes", "Nous", "NVIDIA", "OpenAI", "Hugging Face", "Anthropic".
+    /// "Built into Omni Agent", "Official", "NVIDIA", "OpenAI", "Hugging Face", "Anthropic".
     var sourceWord: String { Self.sourceWord(source) }
 
     static func sourceWord(_ source: String) -> String {
         switch source {
         case "built-in", "bundled": "Built into Omni Agent"
-        case "optional", "official": "Nous"
+        case "optional", "official": "Official"
         case "HuggingFace": "Hugging Face"
         default: source
         }
@@ -51,7 +51,8 @@ nonisolated struct MarketSkill: Sendable, Hashable, Identifiable, Codable {
     var title: String { name }
 
     var pageURL: URL? {
-        URL(string: "https://hermes-agent.nousresearch.com/marketplace/skills/" + slug.split(separator: "/").map {
+        guard OmniEdition.allowsNousMarketplace else { return nil }   // [omni] no link to Nous's website in the client edition
+        return URL(string: "https://hermes-agent.nousresearch.com/marketplace/skills/" + slug.split(separator: "/").map {
             String($0).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0)
         }.joined(separator: "/"))
     }

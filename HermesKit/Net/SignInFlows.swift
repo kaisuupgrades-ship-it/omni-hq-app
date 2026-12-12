@@ -40,9 +40,9 @@ nonisolated struct ProbeResult: Sendable, Equatable {
 /// Which ways in the sign-in form shows (`W:src/connection-ways.ts:16-31`). The screen builds it from `SignInOptions`
 /// (App/SignIn/SignInDriving.swift); the Net module from a `ProbeResult`.
 nonisolated enum SignInWays: String, Sendable, Equatable {
-    /// Show "Sign in with Nous" first, then username + password.
+    /// Show "Sign In with Browser" first, then username + password.
     case both
-    /// Only "Sign in with Nous" (Return in the address field signs in).
+    /// Only "Sign In with Browser" (Return in the address field signs in).
     case nous
     /// Only username + password.
     case password
@@ -53,6 +53,12 @@ nonisolated enum SignInWays: String, Sendable, Equatable {
 
 nonisolated enum SignInFlows {
     static let signInTimeout: TimeInterval = 15
+
+    /// [omni] The gateway offers Sign in with Nous and this edition has it: never in the client edition
+    /// (OmniEdition.allowsNousSignIn), where a gateway's own login, a password or Sign in with Omni is the way in.
+    static func offersNousSignIn(status: JSONValue) -> Bool {
+        OmniEdition.allowsNousSignIn && NousGatewayProtocol.offersNous(status: status)
+    }
 
     // MARK: Probe
 
@@ -83,7 +89,10 @@ nonisolated enum SignInFlows {
             }
             return .silent
         }
-        var result = ProbeResult(known: true, nous: NousGatewayProtocol.offersNous(status: status), password: providers.contains("basic"))
+        // [omni] The client edition has no Sign in with Nous (OmniEdition.allowsNousSignIn): a gateway that offers it is asked
+        // for its own login instead.
+        var result = ProbeResult(known: true, nous: offersNousSignIn(status: status),
+                                 password: providers.contains("basic"))
         // [own-login] No Nous, but a browser sign-in and a provider that isn't the password one: ask what it is.
         if !result.nous, NousGatewayProtocol.offersBrowserSignIn(status: status), providers.contains(where: { $0 != "basic" }),
            let listURL = try? GatewayAddress.endpoint(base: base, path: "/api/auth/providers") {
@@ -147,7 +156,7 @@ nonisolated enum SignInFlows {
             if status == 400, String(decoding: body.prefix(512), as: UTF8.self).contains("Invalid Host header") { throw GatewayFailure.hostRejected }
             throw GatewayFailure.notHermes
         }
-        if NousGatewayProtocol.offersNous(status: value) { return NousGatewayProtocol.nous }
+        if offersNousSignIn(status: value) { return NousGatewayProtocol.nous }
         guard NousGatewayProtocol.offersBrowserSignIn(status: value),
               let (code, list) = try? await control(base, "/api/auth/providers", transport: transport), code == 200,
               let parsed = try? JSONValue.parseFast(list), let own = NousGatewayProtocol.ownLogin(providers: parsed)

@@ -1,5 +1,5 @@
 // The sign-in screen (spec 01 §4): the Hermes address first; a quiet probe 600 ms after typing stops shows the ways
-// in it offers — "Sign in with Nous" (the prominent glass button) and/or a username and password.
+// in it offers — "Sign In with Browser" (the prominent glass button) and/or a username and password.
 
 import Observation
 import SwiftUI
@@ -93,7 +93,7 @@ final class SignInModel {
     /// [own-login] The browser button's words when this Hermes signs in with its own login provider (self-hosted
     /// OIDC), not Nous; nil for Nous.
     private(set) var ownLoginTitle: String?
-    var browserTitle: String { ownLoginTitle ?? "Sign in with Nous" }
+    var browserTitle: String { ownLoginTitle ?? "Sign In with Browser" }
     private(set) var checking = false { didSet { if checking && !oldValue { HQAnnounce.say("Checking the address", priority: .low, coalesce: true) } } }   // [a11y]
     /// The probe could not reach the address: the form stays (the probe can be wrong) and this says so under the field.
     private(set) var note: String?
@@ -375,7 +375,7 @@ final class SignInModel {
         run(method: "nous") { [driver, label] in try await driver.signInWithNous(address: SignInAddress.normalize(text), label: label) }
     }
 
-    /// [nous-different-account] Sign in with Nous in a private sheet: Safari's saved Nous login can't pick the account.
+    /// [nous-different-account] Sign In with Browser in a private sheet: Safari's saved Nous login can't pick the account.
     func signInWithOtherNousAccount() {
         guard busy == nil else { return }
         NousSheetLogin.chooseAccount()
@@ -1027,7 +1027,7 @@ struct SignInView: View {
                     .controlSize(.large)
                     .disabled(model.busy != nil)
                     .accessibilityIdentifier("sign-in-nous")
-                    if model.ownLoginTitle == nil {   // [own-login] a Nous matter: their own sign-in page picks the account
+                    if model.ownLoginTitle == nil, OmniEdition.allowsNousSignIn {   // [own-login] a Nous matter: their own sign-in page picks the account
                         NousOtherAccountLink(id: "sign-in-nous-other") { focus = nil; model.signInWithOtherNousAccount() }
                             .disabled(model.busy != nil)
                     }
@@ -1745,7 +1745,7 @@ private struct SignInButtonStyle: ViewModifier {
         if prominent {
             content.hqGlassProminentButtonStyle().tint(Color.hqTint)
         } else if DeviceWord.isMac {
-            // [macpass-settings2] The Mac's plain push button, the same height as Sign in with Nous above it (iOS's
+            // [macpass-settings2] The Mac's plain push button, the same height as Sign In with Browser above it (iOS's
             // glass capsule stood 48 pt tall under the 32 pt prominent button).
             content.hqBorderedButtonStyle()
         } else {
@@ -1767,7 +1767,7 @@ private extension View {
     }
 }
 
-/// [nous-different-account] Use Another Nous Account, under a Sign in with Nous button: the sheet opens private, so the
+/// [nous-different-account] Use Another Account, under a Sign In with Browser button: the sheet opens private, so the
 /// Nous login Safari remembers can't pick the account (`NousSheetLogin`).
 struct NousOtherAccountLink: View {
     let id: String
@@ -1784,7 +1784,7 @@ struct NousOtherAccountLink: View {
         .buttonStyle(.borderless)
         // [Mac AAA 2026-11-16] Dimmed with the button above it while a sign-in runs (it stayed full blue, looking live).
         .foregroundStyle(isEnabled ? Color.hqTintText : Color.hqLabel3)
-        .accessibilityHint("Signs in to Nous without the login your browser remembers.")
+        .accessibilityHint("Signs in without the login your browser remembers.")
         .accessibilityIdentifier(id)
     }
 }

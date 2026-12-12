@@ -490,7 +490,7 @@ struct ChatSections: View {
             if !model.isOpenClaw {
                 let desktopSyncHelp = model.desktopSyncFolder.map {
                     "Syncing model lists and favorites with \($0) (and to your other Omni devices)."
-                } ?? "Choose your ~/.hermes folder to sync model lists and favorites with your Omni Agent Desktop on this Mac. Nous Portal and Webapp gateways sync automatically."
+                } ?? "Choose your ~/.hermes folder to sync model lists and favorites with your Omni Agent Desktop on this Mac. Hosted and Webapp gateways sync automatically."
                 HStack(spacing: dp(12)) {
                     SettingsRowLabel(title: "Sync with your Omni Agent Desktop", systemImage: "arrow.triangle.2.circlepath")
                     Spacer(minLength: 16)

@@ -1,4 +1,4 @@
-// [nous-different-account] Use Another Nous Account under Sign in with Nous (tester 2026-11-02: "I signed
+// [nous-different-account] Use Another Account under Sign In with Browser (tester 2026-11-02: "I signed
 // into the wrong nous account in app and I can't seem to clear cookies to sign into the right one"). The demo sign-in
 // screen (fake driver, no gateway): an address with "nous" offers Nous only, and "notowner" is turned away.
 // TEST_RUNNER_HQN_SHOTS=<dir> keeps the screenshots.
@@ -14,10 +14,10 @@ final class NousOtherAccountTests: XCTestCase {
         for dark in [false, true] {
             let app = a11yLaunch(["-HQDemoSignIn", "-HQDemoAddress", "notowner-nous.example"], dark: dark)
             let nous = app.buttons["sign-in-nous"]
-            XCTAssertTrue(nous.waitForExistence(timeout: 30), "Sign in with Nous shows for a Nous-only address")
+            XCTAssertTrue(nous.waitForExistence(timeout: 30), "Sign In with Browser shows for a Nous-only address")
             let link = app.buttons["sign-in-nous-other"]
-            XCTAssertTrue(link.exists, "Use Another Nous Account is there")
-            XCTAssertEqual(link.label, "Use Another Nous Account")
+            XCTAssertTrue(link.exists, "Use Another Account is there")
+            XCTAssertEqual(link.label, "Use Another Account")
             XCTAssertGreaterThanOrEqual(link.frame.minY, nous.frame.maxY - 1, "the link is under the button")
             XCTAssertGreaterThanOrEqual(link.frame.height, 36)
             a11yShot(app, "nous-other-account-\(dark ? "dark" : "light")")
@@ -25,7 +25,7 @@ final class NousOtherAccountTests: XCTestCase {
             nous.tap()
             let refusal = app.descendants(matching: .any)["sign-in-error"]
             XCTAssertTrue(refusal.waitForExistence(timeout: 10), "the fake gateway turns the account away")
-            XCTAssertTrue(refusal.label.contains("Use Another Nous Account"), "the words name the link: \(refusal.label)")
+            XCTAssertTrue(refusal.label.contains("Use Another Account"), "the words name the link: \(refusal.label)")
             XCTAssertTrue(link.isHittable, "the link stays reachable under the refusal")
             a11yShot(app, "nous-other-account-refused-\(dark ? "dark" : "light")")
             a11yQuit(app)

@@ -893,7 +893,7 @@ enum UIImageForTests {
     }
 
     /// The web app's Keychain item (build 240's `SavedAccounts`, written by ios/App/App/HermesNative.swift): a password
-    /// gateway with cookies and a Sign in with Nous gateway, the Nous one current. Read by the native vault as is.
+    /// gateway with cookies and a Sign In with Browser gateway, the Nous one current. Read by the native vault as is.
     static let webItem = #"""
     {"current":"https:\/\/hermes.example.ts.net\nnous:user-7","accounts":[{"url":"https:\/\/hermes.example.ts.net","username":"nous:user-7","label":"Studio","nous":{"accessToken":"fixture-access","refreshToken":"fixture-refresh","expiresAt":1790000000,"userId":"user-7"}},{"url":"http:\/\/192.168.1.20:9119","username":"alex","cookies":[{"name":"hermes_session","value":"fixture-cookie","domain":"192.168.1.20","path":"\/","expires":1792000000,"secure":false,"httpOnly":true,"sameSite":"Lax"}],"provider":"password"}]}
     """#

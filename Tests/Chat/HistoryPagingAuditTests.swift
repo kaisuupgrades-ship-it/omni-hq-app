@@ -95,9 +95,9 @@ struct HistoryPagingAuditTests {
         s.send("first")
         #expect(await waitUntil { !s.isRunning })                              // the watchdog settled it; its read runs
         s.send("second")
-        #expect(await waitUntil { s.messages.contains { $0.error == "Hermes ended this turn without a reply." } })
+        #expect(await waitUntil { s.messages.contains { $0.error == "Omni Agent ended this turn without a reply." } })
         s.flushChanges()
-        let card = try #require(s.messages.firstIndex { $0.error == "Hermes ended this turn without a reply." })
+        let card = try #require(s.messages.firstIndex { $0.error == "Omni Agent ended this turn without a reply." })
         let first = try #require(s.messages.firstIndex { $0.role == .user && $0.plainText == "first" })
         let second = try #require(s.messages.firstIndex { $0.role == .user && $0.plainText == "second" })
         #expect(first < card)

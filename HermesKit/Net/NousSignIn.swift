@@ -1,4 +1,4 @@
-// Sign in with Nous, the browser half (spec 01 §6.1 steps 3–8, §19.3): PKCE + state, a loopback listener started
+// Sign In with Browser, the browser half (spec 01 §6.1 steps 3–8, §19.3): PKCE + state, a loopback listener started
 // before the browser opens, Portal's page in ASWebAuthenticationSession (sharing Safari's cookies), the gateway's
 // redirect caught on 127.0.0.1 (never a URL scheme another app could claim), state compared in constant time.
 
@@ -17,7 +17,7 @@ import UIKit
 /// ASWebAuthenticationSession with the `hermeshq-native` callback scheme (D5). The callback never fires: the gateway
 /// redirects to loopback and the relay closes the sheet.
 ///
-/// AuthenticationServices is loaded only here, when Sign in with Nous opens its sheet, and driven through the
+/// AuthenticationServices is loaded only here, when Sign In with Browser opens its sheet, and driven through the
 /// Objective-C runtime. Linking it made dyld load ~1,080 more images before any app code ran: 1.3 s of a 1.7 s launch on
 /// the simulator (verification round 2 measured a minimal app at 0.42 s, and the same app linking AuthenticationServices
 /// at 1.72 s).
@@ -93,7 +93,7 @@ import UIKit
         case shared
         /// After a gateway's Sign Out: private until a Nous sign-in finishes.
         case once
-        /// After Use Another Nous Account or Sign Out of Nous Portal: private, and `always` once a sign-in finishes.
+        /// After Use Another Account or Sign Out of Nous Portal: private, and `always` once a sign-in finishes.
         case choose
         /// Another account than Safari's was picked: a shared sheet would land in Safari's again.
         case always
@@ -117,7 +117,7 @@ import UIKit
     /// Signed out of a gateway signed in with Nous: the next sign-in asks who you are.
     static func signedOut() { if mode == .shared { mode = .once } }
 
-    /// Use Another Nous Account, or Sign Out of Nous Portal.
+    /// Use Another Account, or Sign Out of Nous Portal.
     static func chooseAccount() { if mode != .always { mode = .choose } }
 
     /// A Nous sign-in finished.
@@ -146,7 +146,7 @@ final class WebAuthAnchorProvider: NSObject {
             if let anchor { return anchor }
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
-                preconditionFailure("Sign in with Nous needs a window scene")
+                preconditionFailure("Sign In with Browser needs a window scene")
             }
             return scene.keyWindow ?? UIWindow(windowScene: scene)
         }

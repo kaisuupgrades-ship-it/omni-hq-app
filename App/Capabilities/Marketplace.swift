@@ -861,10 +861,10 @@ struct MarketplaceView: View {
                          installed: model.installedPlugin(for: entry) != nil, open: { openPlugin(entry) },
                          install: {
             // One small button a card: it asks first (a skill's Install does too), then installs on the plugin's page.
-            let from = entry.isOfficial ? "It comes from Nous. " : "It comes from \(entry.maintainer), listed in the Omni Agent Marketplace. "
+            let from = entry.isOfficial ? "It is an official plugin. " : "It comes from \(entry.maintainer), listed in the Omni Agent Marketplace. "
             let words = entry.fromHQ   // [hq-plugins] not Nous's to check
                 ? "It comes from Omni and is not in the Omni Agent Marketplace. Your Omni Agent installs the newest version from Omni’s repository."
-                : from + "Your Omni Agent installs the exact version Nous checked."
+                : from + "Your Omni Agent installs the exact version that was checked."
             TextPrompt.confirmPlain(title: "Install \(entry.title) for \(model.botName)?",
                                     message: words,
                                     action: "Install", from: model.presenter) { openPlugin(entry, install: true) }
@@ -965,9 +965,9 @@ struct MarketplaceView: View {
                     narrow(to: .plugins, query: spotlight.maker)
                 })) { cards { ForEach(wholeRows(spotlight.picks)) { pluginCard($0) } } }
             }
-            if skills.entries == nil || !skillEntries.isEmpty {
+            if OmniEdition.allowsNousMarketplace, skills.entries == nil || !skillEntries.isEmpty {   // [omni] no official-skills shelf in the client edition
                 let official = skillEntries.filter { $0.source == "optional" }
-                gridSection("Skills from Nous", about: "Ready-made know-how your bots load when a task needs it.",
+                gridSection("Official Skills", about: "Ready-made know-how your bots load when a task needs it.",
                             seeAll: skills.entries == nil ? nil : ("See All \(skillEntries.count.formatted()) Skills", "marketplace.shelf.skills.all", {
                     narrow(to: .skills)
                 })) {
@@ -1018,10 +1018,12 @@ struct MarketplaceView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("marketplace.connectors")
                     }
-                    linkCard("Make an Omni Agent Plugin", "Build a plugin or a skill for your Omni Agent and send it to Nous to be listed.",
-                             MarketplaceMore.developerURL, id: "marketplace.developer")
-                    linkCard("Open the Marketplace Website", "Everything in the Marketplace, in your browser.",
-                             MarketplaceMore.websiteURL, id: "marketplace.website")
+                    if OmniEdition.allowsNousMarketplace {   // [omni] Nous's developer guide and Marketplace website
+                        linkCard("Make an Omni Agent Plugin", "Build a plugin or a skill for your Omni Agent and send it to the Marketplace to be listed.",
+                                 MarketplaceMore.developerURL, id: "marketplace.developer")
+                        linkCard("Open the Marketplace Website", "Everything in the Marketplace, in your browser.",
+                                 MarketplaceMore.websiteURL, id: "marketplace.website")
+                    }
                 }
             }
         }
@@ -1390,8 +1392,8 @@ struct MarketplaceView: View {
         }
     }
 
-    private static let skillsFooter = "Skills from your Omni Agent, Nous, NVIDIA, OpenAI, Hugging Face and Anthropic. Search the Skills Hub on the Skills page for community skills."
-    private static let pluginsFooter = "Nous reviews every plugin before it is listed, and your Omni Agent installs the exact version it checked."
+    private static let skillsFooter = "Official skills, and skills from NVIDIA, OpenAI, Hugging Face and Anthropic. Search the Skills Hub on the Skills page for community skills."
+    private static let pluginsFooter = "Every plugin is reviewed before it is listed, and your Omni Agent installs the exact version that was checked."
 
     /// One kind's section of a mixed search, shorter at first, with its own Show More.
     private func group(_ items: [MarketplaceItem], kind: MarketplaceKind) -> some View {
@@ -1472,7 +1474,7 @@ struct MarketplaceView: View {
                     router.push(MarketplaceController(model: model, router: router, kind: .plugins, query: spotlight.maker))
                 }
             }
-            if skills.entries == nil || !skillEntries.isEmpty {
+            if OmniEdition.allowsNousMarketplace, skills.entries == nil || !skillEntries.isEmpty {   // [omni] no official-skills shelf in the client edition
                 let official = skillEntries.filter { $0.source == "optional" }
                 Section {
                     if skills.entries == nil {
@@ -1494,7 +1496,7 @@ struct MarketplaceView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("marketplace.shelf.skills.all")
                     }
-                } header: { HQSectionLabel { Text("Skills from Nous") } } footer: { HQSectionFooter {
+                } header: { HQSectionLabel { Text("Official Skills") } } footer: { HQSectionFooter {
                     Text("Ready-made know-how your bots load when a task needs it.")
                 } }
             }
@@ -1565,7 +1567,7 @@ struct SkillsMarketplaceSection: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("skills.marketplace.open")
         } header: { HQSectionLabel { Text("Omni Agent Marketplace") } } footer: { HQSectionFooter {
-            Text("Skills from your Omni Agent, Nous, NVIDIA, OpenAI, Hugging Face and Anthropic, ready to install.")
+            Text("Official skills, and skills from NVIDIA, OpenAI, Hugging Face and Anthropic, ready to install.")
         } }
         .task { await catalog.load() }
     }
@@ -1623,7 +1625,7 @@ extension CapabilitiesModel {
     func install(_ entry: MarketSkill, done: (() -> Void)? = nil) {
         guard !running.contains(entry.installIdentifier) else { return }
         let bot = botName
-        let from = entry.isOfficial ? "It comes from Nous. " : "It comes from \(entry.sourceWord), listed in the Omni Agent Marketplace. "
+        let from = entry.isOfficial ? "It is an official skill. " : "It comes from \(entry.sourceWord), listed in the Omni Agent Marketplace. "
         TextPrompt.confirmPlain(title: "Install \(entry.name) for \(bot)?",
                                 message: from + "The gateway downloads it and checks it before it is installed. \(bot) can use it in new chats.",
                                 action: "Install", from: presenter) { [weak self] in
@@ -2248,11 +2250,15 @@ struct MarketplaceMore: View {
     var body: some View {
         // [connect-find] Connectors is one of the page's kinds now (All · Plugins · Skills · Connectors): its row under
         // the last shelf here was a second way in on the same page, and the one nobody reached.
+        if OmniEdition.allowsNousMarketplace { section }   // [omni] Nous's developer guide and Marketplace website
+    }
+
+    @ViewBuilder private var section: some View {
         Section {
             link("Make an Omni Agent Plugin", Self.developerURL, id: "marketplace.developer")
             link("Open the Marketplace Website", Self.websiteURL, id: "marketplace.website")
         } header: { HQSectionLabel { Text("Developer?") } } footer: { HQSectionFooter {
-            Text("Build a plugin or a skill for your Omni Agent and send it to Nous to be listed.")
+            Text("Build a plugin or a skill for your Omni Agent and send it to the Marketplace to be listed.")
         } }
     }
 
@@ -2317,7 +2323,7 @@ struct MarketplaceConnectors: View {
                     if !model.fresh("catalog") { await model.reloadCatalog() }
                 }
             } footer: { HQSectionFooter {
-                Text("What \(model.botName) has connected, apps through a Nous account, and adding a connector by web address or command.")
+                Text("What \(model.botName) has connected, managed apps, and adding a connector by web address or command.")
             } }
         }
     }

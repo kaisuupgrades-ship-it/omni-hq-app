@@ -100,7 +100,7 @@ struct AttachmentReviewPipelineTests {
         r.s.flushChanges()
         #expect(r.s.isRunning)
         #expect(r.h.client.calls("session.active_list").isEmpty)
-        #expect(!r.s.messages.contains { $0.error == "Hermes ended this turn without a reply." })
+        #expect(!r.s.messages.contains { $0.error == "Omni Agent ended this turn without a reply." })
         gate.open()
         #expect(await waitUntil { r.h.client.calls("prompt.submit").count == 1 })
         // From the submit on, the turn is the gateway's: the watch (and the 15 s rule) count from now.

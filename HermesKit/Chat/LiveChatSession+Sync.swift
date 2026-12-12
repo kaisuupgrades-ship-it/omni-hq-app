@@ -1441,7 +1441,7 @@ extension LiveChatSession {
                     localCounter += 1
                     AppLog.note("turn", "watchdog \(logIds): no reply after the read; \"ended this turn without a reply\" card shown\(sentSince != nil ? " above the message sent since" : "")")
                     var card = ChatMessage(id: "local-error-\(localCounter)", role: .assistant, parts: [], timestamp: Date(), rowId: nil)
-                    card.error = "Hermes ended this turn without a reply."
+                    card.error = "Omni Agent ended this turn without a reply."
                     insertMessage(card, at: end)
                 }
             }

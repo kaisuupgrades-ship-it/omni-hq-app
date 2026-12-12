@@ -11,7 +11,7 @@ nonisolated enum DesktopThemeInstall {
     static let file = "~/.hermes/desktop-plugins/hermes-hq-theme/plugin.js"
     static let link = "https://github.com/mrcharlesiv/hermes-hq/tree/main/desktop-plugin/hermes-hq-theme"
     /// The bundled copy of `desktop-plugin/hermes-hq-theme/plugin.js` (the whole-app look, 2026-10-19).
-    static let sha256 = "41c31d701da1415a9bfe0c84fa725526d63499b484bab7aea74258b8bcbb68ca"
+    static let sha256 = "4863eabaad6b040ece69df39677786f88c0343d275204222b9dc6b7e3ce5865a"
     /// The web's native limit for the file (HermesNative.swift:2366).
     static let maxBytes = 256 * 1024
     static let timeout: TimeInterval = 15
@@ -79,7 +79,7 @@ nonisolated enum DesktopThemeInstall {
         }
     }
 
-    static let addedNote = "Added. In the desktop app, open Settings › Appearance › Theme and pick Omni or Nous High Contrast."
+    static let addedNote = "Added. In the desktop app, open Settings › Appearance › Theme and pick Omni or Omni High Contrast."
     // UX study #60: one short sentence each; the install steps show once the link is copied, or with the link if copying fails.
     static let elsewhereNote = "Using the agent’s desktop app on another computer? Copy the link to add the themes there."
     static let copiedNote = "Copied. In that desktop app’s Settings, open Plugins › Manage plugins › Install from Git and paste the link."
@@ -88,7 +88,7 @@ nonisolated enum DesktopThemeInstall {
     /// `targets[0].title` is the computer's name on this phone (its address only when it has no name).
     static func description(targets: [GatewayAccountRow]) -> String {
         let place = targets.count == 1 ? " on \(targets[0].title)" : ""
-        return "Adds two themes to the agent’s desktop app\(place): Omni, this app’s look, and Nous High Contrast."
+        return "Adds two themes to the agent’s desktop app\(place): Omni, this app’s look, and Omni High Contrast."
     }
 
     /// Saved computers this phone is signed in to: the one in use first, then the saved order

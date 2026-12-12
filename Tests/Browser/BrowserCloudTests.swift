@@ -52,7 +52,9 @@ struct BrowserCloudTests {
     }
 
     @Test func settingsFindsBrowserUseCloud() {
-        #expect(SettingsSearch.results("browser use", in: SettingsSearch.rootPages).first?.label == "Browser Use Cloud")
+        if OmniEdition.allowsCloudBrowser {   // [omni] the client edition has no Browser Use Cloud page
+            #expect(SettingsSearch.results("browser use", in: SettingsSearch.rootPages).first?.label == "Browser Use Cloud")
+        }
         #expect(SettingsNavigator.category(of: "browser-use-cloud") == .gateway)
     }
 
@@ -78,7 +80,7 @@ struct BrowserCloudTests {
         #expect(hosted.hosted && !hosted.cloud)
         #expect(BrowserChoiceModel.explanation(hosted, name: "Wren") == nil, "no notice: the page offers its two browsers")
         #expect(BrowserChoiceModel.takeOverTitle(hosted, name: "Wren") == nil, "there is no Chrome to run for it there")
-        #expect(BrowserChoiceModel.summary(hosted) == "Nous Portal")
+        #expect(BrowserChoiceModel.summary(hosted) == "Hosted")
         let cloud = try choice(["mode": "cloud", "changeable": false, "blocked": "cloud", "can_take_over": true, "hosted": true])
         #expect(cloud.hosted && cloud.cloud && BrowserChoiceModel.summary(cloud) == "Browser Use Cloud")
         #expect(!(try choice(["changeable": true])).hosted, "3.10 and older, and a computer of your own")

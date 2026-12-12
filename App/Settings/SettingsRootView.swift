@@ -1513,8 +1513,10 @@ struct SettingsRootView: View {
                     .accessibilityIdentifier("settings.providers")
                 NavRow(title: "Keys", systemImage: "key") { SettingsNavigator.openRoot("keys", router: router) }
                     .accessibilityIdentifier("settings.keys")
-                NavRow(title: "Billing", systemImage: "creditcard") { SettingsNavigator.openRoot("billing", router: router) }
-                    .accessibilityIdentifier("settings.billing")
+                if OmniEdition.allowsNousServices {   // [omni] the gateway's Nous Portal plan; Omni bills its clients itself
+                    NavRow(title: "Billing", systemImage: "creditcard") { SettingsNavigator.openRoot("billing", router: router) }
+                        .accessibilityIdentifier("settings.billing")
+                }
             } header: {
                 if !model.twoColumn {
                     HQSectionLabel { Text("Accounts, Keys & Passwords") }

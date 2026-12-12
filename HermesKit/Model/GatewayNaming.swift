@@ -7,7 +7,10 @@ import Foundation
 
 nonisolated enum GatewayNaming {
     static let unnamed = "Your Gateway"
-    static let nousAccountName = "Nous account"
+    /// [omni] A gateway's own browser sign-in (Hermes's dashboard login): named for what it is, not the upstream vendor.
+    static let nousAccountName = "Browser sign-in"
+    /// [omni] Signed in with Sign in with Omni (Omni's website account).
+    static let omniAccountName = "Omni account"
     /// [own-login] Signed in on the gateway's own sign-in page (self-hosted OIDC), not with Nous.
     static let ownLoginAccountName = "Single sign-on"
     /// [ssh] A Hermes reached through an SSH tunnel has no account of its own to name.
@@ -67,12 +70,14 @@ nonisolated enum GatewayNaming {
 
     static let openClawAccountName = "OpenClaw"
 
-    /// The account's name in a row: "OpenClaw" for OpenClaw gateways, "Nous account" for Sign in with Nous, else the username.
+    /// The account's name in a row: "OpenClaw" for OpenClaw gateways, "Omni account" for Sign in with Omni, "Browser sign-in"
+    /// for a gateway's own browser login, else the username.
     static func accountName(_ account: GatewayAccount) -> String {
         switch account.kind {
         case .openclaw: return openClawAccountName
         case .nous:
             if account.provider == LoopbackSession.provider { return sshAccountName }   // [ssh] no account: the tunnel is the way in
+            if account.provider == OmniProtocol.provider { return omniAccountName }   // [omni] Sign in with Omni
             return account.usesOwnLogin ? ownLoginAccountName : nousAccountName
         case .password: return account.username ?? ""
         }

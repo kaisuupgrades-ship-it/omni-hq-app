@@ -29,7 +29,7 @@ import UIKit
         #expect(first.categoryLabel == "Finance")
         #expect(first.isOfficial)
         #expect(!first.isBuiltIn)
-        #expect(first.sourceWord == "Nous")
+        #expect(first.sourceWord == "Official")
         #expect(first.installCommand == "hermes skills install official/finance/stocks")
         #expect(first.pageURL?.absoluteString == "https://hermes-agent.nousresearch.com/marketplace/skills/hermes-optional/finance/stocks")
         #expect(list[1].isBuiltIn)

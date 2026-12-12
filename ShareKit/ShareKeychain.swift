@@ -44,7 +44,7 @@ nonisolated struct SystemShareKeychain: ShareKeychainStore {
 }
 
 /// The current account as the extension uses it: its gateway and its session cookies (raw, as the app wrote them), or
-/// its Nous token pair for a Sign in with Nous account (which never holds cookies).
+/// its Nous token pair for a Sign In with Browser account (which never holds cookies).
 nonisolated struct ShareAccount: @unchecked Sendable {
     let key: String
     let url: String
@@ -59,7 +59,7 @@ nonisolated struct ShareAccount: @unchecked Sendable {
     var overSSH = false
 }
 
-/// Sign in with Nous: `NousTokens` as the Keychain item stores it, the same JSON keys. Portal rotates the refresh token
+/// Sign In with Browser: `NousTokens` as the Keychain item stores it, the same JSON keys. Portal rotates the refresh token
 /// on every use and treats a replayed one as theft (it revokes the whole session).
 nonisolated struct ShareNous: Equatable, Sendable {
     var accessToken: String

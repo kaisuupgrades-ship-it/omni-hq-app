@@ -47,7 +47,7 @@ import UIKit
         if prefill?.isOpenClaw == true { flow.formModel.engine = .openclaw }
         let nav = flow.navigationController
         // Its guide offers Hermes Cloud too: this sheet makes way for that one (the switch was already confirmed).
-        if prefill == nil {
+        if prefill == nil, OmniEdition.allowsNousCloud {   // [omni] client edition: no Nous Portal hosting
             flow.openCloud = { [weak nav, weak host] in
                 nav?.dismiss(animated: true) { CloudGatewayFlow.present(from: host, services: services) }
             }

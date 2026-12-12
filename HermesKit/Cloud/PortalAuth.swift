@@ -1,7 +1,7 @@
 // Hermes Cloud's sign-in: the phone's own login to Nous Portal, apart from any gateway's. Portal publishes OAuth for its
 // agent-management API (`/.well-known/oauth-authorization-server`): a public client registers itself (RFC 7591, no
 // secret), signs in with PKCE in the system browser, and gets a bearer + rotating refresh token with scope
-// `mcp:manage_agents`. The redirect is the same loopback relay Sign in with Nous uses, so each sign-in registers a
+// `mcp:manage_agents`. The redirect is the same loopback relay Sign In with Browser uses, so each sign-in registers a
 // client for its own port (Portal matches redirect URIs exactly). The pair lives in its own Keychain item.
 
 import Foundation

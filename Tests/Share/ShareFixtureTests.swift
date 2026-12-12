@@ -148,7 +148,7 @@ nonisolated struct ShareFixtureAccount: Sendable {
         return ShareFixtureAccount(keychain: MemoryShareKeychain(item), roster: roster)
     }
 
-    /// A Sign in with Nous account: a bearer pair and no cookies.
+    /// A Sign In with Browser account: a bearer pair and no cookies.
     private func nousAccount(_ pair: [String: Any]) throws -> ShareFixtureAccount {
         let credentials = try #require(ShareFixture.credentials)
         let item = ShareSamples.item(url: credentials.url, username: "nous-fixture", cookies: nil, nous: pair)
@@ -485,7 +485,7 @@ nonisolated struct ShareFixtureAccount: Sendable {
         #expect(state.labels.filter { $0 == "UPGRADE /api/ws" }.count == 1)       // no second socket, no second try
     }
 
-    // MARK: §7.9 Sign in with Nous
+    // MARK: §7.9 Sign In with Browser
 
     @Test func aNousAccountSharesWithItsBearerAndNoCookies() async throws {
         try await ShareFixture.post("share-reset")

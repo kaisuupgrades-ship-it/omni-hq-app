@@ -100,7 +100,7 @@ struct ToolsetSetupSections: View {
                     providerRow(provider, config: config)
                 }
                 if let name = page.needsNous {
-                    NoticeRow(text: "Sign in with your Nous account. \(name) is saved but will only work once you sign in with your Nous account.",
+                    NoticeRow(text: "Sign in to the provider’s account. \(name) is saved but will only work once the gateway is signed in.",
                               symbol: "person.crop.circle.badge.exclamationmark", tint: .orange, action: "Open Gateway",
                               run: { SettingsNavigator.openRoot("gateway", router: router) })
                 }

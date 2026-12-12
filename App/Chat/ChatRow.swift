@@ -1559,12 +1559,13 @@ nonisolated enum ChatRowBuilder {
     /// drops the retry wording (`withoutRetryWords`). `bot`: the chat's bot, which the card names (not the software).
     static func errorReason(_ error: String, retry: Bool = false, bot: String = "Omni Agent") -> String {
         let trimmed = error.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty || trimmed == "Hermes ended this turn without a reply." {
+        if trimmed.isEmpty || trimmed == "Hermes ended this turn without a reply." || trimmed == "Omni Agent ended this turn without a reply." {
             // `no_reply` (spec 06 §5.6.2): the gateway's sentence always says Hermes; the card says which bot.
             return retry ? "\(bot) ended this turn without a reply. \(DeviceWord.Tap) Try Again to send it again." : "\(bot) ended this turn without a reply."
         }
         // The app's own stand-in when the gateway sent no words: it says "Hermes" under a title that names the bot.
         let ownFallback = trimmed == "Hermes couldn't finish this turn." || trimmed == "Hermes couldn’t finish this turn."
+            || trimmed == "Omni Agent couldn’t finish this turn."
         if !ownFallback && trimmed.count <= 160 && !trimmed.contains(where: \.isNewline) { return trimmed }
         return retry ? "Something went wrong while \(bot) was replying. Try again, or copy the details if it keeps happening."
             : "Something went wrong while \(bot) was replying. Copy the details if it keeps happening."

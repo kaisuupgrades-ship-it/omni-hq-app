@@ -160,7 +160,7 @@ nonisolated enum GatewayAddress {
     }
 
     /// A gateway this phone reaches through Tailscale, over http or https: a tailnet address or a *.ts.net name.
-    /// Sign in with Nous and public addresses are not, so their words never send people looking for Tailscale.
+    /// Sign In with Browser and public addresses are not, so their words never send people looking for Tailscale.
     static func throughTailscale(_ url: URL) -> Bool {
         guard let host = url.host(percentEncoded: false)?.lowercased() else { return false }
         let name = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]."))

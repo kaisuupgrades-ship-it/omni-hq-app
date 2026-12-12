@@ -106,4 +106,19 @@ import Testing
         #expect(model.busy == nil)
         #expect(model.debugError == GatewayFailure.omniNoAgents.message)
     }
+
+    /// [omni] Jon 2026-12-11, build 117: Settings › Passwords › On This iPhone said "Gateway Sign-In: Nous Account" for his
+    /// Sign in with Omni login. It names the Omni account, and the gateways list's row says the same.
+    @Test func signInIsNamedOmniAccount() throws {
+        let base = try #require(URL(string: "https://jon.agents.omniaiagency.co"))
+        let omni = GatewayAccount(id: "nous:u1@jon", baseURL: base, kind: .nous, username: nil, label: "Ramped Demo", provider: OmniProtocol.provider)
+        #expect(PasswordsLayout.signInName(omni) == "Omni Account")
+        #expect(GatewayNaming.accountName(omni) == "Omni account")
+        let dashboard = GatewayAccount(id: "nous:u2@jon", baseURL: base, kind: .nous, username: nil, label: "Mac")
+        #expect(PasswordsLayout.signInName(dashboard) == "Browser Sign-In")
+        #expect(GatewayNaming.accountName(dashboard) == "Browser sign-in")
+        for name in [PasswordsLayout.signInName(omni), PasswordsLayout.signInName(dashboard), GatewayNaming.accountName(dashboard)] {
+            #expect(!name.contains("Nous"), "\(name)")
+        }
+    }
 }

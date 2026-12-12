@@ -65,7 +65,7 @@ import UIKit
         working = switch change {
         case .copy: "Copying your Chrome profile…"
         case .refresh: "Copying your sign-ins again…"
-        case .own: choice?.hosted == true ? "Switching back to Nous Portal’s browser…" : "Switching back to its own profile…"
+        case .own: choice?.hosted == true ? "Switching back to the hosted browser…" : "Switching back to its own profile…"
         case .window: "Restarting \(bot.name)’s browser…"
         case .takeOver: "Setting up \(bot.name)’s browser…"
         case .cloud: "Switching to Browser Use Cloud…"
@@ -194,7 +194,7 @@ import UIKit
         if choice.changeable { return choice.copy.map { "Copy of \($0.name)" } ?? "Its Own" }
         return switch choice.blocked {
         case "cloud": "Browser Use Cloud"
-        case "hosted": "Nous Portal"
+        case "hosted": "Hosted"
         case "real_profile": "Real Chrome"
         case "released", "off": "Off"
         case "no_browser": "No Browser"
@@ -260,8 +260,8 @@ struct BrowserChoiceView: View {
                 if let explanation = BrowserChoiceModel.explanation(choice, name: model.bot.name) {
                     blockedSection(choice, explanation: explanation)
                 }
-                if choice.hosted { hostedSection(choice) } else { profileSection(choice) }
-                if model.cloud != nil { cloudSection(choice) }
+                if choice.hosted { if OmniEdition.allowsNousBrowser { hostedSection(choice) } } else { profileSection(choice) }   // [omni] no hosted browser in the client edition
+                if model.cloud != nil, OmniEdition.allowsCloudBrowser || choice.cloud { cloudSection(choice) }   // [omni] client: only to leave it
                 if !choice.cloud, !choice.hosted { windowSection(choice) }
             } else {
                 Section {
@@ -306,7 +306,7 @@ struct BrowserChoiceView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(model.choice?.hosted == true
-                 ? "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to Nous Portal’s browser."
+                 ? "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to the hosted browser."
                  : "Bots set to Browser Use Cloud can’t open a browser until you add a key again or switch them back to their own.")
         }
         .alert("Let Omni Run \(model.bot.name)’s Browser?", isPresented: $model.confirmingTakeOver,
@@ -352,7 +352,8 @@ struct BrowserChoiceView: View {
                     .accessibilityIdentifier("browser.choice.refresh")
             }
         } header: { HQSectionLabel {
-            Text("Profile")
+            // [omni] Client edition: Chrome on the agent's own computer is the browser, so the page says which.
+            Text(OmniEdition.allowsCloudBrowser ? "Profile" : "Chrome on \(model.bot.name)’s Computer")
         } } footer: { HQSectionFooter {
             if choice.cloud {
                 Text("Its Own Profile brings back \(model.bot.name)’s Chrome on \(HostWord.phrase), with the sign-ins it had there.")
@@ -371,12 +372,12 @@ struct BrowserChoiceView: View {
     /// [cloud-hosted] On Hermes Cloud a bot has no Chrome of its own: the first choice is the browser Hermes Cloud gives it.
     @ViewBuilder private func hostedSection(_ choice: BrowserChoice) -> some View {
         Section {
-            row(title: "Nous Portal’s Browser", value: nil, hint: "The cloud browser Nous Portal sets up", selected: !choice.cloud,
+            row(title: "Hosted Browser", value: nil, hint: "The cloud browser the host sets up", selected: !choice.cloud,
                 enabled: choice.cloud, id: "browser.choice.hosted") { if choice.cloud { model.apply(.own) } }
         } header: { HQSectionLabel {
             Text("Browser")
         } } footer: { HQSectionFooter {
-            Text("\(model.bot.name) browses in the cloud browser that comes with Nous Portal. It can’t be watched or taken over here, and it starts signed out each time.")
+            Text("\(model.bot.name) browses in the cloud browser that comes with its hosting. It can’t be watched or taken over here, and it starts signed out each time.")
         } }
         .disabled(!choice.cloud)
     }

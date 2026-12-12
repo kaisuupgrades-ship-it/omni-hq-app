@@ -447,12 +447,12 @@ struct GatewayPageView: View {
                 .accessibilityIdentifier("gateway.add")
                 .hqMacPushButton(leading: true)   // [mac] Stress test 2026-10-28 #51: a push button under the list's rows, at its leading edge
                 .hqMacSettingsControl()   // [mac] Stress test 2026-10-28 round 10: 59 pt like the rows (it was 62)
-                Button { model.addCloudGateway() } label: {
+                if OmniEdition.allowsNousCloud { Button { model.addCloudGateway() } label: {
                     if DeviceWord.isMac { Text(CloudCopy.menuTitle) } else { Label(CloudCopy.menuTitle, systemImage: "cloud") }
                 }
                 .accessibilityIdentifier("gateway.add-cloud")
                 .hqMacPushButton(leading: true)
-                .hqMacSettingsControl()
+                .hqMacSettingsControl() }   // [omni] client edition: no Nous Portal hosting (OmniEdition.allowsNousCloud)
             } header: { HQSectionLabel {
                 HStack {
                     Text("Gateways")

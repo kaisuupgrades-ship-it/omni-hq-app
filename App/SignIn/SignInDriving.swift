@@ -9,7 +9,7 @@ protocol SignInDriving: AnyObject {
     func probe(_ address: String) async -> SignInOptions
     /// Typed sign-in (spec 01 §5.1). Throws `SignInError` (or a URLError/HTTPError, mapped by `SignInCopy`).
     func signInWithPassword(address: String, username: String, password: String) async throws
-    /// Sign in with Nous (spec 01 §6.1): the system sheet, the loopback catch, the bearer pair.
+    /// Sign In with Browser (spec 01 §6.1): the system sheet, the loopback catch, the bearer pair.
     func signInWithNous(address: String) async throws
 
     // [onboarding] Added with defaults (below), so a driver written before them still conforms.
@@ -123,7 +123,7 @@ nonisolated enum SignInCopy {
 
     static let messages: [String: String] = [
         "auth-rejected": "Your Omni Agent didn’t accept that username or password.",
-        "no-password": "No password sign-in here: try Sign in with Nous, or add HERMES_DASHBOARD_BASIC_AUTH_USERNAME and HERMES_DASHBOARD_BASIC_AUTH_PASSWORD to ~/.hermes/.env on the computer running Omni Agent and restart the Omni Agent dashboard.",
+        "no-password": "No password sign-in here: try Sign In with Browser, or add HERMES_DASHBOARD_BASIC_AUTH_USERNAME and HERMES_DASHBOARD_BASIC_AUTH_PASSWORD to ~/.hermes/.env on the computer running Omni Agent and restart the Omni Agent dashboard.",
         "signed-out": "Sign in to your Omni Agent to continue.",
         "session-ended": "Your session on this Omni Agent ended. Enter your password to sign in again.",
         "insecure-url": "Use an https:// address. Plain http:// works only for private addresses: your local network, a VPN such as Tailscale or WireGuard, and names ending in .local, .lan, .internal or .home.arpa.",
@@ -145,10 +145,10 @@ nonisolated enum SignInCopy {
         "tailscale-off": "Turn on Tailscale to reach your Omni Agent, then try again.",
         "gateway-outdated": "\(HostWord.sentence) runs a version of Omni Agent that’s too old for Omni. Update Omni Agent on it, then try again.",
         "host-rejected": "Your Omni Agent doesn’t accept connections at this address yet. On the computer running Omni Agent, set HERMES_DASHBOARD_PUBLIC_URL in ~/.hermes/.env to this exact address, restart the Omni Agent dashboard, then try again.",
-        "nous-unavailable": "This Omni Agent doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below.",
+        "nous-unavailable": "This Omni Agent doesn’t offer Sign In with Browser yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below.",
         "nous-cancelled": "",
-        "nous-failed": "Nous sign-in didn’t finish. Try again.",
-        "not-owner": "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Omni Agent was set up with.",
+        "nous-failed": "The browser sign-in didn’t finish. Try again.",
+        "not-owner": "This account isn’t allowed in. \(DeviceWord.Tap) Use Another Account and sign in with the one this Omni Agent was set up with.",
     ]
 
     /// [cf-access] The form's Cloudflare Access part (public issue #37).
@@ -296,19 +296,19 @@ nonisolated enum SignInCopy {
 
     static func subtitle(_ ways: SignInWays?) -> String {
         switch ways {
-        case .password: return "This Omni Agent uses a username and password. To sign in with your Nous account instead, it needs a one-time setup on its computer: \(DeviceWord.tap) Need help connecting? below."
-        case .nous: return "This Omni Agent uses Nous sign-in. Use the Nous account it was set up with."
+        case .password: return "This Omni Agent uses a username and password. To sign in in the browser instead, it needs a one-time setup on its computer: \(DeviceWord.tap) Need help connecting? below."
+        case .nous: return "This Omni Agent uses a browser sign-in. Use the account it was set up with."
         default: return "Paste or type the address of your Omni Agent, then sign in."
         }
     }
 
-    /// [nous-different-account] Under Sign in with Nous: a private sheet, so Safari's saved Nous login can't pick the
+    /// [nous-different-account] Under Sign In with Browser: a private sheet, so Safari's saved Nous login can't pick the
     /// account.
-    static let otherNousAccount = "Use Another Nous Account"
+    static let otherNousAccount = "Use Another Account"
 
     static func footnote(_ ways: SignInWays?) -> String {
         ways == .nous
-            ? "Nous handles the sign-in in a secure sheet; Omni never sees your Nous password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
+            ? "The sign-in happens in a secure sheet; Omni never sees your password. Your session stays in \(DeviceWord.system) Keychain to reconnect."
             : "Omni keeps your session in \(DeviceWord.system) Keychain to reconnect. Your password is never stored."
     }
 }

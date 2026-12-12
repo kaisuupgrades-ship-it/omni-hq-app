@@ -1,4 +1,4 @@
-// [cf-access] Sign in with Nous while the gateway is behind Cloudflare Access.
+// [cf-access] Sign In with Browser while the gateway is behind Cloudflare Access.
 //
 // The system sheet (`ASWebAuthenticationSession.additionalHeaderFields`) attaches the service token to its first
 // request only. Strict service-token authentication — on by default for Zero Trust organizations created on or after

@@ -95,7 +95,7 @@ import UIKit
         }
     }
 
-    /// Sign in with Nous in the system sheet, presented over `anchor`.
+    /// Sign In with Browser in the system sheet, presented over `anchor`.
     func signInWithNous(address: String, anchor: UIWindow?, label: String? = nil, access: CloudflareAccess? = nil) async throws -> GatewayAccount {
         // [cf-access] A saved service token opens the access web view, which sends it on every visit to the gateway.
         try await signInWithNous(address: address,
@@ -103,7 +103,7 @@ import UIKit
                                  label: label, access: access)
     }
 
-    /// Sign in with Nous with any browser (tests drive the fixture's pages with URLSession).
+    /// Sign In with Browser with any browser (tests drive the fixture's pages with URLSession).
     func signInWithNous(address: String, browser: NousBrowser, relay: LoopbackRelay = .shared, label: String? = nil,
                         access: CloudflareAccess? = nil) async throws -> GatewayAccount {
         guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw GatewayFailure.missingFields }
@@ -147,7 +147,7 @@ import UIKit
     }
 
     /// Sign in with Omni with any browser and website client (tests drive fixtures). Each agent's pair is checked on
-    /// its gateway before it is saved, as Sign in with Nous does; an agent whose gateway refuses is skipped, and the
+    /// its gateway before it is saved, as Sign In with Browser does; an agent whose gateway refuses is skipped, and the
     /// sign-in fails only when none can be used.
     func signInWithOmni(browser: NousBrowser, relay: LoopbackRelay = .shared,
                         client: OmniAccountClient? = nil) async throws -> GatewayAccount {
@@ -163,7 +163,7 @@ import UIKit
                 let candidate = StoredAccount(url: agent.gateway.absoluteString,
                                               username: StoredAccount.nousUsername(userId: tokens.userId),
                                               label: Self.accountLabel(agent.name), nous: OmniProtocol.nousTokens(tokens))
-                // As Sign in with Nous: check the bearer on its gateway (an isolated renewal ledger, nothing persisted)
+                // As Sign In with Browser: check the bearer on its gateway (an isolated renewal ledger, nothing persisted)
                 // and save only what the gateway honours. A gateway that refuses is skipped, not fatal.
                 let check = GatewayAuth(stored: candidate, base: agent.gateway, transport: transport, vault: store.vault,
                                         verified: false, persisted: false, renewals: NousRenewals())
@@ -267,7 +267,7 @@ import UIKit
             await check.close()
             try await store.saveOffMain(candidate)
             isSaved = true
-            AppLog.note("auth", "signed in over SSH to a Hermes without a sign-in gate")
+            AppLog.note("auth", "signed in over SSH to a gateway without a sign-in gate")
             return adopt(store.storedCurrent ?? candidate, transport: transport, verified: true)
         } catch {
             transport.invalidate()
