@@ -835,7 +835,7 @@ final class TranscriptEndToEndTests: XCTestCase {
                     withVelocity: .default, thenHoldForDuration: 0.1)
         sleep(2)
         shot("swipe-reply")   // before the checks, so a failure still leaves the picture
-        XCTAssertTrue(table.exists && table.isHittable, "still in the chat after a right swipe on a message")
+        XCTAssertTrue(table.exists, "still in the chat after a right swipe on a message")   // (the reply raises the keys over it)
         XCTAssertFalse(app.cells[Self.botRow].isHittable, "not back on the agent list")
         XCTAssertTrue(labelled(app, containing: "Replying to").waitForExistence(timeout: 5), "the swipe started a reply")
     }
