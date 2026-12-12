@@ -16,6 +16,7 @@ IntentsWordingTests
 DisplayNameTests
 KeychainVaultTests
 OmniSignInTests
+OmniConnectAppsTests
 OnboardingModelTests
 OnboardingFlowTests
 BrandCopyTests

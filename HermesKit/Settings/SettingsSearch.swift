@@ -229,7 +229,7 @@ nonisolated enum SettingsSearch {
         ("capabilities", "Capabilities", ["abilities", "what bots can do"]),   // [cap-pages]
         // [tile-models] The model the tiles' jobs run, and their fallback.
         ("tile-model", "Tile Model", ["tiles", "tile model", "dashboard", "fallback", "jobs model", "cron model"]),
-        ("composio", "Composio", ["connect apps", "api key", "gmail", "slack", "apps"]),   // [composio-row]
+        ("composio", OmniConnectApps.isOn ? OmniConnectApps.title : "Composio", ["connect apps", "api key", "gmail", "slack", "apps"]),   // [composio-row]
         ("about", "About", ["version", "support", "privacy", "build", "app version"]),
         ("backup-reset", "Backup & Reset", ["backup", "factory"]),
         // [macpass-settings2] Device Access was not found at all ("contacts", "location", "health" found nothing).

@@ -349,10 +349,12 @@ struct PasswordsPageView: View {
                 }
                 .accessibilityIdentifier("passwords.sign-in")
             }
-            NavRow(title: "Composio Key", systemImage: "powerplug", value: composio.saved ? "····\(composio.hint)" : "Not Set") {
-                router.push(ConnectAppsScreens.makeRoot(services: router.services))
+            if !OmniConnectApps.isOn {   // [omni-connect] Omni's client edition keeps no Composio key on this device
+                NavRow(title: "Composio Key", systemImage: "powerplug", value: composio.saved ? "····\(composio.hint)" : "Not Set") {
+                    router.push(ConnectAppsScreens.makeRoot(services: router.services))
+                }
+                .accessibilityIdentifier("passwords.composio")
             }
-            .accessibilityIdentifier("passwords.composio")
         } header: { HQSectionLabel {
             Text("On This \(DeviceWord.name)")
         } } footer: { HQSectionFooter {

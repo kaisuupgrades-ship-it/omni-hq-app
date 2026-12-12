@@ -17,7 +17,8 @@ enum ConnectAppsFeature {
 /// [composio-row] Composio's row in More (and, on the Mac, in Capabilities): its id is the page's tab and search id.
 enum ComposioRow {
     static let id = "composio"
-    static let title = "Composio"
+    /// [omni-connect] Omni's client edition names it for what it does (no Composio key there).
+    static var title: String { OmniConnectApps.isOn ? OmniConnectApps.title : "Composio" }
     static let symbol = "app.connected.to.app.below.fill"
     /// For a bar, the Mac's rows and Settings › Tabs: the symbol has no outline of its own.
     static let outline = symbol

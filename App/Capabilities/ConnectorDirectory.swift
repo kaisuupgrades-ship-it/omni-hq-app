@@ -251,10 +251,14 @@ struct ComposioSection: View {
     /// Read when the row shows (and again on the way back from the key page): the Keychain is not read per redraw.
     @State private var keySaved = false
 
-    static let header = "Composio"
-    static func title(keySaved: Bool) -> String { keySaved ? "Your Composio Apps" : "Use Your Composio API Key" }
+    static var header: String { OmniConnectApps.isOn ? OmniConnectApps.title : "Composio" }
+    static func title(keySaved: Bool) -> String {
+        if OmniConnectApps.isOn { return "Connect More Apps" }   // [omni-connect] signed in with Omni, no key
+        return keySaved ? "Your Composio Apps" : "Use Your Composio API Key"
+    }
     static func detail(keySaved: Bool) -> String {
-        keySaved ? "Not here? Look in your Composio apps" : "Not here? Composio has hundreds more apps"
+        if OmniConnectApps.isOn { return "Not here? Sign in to hundreds more with Omni" }
+        return keySaved ? "Not here? Look in your Composio apps" : "Not here? Composio has hundreds more apps"
     }
     /// The row shows only when a search is typed, the page's lists have loaded, and none of them holds a match.
     static func cameUpShort(query: String, loaded: Bool, matches: Int) -> Bool { !query.isEmpty && loaded && matches == 0 }
@@ -264,11 +268,11 @@ struct ComposioSection: View {
             Section {
                 Button { router.push(ConnectAppsScreens.makeRoot(services: model.services)) } label: {
                     ConnectorWayRow(title: Self.title(keySaved: keySaved), detail: Self.detail(keySaved: keySaved),
-                                    symbol: "key")
+                                    symbol: OmniConnectApps.isOn ? ComposioRow.symbol : "key")
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("connectors.connect-apps")
-                .onAppear { keySaved = ComposioKeychain().status().saved }
+                .onAppear { if !OmniConnectApps.isOn { keySaved = ComposioKeychain().status().saved } }
             } header: { HQSectionLabel { Text(Self.header) } }
         }
     }

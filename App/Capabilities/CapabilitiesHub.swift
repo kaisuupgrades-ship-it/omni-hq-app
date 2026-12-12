@@ -66,7 +66,10 @@ struct CapabilitiesHubView: View {
 
     static let footer = "Each bot has its own. Choose the bot at the top of each page."
     /// [composio-row] Under the Mac's Composio row: why it is apart from the four lists.
-    static let composioFooter = "Apps through your own Composio API key, shared by the bots you choose."
+    static var composioFooter: String {
+        OmniConnectApps.isOn ? "Apps your agent can use, connected with your Omni sign-in."   // [omni-connect]
+            : "Apps through your own Composio API key, shared by the bots you choose."
+    }
     /// [composio-row] Owner 2026-11-12 ("get it right"): on the Mac, where More dissolves and Connectors lives on this
     /// page, Composio is here too, right under the four lists and in a group of its own (it is one account for all
     /// bots, not a list each bot has). The iPhone has its row in More, under Connectors, so not a second one here.

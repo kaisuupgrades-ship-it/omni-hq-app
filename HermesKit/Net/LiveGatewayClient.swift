@@ -259,6 +259,16 @@ nonisolated final class LiveGatewayClient: GatewayClient, GatewayTransfers, Gate
 
     // MARK: Extras for the app
 
+    /// [omni-connect] The agent's current Sign in with Omni access token (renewed first when due), for the Omni
+    /// website's own calls about this agent (HermesKit/Net/OmniConnections.swift). Only for an account signed in with
+    /// Omni: no other account's bearer is ever sent to another origin.
+    func omniBearer() async throws -> String {
+        guard account.kind == .nous, account.provider == OmniProtocol.provider else { throw OmniConnections.Failure.signIn }
+        let (_, access) = try await auth.prepareTransfer(URLRequest(url: account.baseURL))
+        guard let access, !access.isEmpty else { throw OmniConnections.Failure.signIn }
+        return access
+    }
+
     // [browser] A gateway plugin's websocket (hermes-hq-browser's activity list and watch stream): a fresh single-use
     // ticket per socket, as the web app's native shell minted one for every sibling socket. Not the /api/ws lane.
     func pluginSocket(path: String, query: [URLQueryItem]) async throws -> URLSessionWebSocketTask {
