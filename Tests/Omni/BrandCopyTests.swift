@@ -114,8 +114,15 @@ import Testing
             "Hermes HQ Screen",
             "HQ",
         ],
+        // (also: Nous Portal hosting)
         "HermesKit/Cloud/PortalAuth.swift": [
             "HQ",
+            "Sign in to Nous Portal again.",
+            "Nous Portal had a problem. Try again.",
+            "Nous Portal refused the sign-in.",
+            "Nous Portal took too long to answer.",
+            "The connection to Nous Portal dropped.",
+            "Couldn’t reach Nous Portal.",
         ],
         "HermesKit/Settings/BrandText.swift": [
             "\\bHermes HQ\\b",
@@ -261,14 +268,6 @@ import Testing
             "Nous Portal refused that.",
             "Your Nous account can’t manage Nous Portal agents.",
             "Nous Portal is busy. Try again in a minute.",
-        ],
-        "HermesKit/Cloud/PortalAuth.swift": [
-            "Sign in to Nous Portal again.",
-            "Nous Portal had a problem. Try again.",
-            "Nous Portal refused the sign-in.",
-            "Nous Portal took too long to answer.",
-            "The connection to Nous Portal dropped.",
-            "Couldn’t reach Nous Portal.",
         ],
         // MARK: Nous account services: out of reach in the client edition (OmniEdition.allowsNousServices: no managed apps, no Settings › Billing)
         "App/Settings/Config/VaultBillingPages.swift": [
