@@ -127,11 +127,11 @@ import Testing
     /// [omni] Jon 2026-12-11: the client edition has no Nous features at all: no Sign in with Nous, no Nous Portal
     /// hosting (its panel, provisioning, Manage on Nous Portal, its Desktop), no managed apps through a Nous account or
     /// Nous billing, no hosted cloud browser, no official-skills shelf or links to Nous's Marketplace website.
-    @Test func clientEditionHasNoNousEntryPoints() throws {
+    @Test func noEditionHasNousEntryPoints() throws {
         let status = try JSONValue.parseFast(Data(#"{"auth_required":true,"auth_providers":["nous","basic"],"auth_flows":["native_pkce"]}"#.utf8))
         let hosted = URL(string: "https://research-bot-3f2a.agents.nousresearch.com")
         #expect(NousGatewayProtocol.offersNous(status: status), "the fixture does offer Nous")
-        #if OMNI_CLIENT_EDITION
+        // [omni-role] For clients and staff alike.
         #expect(OmniEdition.nousEntryPoints.values.allSatisfy { !$0 }, "\(OmniEdition.nousEntryPoints)")
         #expect(!SignInFlows.offersNousSignIn(status: status), "a gateway's Nous sign-in isn't offered")
         #expect(!CloudGatewayFlow.isCloud(hosted), "no Nous Portal agent page, panel, provisioning or Desktop")
@@ -139,10 +139,6 @@ import Testing
         // Settings search can't open what the edition hasn't got.
         let pages = SettingsSearch.rootPages.map(\.id)
         #expect(!pages.contains("page:browser-use-cloud") && !pages.contains("page:billing"), "\(pages)")
-        #else
-        #expect(OmniEdition.nousEntryPoints.values.allSatisfy { $0 })
-        #expect(SignInFlows.offersNousSignIn(status: status) && CloudGatewayFlow.isCloud(hosted))
-        #endif
     }
 
     @Test func identityIsOmnis() {
