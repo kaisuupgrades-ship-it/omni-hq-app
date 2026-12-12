@@ -28,7 +28,9 @@ nonisolated enum DisplayName {
     static func title(_ id: String) -> String {
         let text = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text == text.lowercased(), !text.contains(" ") else { return text }
-        let parts = text.split(whereSeparator: { $0 == "-" || $0 == "_" }).map(String.init)
+        // [omni] The add-ons and skills named for the upstream product read as Omni's (BrandText).
+        if let branded = BrandText.pluginNames[text] { return branded }
+        let parts = BrandText.idWords(text.split(whereSeparator: { $0 == "-" || $0 == "_" }).map(String.init))
         guard !parts.isEmpty else { return text }
         return parts.map { words[$0] ?? ($0.prefix(1).uppercased() + $0.dropFirst()) }.joined(separator: " ")
     }

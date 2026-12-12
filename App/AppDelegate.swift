@@ -683,7 +683,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate, LaunchHost {
             flow.offerOtherGateways(others) { [weak self] id in self?.launch?.switchFromSignIn(id) }
         }
         // A Hermes that Nous hosts: Hermes Cloud signs in on its own, then the app opens as after the form.
-        flow.openCloud = { [weak self, weak flow] in
+        // [omni] The client edition offers no Nous Portal hosting (OmniEdition.allowsNousCloud).
+        if OmniEdition.allowsNousCloud { flow.openCloud = { [weak self, weak flow] in
             guard let self, let model = self.model, let flow else { return }
             CloudGatewayFlow.present(from: flow.navigationController, services: model) { [weak self] account, sheet in
                 sheet.dismiss(animated: true) {
@@ -697,7 +698,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate, LaunchHost {
                     }
                 }
             }
-        }
+        } }
         onboarding = flow
         if linked { flow.showFound() }
         #if DEBUG && targetEnvironment(macCatalyst)

@@ -1,4 +1,4 @@
-// Sign in with Nous, the parts that need no UI (spec 01 §6, §7): PKCE, the gateway's native authorize URL, the token
+// Sign In with Browser, the parts that need no UI (spec 01 §6, §7): PKCE, the gateway's native authorize URL, the token
 // answer, and the per-account renewal single flight with its successor map (refresh tokens rotate with reuse
 // detection: sending a spent one revokes the whole session).
 

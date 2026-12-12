@@ -544,7 +544,7 @@ import Testing
         #expect(gateway.events.isEmpty)
     }
 
-    // MARK: Sign in with Nous
+    // MARK: Sign In with Browser
 
     private func nousShare(_ gateway: ShareStubGateway, _ keychain: MemoryShareKeychain, files: [ShareAttachment] = []) async -> ShareFailure? {
         await shareFailure {

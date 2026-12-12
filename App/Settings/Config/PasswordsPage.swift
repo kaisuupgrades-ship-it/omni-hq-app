@@ -12,6 +12,15 @@ import UIKit
 
 /// How the saved items are laid out: a section per kind, Logins first, each by name.
 nonisolated enum PasswordsLayout {
+    /// [omni] Passwords › On This iPhone › Gateway Sign-In's value for a browser sign-in: "Omni Account" for Sign in with
+    /// Omni, "Single Sign-On" for a gateway's own login page, "Browser Sign-In" for the dashboard's own (never the
+    /// upstream vendor's name).
+    static func signInName(_ account: GatewayAccount) -> String {
+        if account.provider == OmniProtocol.provider { return "Omni Account" }
+        if account.provider == LoopbackSession.provider { return GatewayNaming.sshAccountName }
+        return account.usesOwnLogin ? "Single Sign-On" : "Browser Sign-In"
+    }
+
     struct Group: Identifiable, Equatable {
         var id: String   // the kind
         var title: String
@@ -338,7 +347,8 @@ struct PasswordsPageView: View {
 
     private var signInValue: String? {
         guard let account = router.services.account else { return nil }
-        return account.kind == .nous ? "Nous Account" : account.username
+        // [omni] Jon 2026-12-11 (build 117): "Gateway Sign-In: Nous Account" for his Sign in with Omni login.
+        return account.kind == .nous ? PasswordsLayout.signInName(account) : account.username
     }
 
     private var onThisDevice: some View {

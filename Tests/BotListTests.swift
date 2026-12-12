@@ -298,7 +298,7 @@ struct SignInModelTests {
         let model = SignInModel(driver: driver, address: "", onSignedIn: {})
         model.delay = .seconds(600)
         model.signInWithNous()
-        #expect(model.error == "Enter the address, then tap Sign in with Nous.")
+        #expect(model.error == "Enter the address, then tap Sign In with Browser.")
         model.address = "nous.example.com"
         model.signInWithNous()
         await model.attemptTask?.value

@@ -19,6 +19,9 @@ nonisolated enum OmniEdition {
     static var allowsTerminal: Bool { !isClient }
     /// Status & Maintenance's Restart Gateway and Update Hermes.
     static var allowsGatewayMaintenance: Bool { !isClient }
+    /// Add Gateway's and the gateway menu's "Nous Portal…" (an agent Nous hosts and bills): Omni runs its clients'
+    /// agents, so the client edition doesn't offer another company's hosting. A gateway Nous already hosts keeps its page.
+    static var allowsNousCloud: Bool { !isClient }
 
     static var editionName: String { isClient ? "Client Edition" : "Full Edition" }
 }

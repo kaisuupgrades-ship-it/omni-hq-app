@@ -24,7 +24,7 @@ nonisolated enum AddOnChanges {
     /// Friendly display name shown in update sheets and reminders.
     static func displayTitle(for plugin: String) -> String {
         switch plugin {
-        case PushPolicy.pluginName: "Omni Add-on"
+        case PushPolicy.pluginName: "Omni App Connector"
         case "hermes-hq-browser": "Browser Add-on"
         case ProactivityBeta.pluginName: ProactivityBeta.pageLabel
         case PluginCatalogEntry.gbrainPluginName: "GBrain (Beta)"
@@ -242,7 +242,7 @@ nonisolated enum AddOnChanges {
         if setUp {
             switch plugin {
             case PushPolicy.pluginName:
-                return "Installs the Omni Add-on for lock-screen alerts, question and draft cards, shared tasks, goals, and live activity updates."
+                return "Installs the Omni App Connector for lock-screen alerts, question and draft cards, shared tasks, goals, and live activity updates."
             case "hermes-hq-browser":
                 return "Installs the Browser Add-on so you can watch a bot’s browser live and take over when it needs you."
             case ProactivityBeta.pluginName:
@@ -262,7 +262,7 @@ nonisolated enum AddOnChanges {
         }
         switch plugin {
         case PushPolicy.pluginName:
-            return "Upgrades the Omni Add-on with the latest fixes and features for notifications, interactive cards, tasks, and goals."
+            return "Upgrades the Omni App Connector with the latest fixes and features for notifications, interactive cards, tasks, and goals."
         case "hermes-hq-browser":
             return "Upgrades the Browser Add-on with the latest live browser watching, takeover, and your Omni Agent compatibility fixes."
         case ProactivityBeta.pluginName:

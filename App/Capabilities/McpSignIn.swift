@@ -1,6 +1,6 @@
 // Signing in to a connector with OAuth (docs/spec/3x-capabilities.md §5.4, rows L718 and L996): the app listens on
 // loopback (`LoopbackRelay`), the gateway starts the flow with that redirect, the provider's page opens in the system
-// sign-in sheet (`WebAuthBrowser`, as Sign in with Nous does), the relay hands the callback to the gateway and the
+// sign-in sheet (`WebAuthBrowser`, as Sign In with Browser does), the relay hands the callback to the gateway and the
 // gateway's poll says when it is done. Nothing here imports AuthenticationServices or SafariServices.
 
 import UIKit

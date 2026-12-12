@@ -473,7 +473,7 @@ nonisolated final class ShareSender: NSObject, URLSessionTaskDelegate, @unchecke
         }
     }
 
-    /// Sign in with Nous: renews the access token with the refresh token (POST /auth/native/refresh), as the app
+    /// Sign In with Browser: renews the access token with the refresh token (POST /auth/native/refresh), as the app
     /// does, at most once per share. The app may have rotated the pair since this share read it: the Keychain's newer
     /// pair is then the live one, and the spent one is never sent (Portal would revoke the whole session). The
     /// rotated pair goes to the Keychain at once, while it still holds the pair this share spent, so the app signs in

@@ -213,7 +213,7 @@ import UIKit
 @MainActor @Suite(.serialized) struct SignInValidityTests {
     @Test func theHintNamesTheFault() {
         #expect((HQFieldValidity.hint(invalid: false, message: "anything")) == nil)
-        #expect((HQFieldValidity.hint(invalid: true, message: "Enter the address, then tap Sign in with Nous.")) == ("Invalid. Enter the address, then tap Sign in with Nous."))
+        #expect((HQFieldValidity.hint(invalid: true, message: "Enter the address, then tap Sign In with Browser.")) == ("Invalid. Enter the address, then tap Sign In with Browser."))
         #expect((HQFieldValidity.hint(invalid: true, message: nil)) == ("Invalid"))
     }
 
@@ -224,8 +224,8 @@ import UIKit
         model.signInWithNous()
         #expect(model.addressInvalid)
         #expect(!(model.passwordInvalid))
-        #expect((model.error) == ("Enter the address, then tap Sign in with Nous."))
-        #expect((HQAnnounce.log) == (["Enter the address, then tap Sign in with Nous."]), "spoken once, when it appears")
+        #expect((model.error) == ("Enter the address, then tap Sign In with Browser."))
+        #expect((HQAnnounce.log) == (["Enter the address, then tap Sign In with Browser."]), "spoken once, when it appears")
         model.address = "m"
         #expect(!(model.addressInvalid), "typing clears the mark")
     }

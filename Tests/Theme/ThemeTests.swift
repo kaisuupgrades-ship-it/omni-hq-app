@@ -81,7 +81,7 @@ private let allStates: [ThemeState] = SkinCatalog.all.flatMap { skin in
         // and its card says so; Hermes Portal draws the same there and says that, never Nous's line again. On the
         // OpenClaw side both keep their own lines.
         let nous = try #require(SkinCatalog.skin("nous")), portal = try #require(SkinCatalog.skin("portal"))
-        #expect(nous.description == "Neutral greys with Nous blue")
+        #expect(nous.description == "Neutral greys with Omni blue")
         #expect(portal.description == "Omni Agent Desktop’s midnight navy and soft white with electric blue")
         var openClawLook = ThemeState(skinID: "nous", desktopLook: true)
         openClawLook.side = .openClaw

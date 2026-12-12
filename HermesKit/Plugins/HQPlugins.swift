@@ -58,5 +58,5 @@ extension PluginCatalogEntry {
     }
 
     /// Under a list of them.
-    static let hermesHQFooter = "Made by Omni. These are not in the Omni Agent Marketplace, so Nous has not reviewed them."
+    static let hermesHQFooter = "Made by Omni. These are not in the Omni Agent Marketplace, so the Marketplace has not reviewed them."
 }

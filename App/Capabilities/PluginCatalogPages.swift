@@ -85,7 +85,7 @@ struct PluginFindSection: View {
                 } header: { HQSectionLabel {
                     Text("Find Plugins")
                 } } footer: { HQSectionFooter {
-                    Text("Popular plugins from the Omni Agent Marketplace. Nous reviews every one before it is listed.")
+                    Text("Popular plugins from the Omni Agent Marketplace. Every one is reviewed before it is listed.")
                 } }
             } else {
                 let matches = PluginCatalogEntry.search(entries, query)
@@ -452,7 +452,7 @@ struct PluginCatalogEntryView: View {
                         .padding(.vertical, dp(4))
                         .accessibilityIdentifier("plugin-catalog.shares")
                 } header: { HQSectionLabel { Text("What It Shares") } } footer: { HQSectionFooter {
-                    Text(entry.fromHQ ? "As Omni, who made it, describes it." : "From the plugin’s catalog listing, which Nous checks.")
+                    Text(entry.fromHQ ? "As Omni, who made it, describes it." : "From the plugin’s catalog listing, which the Marketplace checks.")
                 } }
             }
             detailsSection
@@ -600,7 +600,7 @@ struct PluginCatalogEntryView: View {
         if page.parent.readOnly { return ("This gateway is read-only. Install from a gateway you can change.", Color.hqLabel2) }
         if page.installing {
             return (entry.fromHQ ? "Your Omni Agent is downloading it from Omni’s repository. This can take a minute."
-                                 : "Your Omni Agent is downloading the version Nous reviewed. This can take a minute.", Color.hqLabel2)
+                                 : "Your Omni Agent is downloading the reviewed version. This can take a minute.", Color.hqLabel2)
         }
         if let note = entry.setupNote { return (note, Color.hqLabel2) }   // [hq-plugins] where its switch is
         // [plugin-pages] A page for the dashboard opens in Hermes HQ too.
@@ -641,11 +641,11 @@ struct PluginCatalogEntryView: View {
 
     private var trustWords: String {
         if entry.fromHQ {
-            return "Made by Omni. It is not in the Omni Agent Marketplace, so Nous has not reviewed it. Your Omni Agent installs the newest version from Omni’s public repository."
+            return "Made by Omni. It is not in the Omni Agent Marketplace, so the Marketplace has not reviewed it. Your Omni Agent installs the newest version from Omni’s public repository."
         }
-        if entry.isOfficial { return "An official plugin, made by Nous. Your Omni Agent installs the exact version listed here." }
-        if entry.isVerified { return "Certified: made by the company behind the service, checked by Nous. Your Omni Agent installs the exact version Nous reviewed." }
-        return "Made by the Omni Agent community. Nous reviewed this exact version before listing it, and your Omni Agent installs only that version."
+        if entry.isOfficial { return "An official plugin, made by Omni Agent’s developers. Your Omni Agent installs the exact version listed here." }
+        if entry.isVerified { return "Certified: made by the company behind the service, checked by the Marketplace. Your Omni Agent installs the exact version that was reviewed." }
+        return "Made by the Omni Agent community. This exact version was reviewed before it was listed, and your Omni Agent installs only that version."
     }
 
     private func detail(_ label: String, _ value: String) -> some View {

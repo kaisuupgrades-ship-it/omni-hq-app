@@ -343,11 +343,11 @@ nonisolated enum PluginUpdateWords {
     }
 
     static func couldnt(_ names: [String]) -> String {
-        names.count == 1 ? "Couldn’t Update \(DisplayName.title(names[0]))" : "Couldn’t Update \(names.count) Plugins"
+        names.count == 1 ? "Couldn’t Update \(AddOnChanges.displayTitle(for: names[0]))" : "Couldn’t Update \(names.count) Plugins"
     }
 
     static func stillBehind(_ names: [String]) -> String {
-        names.count == 1 ? "\(DisplayName.title(names[0])) Still Needs Its Update" : "\(names.count) Plugins Still Need Their Update"
+        names.count == 1 ? "\(AddOnChanges.displayTitle(for: names[0])) Still Needs Its Update" : "\(names.count) Plugins Still Need Their Update"
     }
 
     /// [update-consent-match] The add-on found the plugin's new version asking for more than the owner approved.
@@ -389,7 +389,7 @@ nonisolated enum PluginUpdateWords {
     static func askBot(_ bot: String, count: Int) -> String { "Ask \(bot) to Update \(count == 1 ? "It" : "Them")" }
 
     static func addsPackages(_ names: [String]) -> String {
-        names.count == 1 ? "\(DisplayName.title(names[0])) Adds Python Packages" : "\(names.count) Plugins Add Python Packages"
+        names.count == 1 ? "\(AddOnChanges.displayTitle(for: names[0])) Adds Python Packages" : "\(names.count) Plugins Add Python Packages"
     }
 
     /// The request in the main bot's chat. `rows`: each plugin, what it adds, and the profiles that have it.
@@ -732,7 +732,7 @@ nonisolated enum PluginUpdateWords {
             let from = rawFrom.isEmpty ? nil : rawFrom
             let rawTo = copies.first?.plugin.newVersion
             let note = several ? "For " + AddOnReminder.names(copies.map(\.bot)) : nil
-            let description = copies.first?.plugin.description
+            let description = copies.first?.plugin.shownDescription
             if AddOnChanges.isHQPlugin(name) {
                 let builtIn = AddOnChanges.builtInChanges(plugin: name, after: from, limit: 25)
                 let bestTo = AddOnChanges.bestTargetVersion(liveNewest: AddOnChanges.newest(builtIn), fallbackTo: rawTo, plugin: name)
@@ -749,7 +749,7 @@ nonisolated enum PluginUpdateWords {
             }
             return AddOnUpdate.Changing(
                 plugin: name,
-                title: DisplayName.title(name),
+                title: AddOnChanges.displayTitle(for: name),
                 from: from,
                 to: rawTo,
                 loading: false,
@@ -766,7 +766,7 @@ nonisolated enum PluginUpdateWords {
                 for: name,
                 from: rawFrom.isEmpty ? nil : rawFrom,
                 targetVersion: copies.first?.plugin.newVersion,
-                description: copies.first?.plugin.description
+                description: copies.first?.plugin.shownDescription
             )
         }
         let go = await update.ask(presenting: update.shownSheet == nil ? presenter : nil)

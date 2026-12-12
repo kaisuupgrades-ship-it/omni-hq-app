@@ -3,7 +3,8 @@
 // localized strings are scanned for the old names. What may still say them is listed here, with why: the GPL
 // attribution (About, Open-Source Licenses), technical wire markers and patterns the gateway and older chats use,
 // the real names of other software (the Mac's "Hermes HQ Screen" helper, the Hermes-4 model, the 1Password service
-// account), speech-recognition vocabulary, and debug-only fixtures.
+// account), speech-recognition vocabulary, and debug-only fixtures. "Nous" has its own list below: the GPL credit, and
+// the screens where Nous really is the provider (a model provider, an agent Nous hosts, its billing and managed apps).
 
 import Foundation
 import Testing
@@ -35,6 +36,7 @@ import Testing
         "App/Settings/AppIcon/AppIconChoice.swift",     // the asset name AppIcon-Hermes
         "App/Onboarding/Arrival/FirstRunArrival.swift", // the -HQ launch-argument prefix
         "App/WhatsNew/WhatsNewCoordinator.swift",       // the same
+        "HermesKit/Settings/BrandText.swift",           // the upstream names it turns into Omni's in the gateway's words
     ]
     private static let allowedFolders = ["App/Debug/", "App/Chat/Debug/"]
     /// Literals that may say it anywhere: the card markers the app writes into a chat and reads back (older chats
@@ -45,6 +47,71 @@ import Testing
         "for Hermes", "words from Hermes", "a Hermes without a sign-in gate", "another Hermes window",
         "the computer running Hermes", "Hermes ended this turn", "Hermes couldn", "(Hermes Agent)", "-HQ",
     ]
+
+    // MARK: Nous (Jon 2026-12-11: "Gateway Sign-In: Nous Account", the theme called Nous)
+
+    nonisolated(unsafe) private static let nous = try! NSRegularExpression(pattern: #"\bNous\b"#)
+    /// Whole files that may name Nous, with why: the GPL attribution, and the places Nous is the real provider of the
+    /// service the screen is about (a model provider, its billing, an agent Nous hosts, its managed apps).
+    private static let nousAllowedFiles: Set<String> = [
+        "App/Omni/OmniEdition.swift",                   // GPL notice: not affiliated with Nous Research
+        "App/Settings/AboutView.swift",                 // GPL attribution: Hermes Agent by Nous Research
+        "HermesKit/Settings/LicenseNotices.swift",      // Open-Source Licenses
+        "HermesKit/Settings/DisplayName.swift",         // the provider id "nous" spelled as its name
+        "HermesKit/Voice/LiveWordsTidy.swift",          // words speech recognition should spell right
+        // Agents Nous hosts and bills (Nous Portal): only for a gateway Nous already hosts; the client edition can't
+        // add one (OmniEdition.allowsNousCloud).
+        "App/Gateways/CloudGatewayFlow.swift", "App/Gateways/CloudAgentControls.swift", "App/Gateways/CloudGatewayPanel.swift",
+        "HermesKit/Cloud/PortalAuth.swift", "HermesKit/Cloud/HermesCloudClient.swift", "HermesKit/Screen/ScreenshotFeed.swift",
+        // Nous as a model provider: its name in model pickers, provider keys, usage, its OAuth login and its billing.
+        "HermesKit/Model/ModelNames.swift", "HermesKit/Chat/ModelPanelModel.swift", "HermesKit/Chat/SidebarUsage.swift",
+        "HermesKit/Settings/EnvKeys.swift", "HermesKit/Settings/CredentialPool.swift", "HermesKit/Chat/SlashCatalog.swift",
+        "HermesKit/Chat/ErrorSurface.swift", "App/Settings/Config/VaultBillingPages.swift",
+        "App/Capabilities/ToolsetSetupSections.swift",  // tools that need a Nous subscription say whose account
+        "HermesKit/Connectors/ManagedConnectorsWire.swift", // managed apps connect through a Nous account
+        "HermesKit/Settings/DesktopThemeInstall.swift", // the desktop app's own theme name, Nous High Contrast
+    ]
+    private static let nousAllowedFolders = ["App/Debug/", "App/Chat/Debug/", "App/Capabilities/Managed/"]   // + managed apps
+    /// Literals that may say it anywhere: Nous Portal by name (the hosting/browser/provider service, shown only on a
+    /// gateway that uses it), the onboarding's Nous-hosted row (not offered in the client edition), log lines.
+    private static let nousAllowedFragments = [
+        "Nous Portal", "Nous credit", "Nous runs it", "Your Nous agent", "Ask Nous", "Nous Reinstalls", "Nous moves",
+        "Nous restarted", "Nous hasn’t released", "Nous session(s)", "Nous pair",
+    ]
+
+    @Test func noNousOutsideTheAllowlist() throws {
+        var found: [String] = []
+        for folder in Self.folders {
+            guard let walker = FileManager.default.enumerator(at: Self.root.appendingPathComponent(folder), includingPropertiesForKeys: nil) else { continue }
+            for case let url as URL in walker where url.pathExtension == "swift" {
+                let file = url.path.replacingOccurrences(of: Self.root.path + "/", with: "")
+                if Self.nousAllowedFiles.contains(file) || Self.nousAllowedFolders.contains(where: file.hasPrefix) { continue }
+                let text = try String(contentsOf: url, encoding: .utf8)
+                for (line, literal) in Self.literals(text) where Self.saysNous(literal) {
+                    if Self.nousAllowedFragments.contains(where: literal.contains) { continue }
+                    if literal.hasPrefix("^") || literal.contains(#"\s"#) { continue }   // a pattern, not copy
+                    found.append("\(file):\(line): \(literal.prefix(120))")
+                }
+            }
+        }
+        #expect(found.isEmpty, "say Omni, or name the service neutrally:\n\(found.joined(separator: "\n"))")
+    }
+
+    static func saysNous(_ s: String) -> Bool {
+        nous.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+    }
+
+    /// The three places Jon saw on build 117, by value.
+    @Test func jonsBuild117SpotsSayOmni() throws {
+        #expect(SkinCatalog.all.first { $0.id == SkinCatalog.defaultID }?.label == "Omni")
+        #expect(!SkinCatalog.all.contains { Self.saysNous($0.label) || Self.saysNous($0.description) })
+        #expect(AddOnChanges.displayTitle(for: "hermes-mobile-app-connector") == "Omni Mobile Connector")
+        #expect(AddOnChanges.displayTitle(for: "hermes-hq-push") == "Omni App Connector")
+        #expect(PluginUpdateWords.line(.on(version: nil), [AddOnChanges.displayTitle(for: "hermes-mobile-app-connector")])
+                == "Your Omni Agent has the newest Omni Mobile Connector.")
+        #expect(GatewayNaming.omniAccountName == "Omni account" && !Self.saysNous(GatewayNaming.nousAccountName))
+        #expect(!OmniEdition.isClient || !OmniEdition.allowsNousCloud)
+    }
 
     /// Every string literal in a Swift source (comments skipped), with its line.
     static func literals(_ text: String) -> [(line: Int, text: String)] {

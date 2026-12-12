@@ -253,7 +253,7 @@ import UIKit
         }
         return UIMenu(title: "Gateways", children: [
             UIMenu(options: .displayInline, children: gatewayItems),
-            UIMenu(options: .displayInline, children: [openDesktop, manageCloud, add, cloud, manage].compactMap { $0 }),
+            UIMenu(options: .displayInline, children: [openDesktop, manageCloud, add, OmniEdition.allowsNousCloud ? cloud : nil, manage].compactMap { $0 }),
         ])
     }
 

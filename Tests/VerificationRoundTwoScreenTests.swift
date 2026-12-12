@@ -176,7 +176,7 @@ struct VerificationRoundTwoScreenTests {
     }
 }
 
-/// Sign in with Nous loads AuthenticationServices only when its sheet opens (it cost ~1.3 s of every launch linked).
+/// Sign In with Browser loads AuthenticationServices only when its sheet opens (it cost ~1.3 s of every launch linked).
 @MainActor
 struct WebAuthRuntimeTests {
     @Test func theSheetIsMadeAndStartsThroughTheRuntime() async throws {

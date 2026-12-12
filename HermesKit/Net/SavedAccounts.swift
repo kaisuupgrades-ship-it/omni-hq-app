@@ -82,7 +82,7 @@ nonisolated struct SavedCookie: Codable, Sendable, Hashable {
     }
 }
 
-/// Sign in with Nous: Portal's short-lived bearer and its rotating refresh token (spec 01 §6, §7).
+/// Sign In with Browser: Portal's short-lived bearer and its rotating refresh token (spec 01 §6, §7).
 nonisolated struct NousTokens: Codable, Sendable, Hashable {
     var accessToken: String
     var refreshToken: String

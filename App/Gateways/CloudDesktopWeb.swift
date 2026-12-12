@@ -1,6 +1,6 @@
 // [cloud-desktop] A Hermes Cloud agent's own Hermes Desktop, inside the app. Since Hermes 0.23 ("Desktop in a browser
 // tab"), a gateway can serve the whole Desktop workspace as a web page (the Webapp); Hermes Cloud agents serve it at
-// their own address (`https://<name>.agents.nousresearch.com/`), behind Sign in with Nous.
+// their own address (`https://<name>.agents.nousresearch.com/`), behind Sign In with Browser.
 //
 // The app's own Nous sign-in can't be handed to that page: upstream binds every browser login to a secret the gateway
 // keeps (hermes_cli/webapp_sign_in.py), and its handoff tickets work only on a loopback Webapp. So the page signs in
@@ -58,7 +58,7 @@ nonisolated struct CloudWebappStatus: Equatable, Sendable {
 enum CloudDesktopWeb {
     nonisolated static let title = "Omni Agent Desktop"
     nonisolated static let menuTitle = "Open Omni Agent Desktop"
-    nonisolated static let rowDetail = "This agent’s full Desktop: chats, files, jobs and settings. Sign in with Nous once."
+    nonisolated static let rowDetail = "This agent’s full Desktop: chats, files, jobs and settings. Sign in once."
     nonisolated static let failedTitle = "Couldn’t Open Omni Agent Desktop"
     nonisolated static let failedBody = "The agent didn’t answer. Check that it’s running, then try again."
     nonisolated static let tooOldBody = "This agent’s Omni Agent is too old for Desktop in a browser. Update it on its page, then try again."

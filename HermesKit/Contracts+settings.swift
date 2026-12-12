@@ -253,7 +253,7 @@ nonisolated struct HubSkill: Identifiable, Sendable, Hashable {
     /// The hub source's label (`_SKILL_HUB_SOURCE_LABELS`), else the source id.
     var sourceWord: String {
         switch source {
-        case "official": "Official (Nous)"
+        case "official": "Official"
         case "hermes-index": "Omni Agent Index"
         case "skills-sh": "skills.sh"
         case "well-known": "Well-Known"

@@ -69,7 +69,7 @@ nonisolated struct Skin: Sendable, Hashable, Identifiable {
         return id == SkinCatalog.defaultID ? Skin.portalLookLine : Skin.portalTwinLine
     }
     static let portalLookLine = "The agent desktop app’s look: navy, soft white, electric blue"
-    static let portalTwinLine = "The same as Nous in the Omni Agent Look. A navy theme of its own in the Native Look"
+    static let portalTwinLine = "The same as Omni in the Omni Agent Look. A navy theme of its own in the Native Look"
 
     /// [paper-links] The accent can't be told from the text in either palette (ΔE76 under 15): Paper's ink and
     /// Cyberpunk's green. A link in a reply is drawn in the accent, so in these skins it is underlined as well.
@@ -89,7 +89,7 @@ nonisolated enum SkinCatalog {
     static let desktopDefaultID = "nous"
 
     private static let meta: [(String, String, String, String?)] = [
-        ("nous", "Nous", "Neutral greys with Nous blue", nil),   // UX study #70: was "GitHub chrome, Nous blue accent"
+        ("nous", "Omni", "Neutral greys with Omni blue", nil),   // [omni] id kept (saved choices); was "Nous" upstream
         // [portal] The redesigned desktop app's own skin. In the Hermes Look, Nous (that look's default) draws as it does.
         // Its typeface comes with Portal (`ThemeState.effectiveSansFamily`), so in the Native Look it is the system's.
         ("portal", "Omni Agent Portal", "Omni Agent Desktop’s midnight navy and soft white with electric blue", nil),
@@ -101,7 +101,7 @@ nonisolated enum SkinCatalog {
         ("solarized", "Solarized", "Fixed-contrast light and dark", nil),
         // Not a desktop skin (owner 2026-11-01): its palettes are desktop-tokens.py's APP_ONLY table.
         ("rose-pine", "Rosé Pine", "Muted pine, rosé and iris — Dawn and Main", nil),
-        ("nous-alt", "Nous Alt", "Glass neutrals, cream on mission-blue", nil),
+        ("nous-alt", "Omni Alt", "Glass neutrals, cream on mission-blue", nil),
         // App-only skins from Synara's palette catalog (owner 2026-11-26): desktop-tokens.py's APP_ONLY table.
         ("codex", "Codex", "Clean white and deep graphite with crisp Codex blue", nil),
         ("notion", "Notion", "Warm editorial ink in light and calm charcoal in dark", nil),

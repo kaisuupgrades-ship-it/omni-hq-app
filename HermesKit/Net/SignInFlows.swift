@@ -40,9 +40,9 @@ nonisolated struct ProbeResult: Sendable, Equatable {
 /// Which ways in the sign-in form shows (`W:src/connection-ways.ts:16-31`). The screen builds it from `SignInOptions`
 /// (App/SignIn/SignInDriving.swift); the Net module from a `ProbeResult`.
 nonisolated enum SignInWays: String, Sendable, Equatable {
-    /// Show "Sign in with Nous" first, then username + password.
+    /// Show "Sign In with Browser" first, then username + password.
     case both
-    /// Only "Sign in with Nous" (Return in the address field signs in).
+    /// Only "Sign In with Browser" (Return in the address field signs in).
     case nous
     /// Only username + password.
     case password

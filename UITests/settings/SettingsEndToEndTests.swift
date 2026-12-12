@@ -857,7 +857,7 @@ final class SettingsEndToEndTests: XCTestCase {
         shot(app, "gateway-after-remove")
     }
 
-    // MARK: - S28 / S29 password + Sign in with Nous (config C)
+    // MARK: - S28 / S29 password + Sign In with Browser (config C)
 
     /// Verify round 1 (pages × gateways): More leads with the gateway card; a switch made from More › Gateway lands
     /// back on that page; with two gateways every tab's title is the same size at the same y; after a switch the tab
@@ -938,7 +938,7 @@ final class SettingsEndToEndTests: XCTestCase {
         address.tap()
         address.typeText(nous.url)
         let nousButton = app.buttons["sign-in-nous"]
-        XCTAssertTrue(nousButton.waitForExistence(timeout: 10), "the gateway offers Sign in with Nous")
+        XCTAssertTrue(nousButton.waitForExistence(timeout: 10), "the gateway offers Sign In with Browser")
         nousButton.tap()
         // The system's consent ("… Wants to Use "127.0.0.1" to Sign In"), then the stand-in Portal's page.
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")

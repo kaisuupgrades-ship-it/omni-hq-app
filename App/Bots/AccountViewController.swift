@@ -43,7 +43,7 @@ struct AccountView: View {
     @State private var confirmTitle = ""
     @State private var confirmMessage = ""
 
-    /// How the account is named: "Nous account" for Sign in with Nous, never its id (spec 01 §2.1).
+    /// How the account is named: "Nous account" for Sign In with Browser, never its id (spec 01 §2.1).
     static func signedInAs(_ account: GatewayAccount?) -> String {
         guard let account else { return "—" }
         if account.kind == .nous { return GatewayNaming.accountName(account) }

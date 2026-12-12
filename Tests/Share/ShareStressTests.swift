@@ -21,7 +21,7 @@ nonisolated struct ShareDice: RandomNumberGenerator {
     }
 }
 
-/// A Sign in with Nous session as Portal keeps it: one live pair, and a spent refresh token shown again ends the
+/// A Sign In with Browser session as Portal keeps it: one live pair, and a spent refresh token shown again ends the
 /// whole family.
 nonisolated final class ShareNousFamily: @unchecked Sendable {
     private let lock = NSLock()

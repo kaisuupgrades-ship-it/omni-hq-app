@@ -429,7 +429,7 @@ import Testing
         #expect(account.kind == .nous && account.usesOwnLogin && GatewayNaming.accountName(account) == "Single sign-on")
         let old = try #require(SavedAccounts.decode(Data(#"{"current":"https://g.example.com\nnous:u","accounts":[{"url":"https://g.example.com","username":"nous:u","nous":{"accessToken":"a","refreshToken":"r","expiresAt":1,"userId":"u"}}]}"#.utf8))?.active)
         #expect(old.nous?.provider == nil && old.gatewayAccount?.usesOwnLogin == false)
-        #expect(GatewayNaming.accountName(try #require(old.gatewayAccount)) == "Nous account")
+        #expect(GatewayNaming.accountName(try #require(old.gatewayAccount)) == "Browser sign-in")
 
         // The Share extension renews the same pair by the same rule.
         let shared = try #require(ShareNous(["accessToken": "a", "refreshToken": "r", "userId": "sub-1", "provider": "self-hosted"] as [String: Any]))
@@ -443,7 +443,7 @@ import Testing
         #expect(ProbeResult(known: true, nous: false, password: true, ownLogin: own).ways == .both)
         #expect(!SignInCopy.subtitle(.nous, ownLogin: true).contains("Nous") && !SignInCopy.footnote(.nous, ownLogin: true).contains("Nous"))
         #expect(SignInCopy.message(for: SignInError("nous-failed"), ownLogin: true) == "The sign-in didn’t finish. Try again.")
-        #expect(SignInCopy.message(for: SignInError("nous-failed"), ownLogin: false) == "Nous sign-in didn’t finish. Try again.")
+        #expect(SignInCopy.message(for: SignInError("nous-failed"), ownLogin: false) == "The browser sign-in didn’t finish. Try again.")
     }
 
     /// [own-vpn] A WireGuard (or any own VPN's) private address or name takes plain http://, as Tailscale's does.

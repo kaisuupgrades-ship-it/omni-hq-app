@@ -33,13 +33,13 @@ nonisolated struct MarketSkill: Sendable, Hashable, Identifiable, Codable {
     /// Ships inside Hermes: every bot has it unless it was removed.
     var isBuiltIn: Bool { source == "built-in" || source == "bundled" }
 
-    /// "Hermes", "Nous", "NVIDIA", "OpenAI", "Hugging Face", "Anthropic".
+    /// "Built into Omni Agent", "Official", "NVIDIA", "OpenAI", "Hugging Face", "Anthropic".
     var sourceWord: String { Self.sourceWord(source) }
 
     static func sourceWord(_ source: String) -> String {
         switch source {
         case "built-in", "bundled": "Built into Omni Agent"
-        case "optional", "official": "Nous"
+        case "optional", "official": "Official"
         case "HuggingFace": "Hugging Face"
         default: source
         }

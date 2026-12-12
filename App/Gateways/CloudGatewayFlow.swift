@@ -1,6 +1,6 @@
 // Hermes Cloud…: a Hermes that Nous hosts, set up from the phone. Sign in to Nous Portal once
 // (HermesKit/Cloud/PortalAuth.swift), pick one of your Hermes Cloud agents or make one (name, size cards with prices,
-// region nearest you; fields come from Portal's own schema), watch it come up step by step, then Sign in with Nous to
+// region nearest you; fields come from Portal's own schema), watch it come up step by step, then Sign In with Browser to
 // its dashboard with no typing. Success saves the gateway and switches to it, the same as Add Gateway
 // (App/Gateways/AddGatewayFlow.swift). Screens: CloudGatewayScreens.swift; the face that builds itself while Nous works:
 // CloudForgeView.swift. Nous can take a quarter of an hour (17 minutes on 2026-10-30): the sheet may be closed while it
@@ -520,7 +520,7 @@ enum CloudCopy {
         Task { await forget() }
     }
 
-    /// [nous-different-account] Use Another Nous Account: signs out, then opens a private sheet at once, so Safari's
+    /// [nous-different-account] Use Another Account: signs out, then opens a private sheet at once, so Safari's
     /// saved Nous login can't pick the account again.
     func useOtherAccount() {
         NousSheetLogin.chooseAccount()
@@ -752,7 +752,7 @@ enum CloudCopy {
         throw CloudToolError(message: CloudCopy.stuck)
     }
 
-    /// Sign in with Nous to the agent's own dashboard. Just after it comes up, the address can answer 502 for a few
+    /// Sign In with Browser to the agent's own dashboard. Just after it comes up, the address can answer 502 for a few
     /// seconds: those tries happen before the browser opens, so they're repeated.
     private func signIn(to agent: CloudAgent) async throws {
         guard let url = agent.dashboardURL else { throw CloudToolError(message: CloudCopy.stuck) }

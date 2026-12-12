@@ -37,7 +37,7 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
     case keychainUnreadable
     case keychainUnavailable
     case keychainClearFailed
-    // Sign in with Nous
+    // Sign In with Browser
     case nousUnavailable
     case nousCancelled
     case nousFailed
@@ -148,7 +148,7 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         switch self {
         case .authRejected: "Your gateway didn’t accept that username or password."
         case .sessionEnded: "Your session on this gateway ended. Sign in again."
-        case .noPassword: "This gateway has no password sign-in. Try Sign in with Nous, or turn on a username and password on \(HostWord.phrase)."
+        case .noPassword: "This gateway has no password sign-in. Try Sign In with Browser, or turn on a username and password on \(HostWord.phrase)."
         case .signedOut: "Sign in to your gateway to continue."
         case .invalidURL, .invalidDestination: "Enter the full address, like https://my-mac.tail1234.ts.net."
         case .insecureURL: "Use an https:// address. Plain http:// works only for private addresses: your local network, a VPN such as Tailscale or WireGuard, and names ending in .local, .lan, .internal or .home.arpa."
@@ -178,10 +178,10 @@ nonisolated enum GatewayFailure: Error, Sendable, Hashable, CustomStringConverti
         case .keychainUnreadable: "Your saved sign-in couldn’t be read. Sign in again."
         case .keychainUnavailable: "This \(DeviceWord.name) couldn’t open your saved sign-in. Try again."
         case .keychainClearFailed: "This \(DeviceWord.name) couldn’t remove your saved sign-in. Try again."
-        case .nousUnavailable: "This Omni Agent doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below."
+        case .nousUnavailable: "This Omni Agent doesn’t offer Sign In with Browser yet. Sign in with its username and password, or finish the Mac setup: \(DeviceWord.tap) Need help connecting? below."
         case .nousCancelled: ""
-        case .nousFailed: "Nous sign-in didn’t finish. Try again."
-        case .notOwner: "This Nous account isn’t allowed in. \(DeviceWord.Tap) Use Another Nous Account and sign in with the one this Omni Agent was set up with."
+        case .nousFailed: "The browser sign-in didn’t finish. Try again."
+        case .notOwner: "This account isn’t allowed in. \(DeviceWord.Tap) Use Another Account and sign in with the one this Omni Agent was set up with."
         case .omniFailed: "Omni sign-in didn’t finish. Try again."
         case .omniNoAgents: "This Omni login doesn’t have an agent to use yet. Ask Omni to connect yours, or use Other Ways to Connect."
         case .paused: "Paused while Omni is in the background."

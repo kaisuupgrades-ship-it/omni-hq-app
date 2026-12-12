@@ -147,8 +147,8 @@ struct OnboardingCopyTests {
     @Test func formAndUnreadableCopyAreTheWebs() {
         #expect(OnboardingCopy.needHelp == "Need help connecting?")
         #expect(OnboardingCopy.namePlaceholder == "Optional, like Home Mac" && OnboardingCopy.nameLabel == "Name for this Omni Agent")
-        #expect(SignInCopy.subtitle(.password) == "This Omni Agent uses a username and password. To sign in with your Nous account instead, it needs a one-time setup on its computer: tap Need help connecting? below.")
-        let nous = "This Omni Agent doesn’t offer Sign in with Nous yet. Sign in with its username and password, or finish the Mac setup: tap Need help connecting? below."
+        #expect(SignInCopy.subtitle(.password) == "This Omni Agent uses a username and password. To sign in in the browser instead, it needs a one-time setup on its computer: tap Need help connecting? below.")
+        let nous = "This Omni Agent doesn’t offer Sign In with Browser yet. Sign in with its username and password, or finish the Mac setup: tap Need help connecting? below."
         #expect(SignInCopy.messages["nous-unavailable"] == nous && GatewayFailure.nousUnavailable.message == nous)
         // The unreadable sign-in is the offline screen's now (spec D27): its words are still the web's (`W:src/main.ts:44,362`).
         #expect(OfflineCopy.signInAgain == "Sign In Again")
@@ -174,11 +174,11 @@ struct TailscaleCopyTests {
             (NativeGuideStrings.all[step] ?? []).contains { $0.contains(sentence) } && (WebGuideStrings.sections[step] ?? "").contains(sentence)
         }
         #expect(has("where", "Uses Tailscale, a free app, on that computer and this iPhone, with a password."))                       // T1
-        #expect(has("hermes", "both free: Nous, so only you can get in, and Tailscale, which gives that computer an address your iPhone can reach from anywhere."))   // T2
+        #expect(has("hermes", "both free: an account for your agent, so only you can get in, and Tailscale, which gives that computer an address your iPhone can reach from anywhere."))   // T2
         #expect(has("hermes", "Tailscale runs only on that computer: nothing to install on this iPhone. Works when your Omni Agent runs on a Mac or Linux, servers included."))   // T3
-        #expect(has("mac-2", "It signs this Mac in to Nous, so only you can get in, and to Tailscale, which gives your Mac an address this iPhone can reach from anywhere (both free)"))   // T4
+        #expect(has("mac-2", "It signs this Mac in to an account for your agent, so only you can get in, and to Tailscale, which gives your Mac an address this iPhone can reach from anywhere (both free)"))   // T4
         #expect(has("mac-2", "Tailscale runs only on your Mac: your iPhone doesn’t need it"))                                         // T5
-        #expect(has("linux-2", "It signs that computer in to Nous, so only you can get in, and to Tailscale, which gives it an address this iPhone can reach from anywhere (both free)"))   // T6
+        #expect(has("linux-2", "It signs that computer in to an account for your agent, so only you can get in, and to Tailscale, which gives it an address this iPhone can reach from anywhere (both free)"))   // T6
         #expect(has("linux-2", "Tailscale runs only on that computer: your iPhone doesn’t need it"))                                  // T7
         #expect(has("other-1", "Tailscale is a free app that privately links this iPhone and the computer running Omni Agent, wherever you are."))   // T8
         #expect(has("manual", "Tailscale should already be on both, signed in to the same account, with MagicDNS and HTTPS Certificates turned on in its admin console."))   // T9
@@ -336,7 +336,7 @@ struct SimpleStartCopyTests {
     @Test func aPastedMessageGivesUpItsAddress() {
         #expect(SignInAddress.pasted("  https://my-mac.tail1234.ts.net \n") == "https://my-mac.tail1234.ts.net")
         #expect(SignInAddress.pasted("my-mac.tail1234.ts.net") == "my-mac.tail1234.ts.net")
-        #expect(SignInAddress.pasted("DONE. Here it is: https://my-mac.tail1234.ts.net. Paste it into Omni and tap Sign in with Nous.")
+        #expect(SignInAddress.pasted("DONE. Here it is: https://my-mac.tail1234.ts.net. Paste it into Omni and tap Sign In with Browser.")
                 == "https://my-mac.tail1234.ts.net")
         #expect(SignInAddress.pasted("Your address is **https://my-mac.tail1234.ts.net:8443** (keep the Mac awake)") == "https://my-mac.tail1234.ts.net:8443")
         #expect(SignInAddress.pasted("it’s my-mac.tail1234.ts.net, paste that") == "my-mac.tail1234.ts.net")

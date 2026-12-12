@@ -356,7 +356,7 @@ struct CatalogBrowseView: View {
                     CatalogRow(entry: entry) { router.push(CatalogAppController(model: model, entry: entry, router: router)) }
                 }
             } footer: { HQSectionFooter {
-                Text("Apps Omni Agent ships with, approved by Nous. Installing one adds it to \(model.botName) on \(HostWord.phrase).")
+                Text("Apps Omni Agent ships with, approved for its catalog. Installing one adds it to \(model.botName) on \(HostWord.phrase).")
             } }
         }
         .hqGroupedPage()
@@ -835,7 +835,7 @@ struct CatalogAppView: View {
                 .accessibilityIdentifier("catalog-app.learn-more")
             }
         } header: { HQSectionLabel { Text("Details") } } footer: { HQSectionFooter {
-            Text(entry.builtIn ? "Official remote MCP integration hosted by the provider." : "Reviewed and approved by Nous for Omni Agent’s app catalog.")
+            Text(entry.builtIn ? "Official remote MCP integration hosted by the provider." : "Reviewed and approved for Omni Agent’s app catalog.")
         } }
     }
 

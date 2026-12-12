@@ -45,7 +45,7 @@ struct HubSection: View {
                 } else if results == nil {
                     Text("Find skills beyond Omni Agent’s own: the official index, GitHub and community sources.")
                 } else if results?.contains(where: \.isCommunity) == true {
-                    Text("Community skills come from outside Nous. The gateway checks each one before it is installed.")
+                    Text("Community skills come from outside the official catalog. The gateway checks each one before it is installed.")
                 }
             } }
         }

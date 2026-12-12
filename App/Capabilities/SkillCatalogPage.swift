@@ -137,13 +137,13 @@ struct SkillCatalogEntryView: View {
             }
             Section {
                 if !entry.author.isEmpty { detail("Made by", entry.author) }
-                detail("Comes from", entry.sourceWord)
+                detail("Comes from", entry.isOfficial ? "The official catalog" : entry.sourceWord)
                 detail("Kind", entry.categoryLabel)
                 if !entry.tags.isEmpty { detail("Tags", entry.tags.prefix(12).joined(separator: ", ")) }
                 if let site = entry.pageURL { link("See in the Omni Agent Marketplace", site, id: "skill-catalog.website") }
             } header: { HQSectionLabel { Text("Details") } } footer: { HQSectionFooter {
                 Text(entry.isOfficial
-                     ? "An official skill from Nous. The gateway checks it before it is installed."
+                     ? "An official skill. The gateway checks it before it is installed."
                      : "Published by \(entry.sourceWord) and listed in the Omni Agent Marketplace. The gateway checks it before it is installed.")
             } }
             let related = page.related

@@ -34,7 +34,7 @@ nonisolated enum OnboardingCopy {
     /// The message for the person's own Hermes (`HERMES_CONNECT_PROMPT`). Text for an agent: straight apostrophes, and
     /// "the iPhone app" on every device, as the web's.
     static let hermesConnectPrompt = """
-        Please connect this computer to Omni, the iPhone app for your Omni Agent, so I can reach you from anywhere and sign in with my Nous account.
+        Please connect this computer to Omni, the iPhone app for your Omni Agent, so I can reach you from anywhere and sign in securely.
 
         Run this in your terminal, on this computer itself (if your terminal runs in a container, sandbox or another machine, stop and tell me):
         \(connectCommand) -s -- --agent
@@ -43,7 +43,7 @@ nonisolated enum OnboardingCopy {
 
         It uses Tailscale on this computer (free) to give it an address my phone can reach; my phone doesn't need Tailscale. Never send me files from this computer, and put any file path you mention in backticks.
 
-        When it says DONE, send me the address it prints and tell me to paste it into Omni and tap Sign in with Nous. If it says it can't run on this computer, tell me why.
+        When it says DONE, send me the address it prints and tell me to paste it into Omni and tap Sign In with Browser. If it says it can't run on this computer, tell me why.
         """
 
     /// `SETUP_COMMANDS`: placeholders only; the app never writes a real secret anywhere.
@@ -203,8 +203,8 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
         static func choices(onMac: Bool) -> [Choice] {
             let here = onMac ? "Mac" : device
             return [
-                ("mac", onMac ? "display" : "laptopcomputer", onMac ? "On another Mac" : "On a Mac", "One command sets it up. Then you sign in with your Nous account.", .mac1),
-                ("linux", "server.rack", "On Linux or a server", "The same one command, run there or over SSH. Then you sign in with Nous.", .linux1),
+                ("mac", onMac ? "display" : "laptopcomputer", onMac ? "On another Mac" : "On a Mac", "One command sets it up. Then you sign in with your account.", .mac1),
+                ("linux", "server.rack", "On Linux or a server", "The same one command, run there or over SSH. Then you sign in.", .linux1),
                 ("windows", "desktopcomputer", "On Windows", "Uses Tailscale, a free app, on that computer and this \(here), with a password.", .other1),
             ]
         }
@@ -220,8 +220,8 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
         static let showMessage = "Show the message"
         static let steps = [
             "Your Omni Agent runs the setup on its computer.",
-            "It may send you a link or two to sign in to, both free: **Nous**, so only you can get in, and **Tailscale**, which gives that computer an address your \(device) can reach from anywhere.",
-            "When it’s done, Omni Agent sends you the address. Paste it on the next screen and \(DeviceWord.tap) **Sign in with Nous**.",
+            "It may send you a link or two to sign in to, both free: **an account for your agent**, so only you can get in, and **Tailscale**, which gives that computer an address your \(device) can reach from anywhere.",
+            "When it’s done, Omni Agent sends you the address. Paste it on the next screen and \(DeviceWord.tap) **Sign In with Browser**.",
         ]
         static let footnote = "Tailscale runs only on that computer: nothing to install on this \(device). Works when your Omni Agent runs on a Mac or Linux, servers included."
         /// After the footnote: the message can't set up Windows, and that path starts behind Set It Up Myself.
@@ -274,11 +274,11 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
             steps2: mac ? [
                 "Open **Terminal**: press [[⌘ Space]], type **Terminal**, then press [[Return]].",
                 "Paste the command with [[⌘ V]], then press [[Return]].",
-                "Do what it asks. It signs \(onMac ? "that" : "this") Mac in to **Nous**, so only you can get in, and to **Tailscale**, which gives \(onMac ? "it" : "your Mac") an address this \(here) can reach from anywhere (both free). It may open your browser for you to sign in, or ask you to click **Allow**.",
+                "Do what it asks. It signs \(onMac ? "that" : "this") Mac in to **an account for your agent**, so only you can get in, and to **Tailscale**, which gives \(onMac ? "it" : "your Mac") an address this \(here) can reach from anywhere (both free). It may open your browser for you to sign in, or ask you to click **Allow**.",
             ] : [
                 "Open a terminal on the computer running Omni Agent, or connect to it with **SSH**.",
                 "Paste the command and press [[Enter]].",
-                "Do what it asks. It signs that computer in to **Nous**, so only you can get in, and to **Tailscale**, which gives it an address this \(here) can reach from anywhere (both free). It may show a link to open in any browser (this \(here)’s is fine), or ask for your password once.",
+                "Do what it asks. It signs that computer in to **an account for your agent**, so only you can get in, and to **Tailscale**, which gives it an address this \(here) can reach from anywhere (both free). It may show a link to open in any browser (this \(here)’s is fine), or ask for your password once.",
             ],
             note2: "It takes about five minutes. Tailscale runs only on \(mac ? (onMac ? "that Mac" : "your Mac") : "that computer"): \(onMac ? "this Mac" : "your \(device)") doesn’t need it. If you stop partway, run the command again: it picks up where it left off.",
             troubleTitle: "If \(terminal) shows a problem",
@@ -288,7 +288,7 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
             steps3: [
                 "Open the **Camera** app and point it at the QR code on the screen.",
                 "\(DeviceWord.Tap) **Open in Omni**.",
-                "\(DeviceWord.Tap) **Sign in with Nous**, with the same Nous account you used \(mac ? "on your Mac" : "there").",
+                "\(DeviceWord.Tap) **Sign In with Browser**, with the same account you used \(mac ? "on your Mac" : "there").",
             ],
             note3: "\(mac ? (onMac ? "Keep the other Mac on and awake" : "Keep your Mac on and awake") : "Keep that computer on"): Omni can reach Omni Agent only while it is.")
         guard onMac else { return copy }
@@ -299,7 +299,7 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
         copy.steps3 = [
             "Select the address at the end of that line (it starts with **https://**) and copy it with [[⌘ C]].",
             "Click **Next: Sign In** and paste it with [[⌘ V]].",
-            "Click **Sign in with Nous**, with the same Nous account you used \(mac ? "on that Mac" : "there").",
+            "Click **Sign In with Browser**, with the same account you used \(mac ? "on that Mac" : "there").",
         ]
         copy.typeAddress = "Next: Sign In"
         return copy
@@ -335,7 +335,7 @@ static let after = "After you install it, come back here and \(DeviceWord.tap) *
                                   with: "It uses Tailscale on this computer (free) and keeps the address off the internet: only devices on my Tailscale network can reach it. My phone already runs Tailscale, so sign this computer in to the same Tailscale account.")
         static let letHermesSteps = [
             LetHermes.steps[0],
-            "It may send you a link or two to sign in to, both free: **Nous**, so only you can get in, and **Tailscale**, on that computer with the same account as this \(device).",
+            "It may send you a link or two to sign in to, both free: **an account for your agent**, so only you can get in, and **Tailscale**, on that computer with the same account as this \(device).",
             LetHermes.steps[2],
         ]
         static let letHermesFootnote = "Leave Tailscale connected on this \(device): the address works only on your Tailscale network. Works when your Omni Agent runs on a Mac or Linux, servers included."
