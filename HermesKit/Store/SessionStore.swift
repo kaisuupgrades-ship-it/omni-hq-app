@@ -304,7 +304,11 @@ final class SessionStore {
     static let sidebarPath = "/api/profiles/sessions/sidebar"
     /// The per-slice route older gateways have instead of the batched sidebar (spec 02 §9.1).
     static let legacyPath = "/api/profiles/sessions"
-    static let recentsExclude = "acp,cron,kanban,oneshot,subagent,telegram,discord,slack,mattermost,matrix,signal,whatsapp,bluebubbles,photon,homeassistant,email,sms,webhook,api_server,weixin,wecom,qqbot,yuanbao,dingtalk,feishu"
+    /// [omni-one-history] The recents are every conversation with the bot, Telegram and the other messaging platforms
+    /// included (owner 2026-12-12: "one continuous chat with my bot, Telegram included"); only automation stays out
+    /// (cron and one-off runs have their own sections, subagent/kanban/acp runs are plumbing). Each platform row keeps
+    /// its mark (`ChatSource.origin`), and a reply from the app continues that same session.
+    static let recentsExclude = "acp,cron,kanban,oneshot,subagent"
     static let messagingExclude = "cron,acp,cli,codex,desktop,gateway,kanban,local,tui"
     /// The sources the recents leave out: an archived chat from one of them is an outside chat.
     static let recentsExcluded = Set(recentsExclude.split(separator: ",").map(String.init))
@@ -340,6 +344,9 @@ final class SessionStore {
             device.showBackgroundRuns = showBackgroundRuns
             persistState()
             rebuild()
+            // [omni-one-history] An Omni gateway leaves probe runs out of the recents unless asked
+            // (`include_automation`): read again so they come (or go) with the switch.
+            Task { [weak self] in await self?.refresh() }
         }
     }
 
@@ -1507,6 +1514,7 @@ final class SessionStore {
          URLQueryItem(name: "recents_exclude", value: Self.recentsExclude),
          URLQueryItem(name: "messaging_exclude", value: Self.messagingExclude),
          URLQueryItem(name: "profile", value: routingProfile)]
+            + (device.showBackgroundRuns ? [URLQueryItem(name: "include_automation", value: "1")] : [])
     }
 
     private var recentsProfile: String { allBots ? "all" : routingProfile }
@@ -2456,8 +2464,11 @@ final class SessionStore {
                 if !ChatSource.hasFolder(summary.source) { summary.source = ChatSource.scheduled }
                 return summary
             }
+        // [omni-one-history] A platform chat the recents already list is drawn there, not twice (Other Apps).
+        let listedKeys = Set(recentPool.map { Self.writeKey(id: $0.id, profile: $0.profile) })
         let nextMessaging = messaging.filter { !SessionRules.isBotChat($0) && (showRuns || !SessionRules.isBackgroundRun($0))
-            && !leaving.contains(Self.writeKey(id: $0.id, profile: $0.profile)) }
+            && !leaving.contains(Self.writeKey(id: $0.id, profile: $0.profile))
+            && !listedKeys.contains(Self.writeKey(id: $0.id, profile: $0.profile)) }
             .sorted { $0.recency > $1.recency }.map { summary($0, messaging: true, words: &nextWords) }
         // Show › Archived adds these to the list, so they keep its rules: a run only with Background Runs (or pinned),
         // a chat from outside the recents (Telegram, a cron job, …) only with Outside Chats.

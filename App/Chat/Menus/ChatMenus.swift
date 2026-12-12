@@ -278,6 +278,12 @@ final class ChatMenus: NSObject, ModelSwitchUI {
         return row
     }
 
+    /// [omni-one-history] New Chat can be offered here (the header's compose button shows it on the iPhone).
+    var canStartNewChat: Bool {
+        guard !isTaskChat, !(session is ChatRoomSurface), let host else { return false }
+        return host.newChatEnabled(for: session) == true
+    }
+
     func startNewChat() {
         guard !isTaskChat, !(session is ChatRoomSurface), let screen, let host,
               host.newChatEnabled(for: session) == true else { return }
