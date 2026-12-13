@@ -71,12 +71,23 @@ final class OmniAgentSwitcherModel {
             agents = try await session.refreshList()
             phase = .ready
             failure = nil
+            await dropUnlisted()
         } catch OmniProtocol.Failure.refused(let why) {
             phase = why == "not_staff" ? .failed("This Omni account no longer has staff access.") : .signIn
         } catch {
             let reason = (error as? URLError) != nil ? "Check your internet connection and try again." : "Omni couldn’t be reached. Try again in a moment."
             if agents.isEmpty { phase = .failed(reason) } else { failure = reason }
         }
+    }
+
+    /// Saved Omni agents this login is no longer listed (e.g. the App Store reviewer's demo agent) leave the phone. When
+    /// the one in use is among them, the login's own agent (else the first listed) is opened instead, then it goes too.
+    private func dropUnlisted() async {
+        guard let app = services as? AppModel, !agents.isEmpty else { return }
+        guard await app.signIn.dropUnlistedOmniAgents(listed: agents) else { return }
+        guard let target = agents.first(where: \.own) ?? agents.first else { return }
+        await open(target, dismiss: false)
+        await app.signIn.dropUnlistedOmniAgents(listed: agents)
     }
 
     /// Staff who signed in before the switcher existed (or whose kept sign-in ended): Sign in with Omni once more.
@@ -101,7 +112,7 @@ final class OmniAgentSwitcherModel {
         }
     }
 
-    private func open(_ agent: OmniProtocol.Agent) async {
+    private func open(_ agent: OmniProtocol.Agent, dismiss: Bool = true) async {
         guard working == nil, let settings = services as? SettingsServices else { return }
         working = agent.slug
         failure = nil
@@ -115,7 +126,7 @@ final class OmniAgentSwitcherModel {
                 settings.adoptSignedInAccount(account)
             }
             AppLog.note("settings", "omni staff: switched agents")
-            presenter?.dismiss(animated: true)
+            if dismiss { presenter?.dismiss(animated: true) }
         } catch {
             let message = GatewayFailure.from(error).message
             failure = "Couldn’t open \(agent.name). " + (message.isEmpty ? "Try again." : message)

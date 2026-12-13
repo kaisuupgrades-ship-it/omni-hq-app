@@ -157,7 +157,7 @@ import UIKit
         do {
             // [omni-staff] Staff connect their own agents and the ones already on this phone; the rest wait in the switcher.
             let savedHosts = Set(store.accounts.compactMap { $0.baseURL.host?.lowercased() })
-            let granted = try await OmniSignIn.run(browser: browser, relay: relay, client: website, savedHosts: savedHosts)
+            let (granted, listed) = try await OmniSignIn.runListing(browser: browser, relay: relay, client: website, savedHosts: savedHosts)
             var saved: [(stored: StoredAccount, transport: HTTPTransport)] = []
             for (agent, tokens) in granted {
                 if let checked = await saveOmniAgent(agent, tokens: tokens) { saved.append(checked) }
@@ -168,6 +168,9 @@ import UIKit
             if let account = store.accounts.first(where: { store.stored($0)?.key == first.stored.key }) {
                 _ = try? store.select(account)
             }
+            // [omni-staff] A saved Omni agent this login is no longer listed (e.g. the reviewer's demo agent) is dropped,
+            // so the phone never opens on it again.
+            await dropUnlistedOmniAgents(listed: listed)
             NousSheetLogin.finished()
             return adopt(store.storedCurrent ?? first.stored, transport: first.transport, verified: true)
         } catch let failure as OmniProtocol.Failure {
@@ -184,7 +187,7 @@ import UIKit
         guard GatewayAddress.reachable(agent.gateway) else { return nil }
         let transport = HTTPTransport(cookies: false)
         let candidate = StoredAccount(url: agent.gateway.absoluteString,
-                                      username: StoredAccount.nousUsername(userId: tokens.userId),
+                                      username: StoredAccount.nousUsername(userId: tokens.userId), provider: OmniProtocol.provider,
                                       label: Self.accountLabel(agent.name), nous: OmniProtocol.nousTokens(tokens))
         let check = GatewayAuth(stored: candidate, base: agent.gateway, transport: transport, vault: store.vault,
                                 verified: false, persisted: false, renewals: NousRenewals())
@@ -201,6 +204,27 @@ import UIKit
             AppLog.note("auth", "omni: an agent's gateway did not take its session: \(GatewayFailure.from(error).code)")
             return nil
         }
+    }
+
+    /// [omni-staff] Forgets every saved Sign in with Omni agent the website no longer lists for this login, except the
+    /// current one (it can't be removed while in use). True when the current agent is itself unlisted: the caller opens
+    /// a listed one, then calls this again.
+    @discardableResult func dropUnlistedOmniAgents(listed: [OmniProtocol.Agent]) async -> Bool {
+        let saved = store.accounts.compactMap { store.stored($0) }
+        let stale = Set(OmniProtocol.unlisted(saved, listed: listed))
+        guard !stale.isEmpty else { return false }
+        var currentUnlisted = false
+        for account in store.accounts {
+            guard let key = store.stored(account)?.key, stale.contains(key) else { continue }
+            if account.id == store.current?.id { currentUnlisted = true; continue }
+            do {
+                try await remove(account)
+                AppLog.note("auth", "omni: dropped an agent this login is no longer listed")
+            } catch {
+                AppLog.note("auth", "omni: an unlisted agent could not be dropped: \(GatewayFailure.from(error).code)")
+            }
+        }
+        return currentUnlisted
     }
 
     /// [omni-staff] Staff's agent switcher: opens one more agent with the kept Omni sign-in (the website checks the
