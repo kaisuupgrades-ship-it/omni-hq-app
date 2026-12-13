@@ -1,13 +1,12 @@
 Omni
 ====
 
-Omni is based on Hermes HQ by Charles McDowell, modified by AI Enterprise Solutions LLC, licensed GPL-3.0.
+Omni is based on Hermes HQ by Charles McDowell, modified by Ai Ventures V1, LLC, licensed GPL-3.0.
 
   Upstream:      Hermes HQ, https://github.com/mrcharlesiv/hermes-hq-app
                  Copyright (c) 2026 Charles McDowell
                  forked at commit 1f9cdcbce730f364f3b2cda60b3aa6e5977109f9
-  Modified by:   AI Enterprise Solutions LLC (Omni AI Agency)
-                 159 N Wolcott St STE 133, Casper, WY 82601
+  Modified by:   Ai Ventures V1, LLC (Omni AI Agency)
   Modified on:   2026-12-11 and later (see the git history of this repository)
   Source:        https://github.com/kaisuupgrades-ship-it/omni-hq-app
   License:       GNU General Public License v3.0 (LICENSE). This program comes with ABSOLUTELY NO WARRANTY; see

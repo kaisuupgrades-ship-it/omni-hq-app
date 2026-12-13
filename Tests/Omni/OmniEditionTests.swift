@@ -152,7 +152,7 @@ import Testing
 
     @Test func gplNoticeAndLinks() {
         #expect(OmniLinks.notice.contains("based on Hermes HQ by Charles McDowell"))
-        #expect(OmniLinks.notice.contains("AI Enterprise Solutions LLC"))
+        #expect(OmniLinks.notice.contains("Ai Ventures V1, LLC"))
         #expect(OmniLinks.source.absoluteString == "https://github.com/kaisuupgrades-ship-it/omni-hq-app")
         #expect(OmniLinks.support.host() == "www.omniaiagency.co" && OmniLinks.privacy.host() == "www.omniaiagency.co")
         #expect(!WhatsNewGate.supportsReviewScreen(isMac: false), "no review screen until Omni has its own App Store record")

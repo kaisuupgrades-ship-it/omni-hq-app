@@ -1,5 +1,5 @@
 name: HermesHQNative
-# [omni] Omni (AI Enterprise Solutions LLC) is a modified version of Hermes HQ by Charles McDowell (GPL-3.0); see NOTICE
+# [omni] Omni (Ai Ventures V1, LLC) is a modified version of Hermes HQ by Charles McDowell (GPL-3.0); see NOTICE
 # and SETUP.md. Omni's identity: bundle IDs under co.omniaiagency, App Group group.co.omniaiagency.hq, display name Omni.
 # The App Store identity (docs/parity-240.md, "Moving HQ Native into the same App Store record"): `native` (default) =
 # HQ Native's own record; `original` = the Hermes HQ record the web app shipped in (com.charlesmcdowell.dispatch: push,
