@@ -73,7 +73,7 @@ import Testing
 
     // MARK: Outage gate
 
-    private final class Clock: Sendable {
+    nonisolated private final class Clock: Sendable {
         let now = Mutex<TimeInterval>(1_000)
         func advance(_ seconds: TimeInterval) { now.withLock { $0 += seconds } }
     }
