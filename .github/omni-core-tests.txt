@@ -25,3 +25,4 @@ ReplySwipeTests
 ReplyQuoteTests
 OmniAppFixesTests
 OmniSessionsTests
+OmniStaffAgentsTests
