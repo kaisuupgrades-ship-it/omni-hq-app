@@ -62,6 +62,11 @@ nonisolated enum OmniProtocol {
         case noAgents
     }
 
+    /// OIDC `prompt` on every Sign in with Omni: the sheet shares Safari's cookies, so a browser already signed in to
+    /// the website (another login, e.g. a demo account) must be asked "Continue as <email>" or "Use a different
+    /// account" instead of silently choosing. The website answers it on its chooser page (`/oauth/account`).
+    static let prompt = "select_account"
+
     static func authorizeURL(issuer: URL = issuer, redirect: String, challenge: String, state: String) -> URL? {
         guard var parts = URLComponents(url: issuer.appendingPathComponent("oauth/authorize"), resolvingAgainstBaseURL: false)
         else { return nil }
@@ -73,6 +78,7 @@ nonisolated enum OmniProtocol {
             URLQueryItem(name: "state", value: state),
             URLQueryItem(name: "code_challenge", value: challenge),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
+            URLQueryItem(name: "prompt", value: prompt),
         ]
         return parts.url
     }

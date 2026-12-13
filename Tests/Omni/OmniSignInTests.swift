@@ -27,6 +27,18 @@ import Testing
         #expect(q["client_id"] == "omni-hq-app" && q["response_type"] == "code")
         #expect(q["code_challenge"] == "abc" && q["code_challenge_method"] == "S256" && q["state"] == "st")
         #expect(q["redirect_uri"] == "http://127.0.0.1:53682/callback")
+        #expect(q["scope"] == "agents")
+    }
+
+    /// Safari's shared cookies must never pick the account: every Sign in with Omni asks the website for its chooser.
+    @Test func authorizeURLAsksTheWebsiteToLetThePersonChooseTheAccount() throws {
+        let url = try #require(OmniProtocol.authorizeURL(redirect: "http://127.0.0.1:53682/callback", challenge: "abc", state: "st"))
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(items.filter { $0.name == "prompt" }.map(\.value) == ["select_account"])
+        #expect(url.absoluteString.contains("prompt=select_account"))
+        let other = try #require(OmniProtocol.authorizeURL(issuer: URL(string: "https://staging.omniaiagency.co")!,
+                                                            redirect: "http://127.0.0.1:1/callback", challenge: "c", state: "s"))
+        #expect(other.host == "staging.omniaiagency.co" && other.absoluteString.contains("prompt=select_account"))
     }
 
     @Test func formBodiesEscapeEverythingReserved() {
