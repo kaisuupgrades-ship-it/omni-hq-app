@@ -552,8 +552,9 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     private weak var promptChip: UIView?
     private var promptChipCenterX: NSLayoutConstraint?
     private var promptGapPending = false
-    /// Message id for which the user already sent or dismissed the inline verification-code AutoFill bar.
-    private var dismissedCodeMessageId: String?
+    /// Verification-code bars the user already answered or dismissed: persisted (per chat scope and by the message's
+    /// words) so a dismissed bar stays gone after the streamed reply's id changes or the chat is reopened.
+    private let codeDismissals = VerificationCodeDismissals()
 
     // MARK: Init
 
@@ -5826,6 +5827,8 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         if SlashCommand.matches(text), !sendHasAttachments(), runCommand(text) { return }
         // [threads] Reply in Thread: the words start a thread under the message it was chosen on.
         if !sendHasAttachments(), sendAsThreadReply(text) { return }
+        // Any message the user sends answers (or moves past) an open verification-code bar: it goes and stays gone.
+        if let codeBanner = composer.editBanner as? VerificationCodeBanner { retireVerificationCodeBanner(codeBanner) }
         let text = takeReplyQuote(into: text)
         leadPinEnded = true   // [tasks] a send: the newest end wins over the task's details
         endLanding()
@@ -6521,34 +6524,42 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
 
     /// Shows or clears the inline `.oneTimeCode` AutoFill bar above the composer when the agent's latest message asks
     /// for a verification code from email, SMS, or an authenticator app. Never displaces explicit edit/reply/thread banners.
+    /// Waits for the turn to end, so a reply still streaming in never flashes it and a dismissal records the final words.
     func updateVerificationCodeBanner() {
         guard isViewLoaded else { return }
-        let activeId = VerificationCodePrompt.activeMessageId(in: session.messages)
+        let active = session.isRunning ? nil : VerificationCodePrompt.activeMessage(in: session.messages)
         let vaultCodeOpen = promptsUI?.prompts.values.contains(where: { $0.kind == .vaultCode }) == true
-        let wantedId: String? = (activeId != nil && activeId != dismissedCodeMessageId && composer.isEnabled && promptDock == nil && !vaultCodeOpen) ? activeId : nil
-        composer.setOneTimeCodeHint(wantedId != nil)
+        var wanted: (id: String, text: String)?
+        if let active, composer.isEnabled, promptDock == nil, !vaultCodeOpen,
+           !codeDismissals.isDismissed(scope: scope, messageId: active.id, text: active.text) {
+            wanted = active
+        }
+        composer.setOneTimeCodeHint(wanted != nil)
         let current = composer.editBanner as? VerificationCodeBanner
-        if let wantedId {
+        if let wanted {
             guard composer.editBanner == nil || current != nil else { return }
-            if current?.messageId == wantedId { return }
-            let banner = VerificationCodeBanner(messageId: wantedId)
+            if current?.messageId == wanted.id { return }
+            let banner = VerificationCodeBanner(messageId: wanted.id)
+            banner.messageText = wanted.text
             banner.onSend = { [weak self] code in
                 guard let self else { return }
-                self.dismissedCodeMessageId = wantedId
-                if self.composer.editBanner === banner { self.composer.editBanner = nil }
-                self.composer.setOneTimeCodeHint(false)
+                self.retireVerificationCodeBanner(banner)
                 self.send(code)
             }
             banner.onDismiss = { [weak self] in
-                guard let self else { return }
-                self.dismissedCodeMessageId = wantedId
-                if self.composer.editBanner === banner { self.composer.editBanner = nil }
-                self.composer.setOneTimeCodeHint(false)
+                self?.retireVerificationCodeBanner(banner)
             }
             composer.editBanner = banner
         } else if current != nil {
             composer.editBanner = nil
         }
+    }
+
+    /// The bar was answered, dismissed (✕), or the user sent a message of their own: remember it and take it down.
+    private func retireVerificationCodeBanner(_ banner: VerificationCodeBanner) {
+        codeDismissals.dismiss(scope: scope, messageId: banner.messageId, text: banner.messageText)
+        if composer.editBanner === banner { composer.editBanner = nil }
+        composer.setOneTimeCodeHint(false)
     }
 
     /// The chip came or went: the transcript's bottom follows in the same animation.

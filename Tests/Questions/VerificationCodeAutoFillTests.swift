@@ -22,6 +22,14 @@ struct VerificationCodeAutoFillTests {
             "I need the confirmation code from your messages.",
             "What's the 6 digit code from your text?",
             "I'm logged in to the portal, but billing now asks for a verification code — can you share it?",
+            // Asks directed at the user now, including a final paragraph after an explanation.
+            "I've been sent a 6-digit code to your email, what is it?",
+            "Enter the verification code Apple texted you",
+            "Enter the 6-digit verification code sent to your email",
+            "Apple just texted a 6-digit code to your phone.",
+            "I opened the store dashboard and signed in with your password.\n\nApple just sent a 6-digit code to your iPhone. What's the code?",
+            "Example Shop sent a verification code to your email.\n\nSend it over when it arrives and I'll finish.",
+            "**Almost done:** the site is asking for the **6-digit code** sent to your phone. Paste it here.",
         ]
         for text in positives {
             #expect(VerificationCodePrompt.asksForCode(text), "Expected match for: \(text)")
@@ -44,6 +52,15 @@ struct VerificationCodeAutoFillTests {
             "Verification succeeded and I signed in successfully to Example Shop.",
             "Good morning! How can I help you today?",
             "",
+            // Explaining a future or hypothetical code step is not asking for one.
+            "Heads up: Apple will send a verification code to your phone when I sign in tomorrow. Nothing to do yet.",
+            "A 6-digit code might come up when I open the page. I'll tell you when it does.",
+            "If Apple asks for a verification code later, it'll go to your iPhone.",
+            "Next time you sign in you'll need to enter the verification code Apple sends.",
+            "Apple sends a one-time code to your trusted devices whenever someone signs in.",
+            "Here's how it works: Apple texts a verification code to your iPhone.\n\nWant me to start the sign-in now?",
+            "Step 1: I open the site. Step 2: it sends a verification code to your email. Step 3: you paste it here.\n\nShould I go ahead?",
+            "I sent the verification code you gave me. You're all set. Anything else?",
         ]
         for text in negatives {
             #expect(!VerificationCodePrompt.asksForCode(text), "Unexpected match for: \(text)")
@@ -64,6 +81,89 @@ struct VerificationCodeAutoFillTests {
         #expect(VerificationCodePrompt.activeMessageId(in: [userAsk, botCode]) == "a1")
         #expect(VerificationCodePrompt.activeMessageId(in: [userAsk, botCode, userReply]) == nil)
         #expect(VerificationCodePrompt.activeMessageId(in: [userAsk, botCode, userReply, botDone]) == nil)
+    }
+
+    /// A tester's report: an explanation of a future 2FA step showed the bar, and it kept coming back.
+    static let explainedTwoFactorStep =
+        "Apple asks for your Apple ID password. After that, it sends a 6-digit code to your iPhone. That's the only code involved, and you don't have one yet."
+
+    /// The same explanation inside a long reply whose final paragraphs are about something else (details invented).
+    static let longExplanatoryReply = """
+        No code yet, that was me getting ahead of myself. Here's what it's for.
+
+        **What's left:** one form on the store website, the **App Privacy** label. It has to be done on the website, \
+        signed in as your account.
+
+        **Why a code might come up:** when I open the dashboard in the browser on my computer, Apple asks for \
+        **your Apple ID password**. After that, it sends a **6-digit code to your iPhone**. That's the only code \
+        involved, and you don't have one yet.
+
+        **Easiest way to do it:** sign in yourself on any device and go to **Otto → App Privacy**. I'll give you the \
+        exact answers to tap. Or tell me when you're free, and I'll open the page for you to sign in.
+
+        **Tester:** no problem, it can wait. The beta link will be ready once Apple approves it, likely within a day.
+        """
+
+    @Test func explanatoryMentionOfAFutureCodeNeverShowsTheBar() {
+        #expect(!VerificationCodePrompt.asksForCode(Self.explainedTwoFactorStep))
+        #expect(!VerificationCodePrompt.asksForCode(Self.longExplanatoryReply))
+        // Paragraphs joined by single line breaks, and the explanation as the last paragraph, still don't count.
+        #expect(!VerificationCodePrompt.asksForCode(Self.longExplanatoryReply.replacingOccurrences(of: "\n\n", with: "\n")))
+        #expect(!VerificationCodePrompt.asksForCode("Here's the plan.\n\n" + Self.explainedTwoFactorStep))
+
+        let user = ChatMessage(id: "u1", role: .user, parts: [.text("Is there a code I need to send you?")], timestamp: nil, rowId: 1)
+        let reply = ChatMessage(id: "a1", role: .assistant, parts: [.text(Self.longExplanatoryReply)], timestamp: nil, rowId: 2)
+        #expect(VerificationCodePrompt.activeMessage(in: [user, reply]) == nil)
+    }
+
+    @Test func codeMentionedOnlyBeforeTheFinalAskDoesNotCount() {
+        let reply = "Example Shop sent a verification code to your email earlier.\n\nI've finished the export. Want the CSV too?"
+        #expect(!VerificationCodePrompt.asksForCode(reply))
+    }
+
+    @Test func dismissalsPersistByMessageIdAndByWords() throws {
+        let suite = "VerificationCodeDismissalsTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let ask = "Example Shop sent a verification code to your email. Please reply with the code."
+        let store = VerificationCodeDismissals(defaults: defaults)
+        #expect(!store.isDismissed(scope: "acct|default|s1", messageId: "stream-1", text: ask))
+        store.dismiss(scope: "acct|default|s1", messageId: "stream-1", text: ask)
+
+        // A fresh store (the chat reopened, the app relaunched) still knows it.
+        let reopened = VerificationCodeDismissals(defaults: defaults)
+        #expect(reopened.isDismissed(scope: "acct|default|s1", messageId: "stream-1", text: ask))
+        // The streamed reply was persisted under a new id: its words still match, spacing aside.
+        #expect(reopened.isDismissed(scope: "acct|default|s1", messageId: "row-42", text: ask.replacingOccurrences(of: ". ", with: ".\n")))
+        // A different ask in another chat is not dismissed.
+        #expect(!reopened.isDismissed(scope: "acct|default|s2", messageId: "row-7", text: "What's the SMS code they just sent?"))
+        #expect(VerificationCodeDismissals.fingerprint(ask) == VerificationCodeDismissals.fingerprint("  " + ask + "\n"))
+
+        // Capped: the oldest entries go first.
+        for i in 0..<(VerificationCodeDismissals.cap) {
+            reopened.dismiss(scope: "acct|default|s3", messageId: "m\(i)", text: "Enter the verification code \(i)")
+        }
+        #expect(reopened.entries.count == VerificationCodeDismissals.cap)
+        #expect(!reopened.isDismissed(scope: "acct|default|s1", messageId: "stream-1", text: ask))
+        #expect(reopened.isDismissed(scope: "acct|default|s3", messageId: "m\(VerificationCodeDismissals.cap - 1)", text: "x"))
+    }
+
+    @Test func verificationCodeBannerDismissButtonTakesTrailingTouches() throws {
+        let banner = VerificationCodeBanner(messageId: "a1")
+        banner.frame = CGRect(x: 0, y: 0, width: 360, height: 44)
+        banner.layoutIfNeeded()
+        var dismissed = 0
+        banner.onDismiss = { dismissed += 1 }
+
+        let hit = try #require(banner.hitTest(CGPoint(x: 352, y: 22), with: nil))
+        #expect(hit.accessibilityIdentifier == "\(VerificationCodeBanner.identifier).dismiss")
+        // Edges of the bar's height reach it too.
+        #expect(banner.hitTest(CGPoint(x: 340, y: 1), with: nil)?.accessibilityIdentifier == "\(VerificationCodeBanner.identifier).dismiss")
+        #expect(banner.hitTest(CGPoint(x: 120, y: 22), with: nil)?.accessibilityIdentifier != "\(VerificationCodeBanner.identifier).dismiss")
+
+        banner.dismiss()
+        #expect(dismissed == 1)
     }
 
     @Test func browserKeyFieldCodeSlotKeepsQuickTypeAutofillEnabled() {

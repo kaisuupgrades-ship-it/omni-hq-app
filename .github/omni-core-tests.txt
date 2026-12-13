@@ -26,3 +26,4 @@ ReplyQuoteTests
 OmniAppFixesTests
 OmniSessionsTests
 OmniStaffAgentsTests
+VerificationCodeAutoFillTests
