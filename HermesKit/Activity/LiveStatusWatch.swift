@@ -130,6 +130,7 @@ import Foundation
         if let since = missingSince, started - since < missingRecheck { return }
         reading = true
         defer { reading = false }
+        await ChatFirst.shared.wait()                    // [chat-first] a chat opening reads first
         let result: JSONValue
         do {
             result = try await client.call("session.active_list", .object([:]), timeout: .seconds(15))

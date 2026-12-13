@@ -511,6 +511,8 @@ final class LiveChatSession: ChatSessionModel {
     /// to load, and it's not as smooth as it should be"). Paging counts none of them: the read of the rows above the
     /// page puts the gateway's own in their place (`prependOlder`).
     var cachedOlderIds = Set<String>()
+    /// [push-peek] Hears a tapped reply alert for this chat while it is alive (PushReplyPeek.arrived).
+    var pushPeekObserver: NSObjectProtocol?
     var cachedOlderCount: Int {
         cachedOlderIds.isEmpty ? 0 : messages.prefix(while: { cachedOlderIds.contains($0.id) }).count
     }
@@ -663,6 +665,7 @@ final class LiveChatSession: ChatSessionModel {
         }
         paintFromCache()
         _ = titleWrites // An idle open chat must hear a Sessions-list rename before its first title event.
+        listenForPushPeeks()                                                                                    // [push-peek]
     }
 
     /// [smooth-open] The chat is about to be shown: its first page is asked for now, and the open takes the read over
@@ -680,6 +683,7 @@ final class LiveChatSession: ChatSessionModel {
                      reconnectTask, olderTask, queueDrainTask, firstPageTask, shortTitleTask, automaticTitleSave, typedSteerChain,
                      statusRecheck, foreignReadTask, externalWorkTask, steerLookTask, foreignPromptTask, preOpenSends] { task?.cancel() }
         ticker?.invalidate()
+        if let pushPeekObserver { NotificationCenter.default.removeObserver(pushPeekObserver) }   // [push-peek]
         stopTerminalWaiters.forEach { $0.resume() }
         releaseStashedQueue()
     }
@@ -703,15 +707,17 @@ final class LiveChatSession: ChatSessionModel {
         // Only backend truth is painted (03 §7.2); local cards never come back from the cache.
         // [presence] a titled request shows its title from the first paint (the cache may hold the stored prompt)
         let saved = entry.messages.filter { !$0.isLocal }
-        let window = LiveChatSession.sentTitles.applied(to: saved)
+        var window = LiveChatSession.sentTitles.applied(to: saved)
         var meta: [String: MessageMeta] = [:]
         for m in window { if let mm = entry.meta[m.id] { meta[m.id] = mm } }
+        let savedIds = Set(window.map(\.id))
+        if let peek = pushPeekRow(over: window, meta: meta) { window.append(peek) }   // [push-peek] the tapped alert's reply
         let old = messages
         messages = TranscriptMerge.diff(old: old, new: window, into: &changes)
         metaById = meta
         applyKnownMediaSizes()                                                                                 // [attachments]
         rebuildIndex()
-        cachedOlderIds = Set(window.map(\.id))            // [smooth-open] all of it is the saved copy until a read lands
+        cachedOlderIds = savedIds                         // [smooth-open] all of it is the saved copy until a read lands
         // Earlier messages are known only when the copy is a shortened one; else the first page says. "Show earlier
         // messages" flashed over a four-message chat until the gateway answered, and could page nothing in before
         // then anyway (`loadOlder` waits for the open) (Mac polish #24).

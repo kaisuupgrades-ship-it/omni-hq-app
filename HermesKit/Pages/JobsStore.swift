@@ -270,6 +270,7 @@ final class JobsStore {
 
     /// Reads the scope's list (timeout 60 s). Drops an answer for a scope no longer shown.
     private func performRefresh() async {
+        await ChatFirst.shared.wait()                    // [chat-first] a chat opening reads first
         readGeneration += 1
         lastStart = Date()
         let generation = readGeneration, scope = self.scope

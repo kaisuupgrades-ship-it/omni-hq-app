@@ -679,6 +679,8 @@ extension LiveChatSession {
                     ChatText.flat(text).hasPrefix(ChatText.flat(m.plainText)) || ChatText.flat(m.plainText).hasPrefix(ChatText.flat(text)) {
                 target = m.id; targetWhy = "local row whose text is a prefix"
             }
+            // [push-peek] The tapped alert's reply drawn before this end arrived: the end writes into it.
+            else if let peek = turnMessages.last(where: { PushReplyPeek.isPeek($0.id) }) { target = peek.id; targetWhy = "the alert's reply" }
         }
         // The row this end names is on screen already (a read landed before the turn's frames: an alert-opened chat
         // whose first page held a subagent's reply, then that turn's catch-up; an end delivered again after a
@@ -700,8 +702,19 @@ extension LiveChatSession {
                 liveVoiceHeardRowIds.insert(finalRow)
             }
             if let t = target, t != shown.id, let i = indexById[t], messages[i].isLocal { removeMessage(t) }
-            target = nil
-            alreadyShown = true
+            if PushReplyPeek.isPeek(shown.id) {
+                // [push-peek] The alert's reply named this row: it takes the whole text (the alert had its start).
+                target = shown.id
+                targetWhy = "the alert's reply holding the final row"
+            } else {
+                target = nil
+                alreadyShown = true
+            }
+        }
+        // [push-peek] Any other alert reply drawn for this turn goes: the turn's own bubble has the text now.
+        for id in messages[min(max(anchorIndex + 1, 0), messages.count)...].map(\.id)
+            where PushReplyPeek.isPeek(id) && id != target && !aliases.values.contains(id) {
+            removeMessage(id)
         }
         if target == nil && !alreadyShown && (!ChatText.trimmed(text).isEmpty || isError) {
             localCounter += 1

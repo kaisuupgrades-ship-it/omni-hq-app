@@ -27,3 +27,4 @@ OmniAppFixesTests
 OmniSessionsTests
 OmniStaffAgentsTests
 VerificationCodeAutoFillTests
+OmniInstantOpenTests

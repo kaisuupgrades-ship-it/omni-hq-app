@@ -639,6 +639,11 @@ import UIKit
             }
             return
         }
+        // [push-peek] A reply's alert: the chat shows that reply at once, before the gateway is asked for anything.
+        if action == UNNotificationDefaultActionIdentifier, let peek = PushReplyPeek.from(info: info) {
+            AppLog.note("notify", "reply peek \(AppLog.tag(peek.session)): \(peek.text.count) chars, row \(peek.row == nil ? "-" : "named")")
+            PushReplyPeek.shared.put(peek)
+        }
         // No owner yet (a cold launch): the account goes with the waiting tap and is checked when the app is up.
         if let target { open(target.session, profile: target.profile, account: PushRegistrar.shared.owner == nil ? account : nil) }
     }

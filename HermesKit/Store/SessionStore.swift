@@ -1522,6 +1522,7 @@ final class SessionStore {
     /// The sidebar answer: the batched route, or (an older gateway that 404s it, remembered) three per-slice reads
     /// assembled into the same shape (`V/api/sessions.ts:247-293`). [perf-returns] With the answer's size in bytes.
     private func fetchSidebar(limits: (Int, Int, Int)) async throws -> (payload: SidebarPayload, bytes: Int) {
+        await ChatFirst.shared.wait()                    // [chat-first] a chat opening reads first
         if !sidebarRouteMissing {
             do {
                 let data = try await client.rest("GET", Self.sidebarPath, query: query(limits: limits), body: nil)

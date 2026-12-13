@@ -113,6 +113,7 @@ import UIKit
         let start = ContinuousClock.now
         AppLog.trace("connect", "server issue sweep started for \(profiles.count) bot(s)")
         task = Task { [weak self] in
+            await ChatFirst.shared.wait()                // [chat-first] a chat opening reads first
             var sawFailure = false
             var read = 0, failedReads = 0
             // Two bots at a time; a failed read never creates or clears an issue.
