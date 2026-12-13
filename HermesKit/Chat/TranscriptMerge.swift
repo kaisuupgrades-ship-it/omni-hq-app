@@ -299,6 +299,7 @@ nonisolated enum TranscriptMerge {
         let placed = Set(body.map(\.id))
         let unmatched = previous.enumerated().filter { _, m in
             m.isLocal && !placed.contains(m.id) && freshOfLocal[m.id] == nil && !freshIds.contains(canonical(m.id)) && !copies.contains(m.id)
+                && !PushReplyPeek.isPeek(m.id)   // [push-peek] a tapped alert's reply the page doesn't hold: the page is the truth
         }
         if logging && !unmatched.isEmpty {
             notes.append("\(unmatched.count) unstored local row(s) kept in place: \(unmatched.map { AppLog.tag($0.element.id) }.joined(separator: " "))")

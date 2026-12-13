@@ -190,6 +190,7 @@ extension LiveChatSession {
         changes.markState()
         scheduleFlush()
         saveCache()                                      // saved again as read now
+        dropPushPeeks("the first page holds nothing newer than the saved copy")   // [push-peek]
     }
 
     /// A read made before the open (the warm pass, a finger resting on the row) joins the saved copy; a page that

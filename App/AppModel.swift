@@ -290,7 +290,7 @@ final class AppModel: AppServices {
         // Verify round 3: the bot's chat still sending its queue off screen opens as itself (its queue, its reply).
         if let away = awayChats.first(where: { $0.menus.isBotChat && $0.profile == bot.id
             && (bot.canonicalSessionId == nil || $0.storedSessionId == bot.canonicalSessionId) }) { return away }
-        botStore.noteChatOpening(true)
+        chatOpening(true)
         botStore.noteBotOpening(bot.id, true)      // [botslist] its row says "Waking up…" once this has taken a second
         let chat = LiveChatSession(client: client, account: account, profile: bot.id, storedSessionId: bot.canonicalSessionId,
                                    title: bot.name, head: bot.head, cache: .shared,
@@ -356,7 +356,7 @@ final class AppModel: AppServices {
             sessionStore?.markOpened(session)
             return away
         }
-        botStore?.noteChatOpening(true)
+        chatOpening(true)
         let chat = LiveChatSession(client: client, account: account, profile: session.profile, storedSessionId: session.id,
                                    title: session.title, head: owner?.head, cache: .shared, resolveSessionId: nil,
                                    lastActive: session.lastActive)
@@ -401,7 +401,7 @@ final class AppModel: AppServices {
     func startChat(for bot: Bot) -> ChatSessionModel? {
         guard let live = newChat(for: bot, folder: nil) as? LiveChatSession else { return nil }
         live.opensOnFirstSend = true
-        botStore?.noteChatOpening(false)
+        chatOpening(false)
         return live
     }
 
@@ -426,7 +426,7 @@ final class AppModel: AppServices {
         // [tasks] Opening the task's page makes no chat: the first message (or starting to write) does.
         if let live = chat as? LiveChatSession {
             live.opensOnFirstSend = true
-            botStore?.noteChatOpening(false)
+            chatOpening(false)
         }
         return chat
     }
@@ -435,7 +435,7 @@ final class AppModel: AppServices {
                            allowsThreads: Bool = true, threadSeed: [ThreadSeed.Row] = [],
                            created: (@MainActor (String) -> Void)?) -> ChatSessionModel {
         guard let client, let account, let botStore else { return UnavailableChat(title: shownTitle, profile: bot.id, head: bot.head) }
-        botStore.noteChatOpening(true)
+        chatOpening(true)
         let profile = bot.id
         let params = extra.merging(["profile": .string(profile), "follow_profile_config": true,
                                     "idempotency_key": .string(UUID().uuidString)]) { _, base in base }
@@ -999,6 +999,8 @@ final class AppModel: AppServices {
     /// wait for `appDidBecomeActive`). The offline notice drops "paused" first, as `offlineHub.becameActive` does.
     func appWillEnterForeground() {
         offlineHub.willEnterForeground()
+        // [chat-first] Back to a chat on screen: its catch-up read goes before the lists' refreshes.
+        if focusedChat != nil { ChatFirst.shared.open(for: ChatFirst.returnCap) }
         client?.appDidBecomeActive()
     }
 
@@ -1706,12 +1708,19 @@ final class AppModel: AppServices {
         sessionStore?.setSessionOnScreen(chat.storedSessionId)   // [read-sync]
     }
 
+    /// [chat-first] A chat is opening (or no longer is): the roster's full read waits for it (BotStore), and so do the
+    /// other lists' refreshes (ChatFirst), so the chat's first page and resume have the gateway to themselves.
+    private func chatOpening(_ opening: Bool) {
+        botStore?.noteChatOpening(opening)
+        if opening { ChatFirst.shared.open() } else { ChatFirst.shared.close() }
+    }
+
     /// The open applied fresh history: the chat is focused for the roster (its activity is seen, not unread) and,
     /// for a bot's chat, the bot is read.
     private func chatOpened(_ chat: LiveChatSession, fresh: Bool) {
         intentsVisited(chat)                          // [intents]
         PhoneChatDelivery.chatReady(chat)             // [phone-calls] a call result waiting for this chat goes in
-        botStore?.noteChatOpening(false)
+        chatOpening(false)
         if chat.menus.isBotChat { botStore?.noteBotOpening(chat.profile, false) }   // [botslist]
         if let runtime = chat.runtimeSessionId { screenSessionOwners[runtime] = chat.profile }   // [screen]
         if focusedChat === chat { notificationsFocus(runtime: chat.runtimeSessionId, stored: chat.storedSessionId ?? chat.resolvedStoredId) }
@@ -1728,7 +1737,7 @@ final class AppModel: AppServices {
     }
 
     private func chatLeft(_ chat: LiveChatSession) {
-        botStore?.noteChatOpening(false)
+        chatOpening(false)
         if chat.menus.isBotChat { botStore?.noteBotOpening(chat.profile, false) }   // [botslist] leaving ends the wait
         botStore?.refreshDrafts()            // verify round 3: the row's "Draft:" line follows what was typed
         sessionStore?.refreshPending()       // [sessions-m9] and the Sessions row's

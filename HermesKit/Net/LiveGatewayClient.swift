@@ -108,6 +108,11 @@ nonisolated final class LiveGatewayClient: GatewayClient, GatewayTransfers, Gate
         try await send(method, path, query: query, body: body, contentType: contentType, timeout: min(max(timeout, 1), 600))
     }
 
+    /// [chat-first] A read that failed on a reused pooled connection that had died meanwhile: tried once more at once.
+    nonisolated static func retriesAtOnce(_ error: URLError) -> Bool {
+        error.code == .networkConnectionLost && error.onReusedConnection
+    }
+
     private func send(_ method: String, _ path: String, query: [URLQueryItem], body: Data?, contentType: String,
                       timeout: TimeInterval) async throws -> Data {
         if closed.value { throw GatewayFailure.connectionChanged }
@@ -128,7 +133,16 @@ nonisolated final class LiveGatewayClient: GatewayClient, GatewayTransfers, Gate
         }
         let data: Data, response: HTTPURLResponse
         do {
-            (data, response) = try await auth.send(request)
+            do {
+                (data, response) = try await auth.send(request)
+            } catch let lost as URLError where read && Self.retriesAtOnce(lost) {
+                // [chat-first] A pooled connection that died while the app was away answers the first read after the
+                // return with -1005 in a few ms. Counted as an outage it held every read for the window ("gateway
+                // known down"), the opened chat's first page included, until the socket was back: one more try at
+                // once dials fresh (the ticket's own rule, GatewayAuth.mintTicket).
+                AppLog.trace("net", "read \(AppLog.path(url)): pooled connection lost (\(lost.code.rawValue)); retrying at once")
+                (data, response) = try await auth.send(request)
+            }
             if read { outage.note(status: response.statusCode) }
         } catch {
             if read, !Task.isCancelled { outage.note(failure: GatewayFailure.from(error)) }

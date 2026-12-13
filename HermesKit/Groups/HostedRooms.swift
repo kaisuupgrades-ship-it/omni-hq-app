@@ -323,6 +323,7 @@ nonisolated enum HostedRoomLog {
     }
 
     private func list(_ owners: [String]) async {
+        await ChatFirst.shared.wait()                    // [chat-first] a chat opening reads first
         let started = Date()
         var listed: [String: [GroupRoom]] = [:]
         for owner in owners {

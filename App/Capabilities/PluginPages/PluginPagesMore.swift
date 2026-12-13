@@ -142,6 +142,7 @@ enum PluginPagesMore {
         task?.cancel()
         let started = ContinuousClock.now
         task = Task {
+            await ChatFirst.shared.wait()                // [chat-first] a chat opening reads first
             var read: [String: [PluginDashboardPage]] = pagesByAccount[account] ?? [:]
             let fetched = await readPages(profiles: profiles) { profile in
                 try? await DashboardPagesAPI.list(client, profile: profile)

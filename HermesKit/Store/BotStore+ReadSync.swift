@@ -243,6 +243,7 @@ extension BotStore {
             let client = self.client
             let path = "/api/sessions/\(HistoryRequest.encodePathSegment(canonical.openId))"
             Task { [weak self] in
+                await ChatFirst.shared.wait()            // [chat-first] a chat opening reads first (up to 100 KB each)
                 // The chat's own row. `last_read_at`: a number, null (never read anywhere), or missing altogether on
                 // a Hermes older than read state.
                 let answer: BotReadAnswer = await Task.detached(priority: .utility) {

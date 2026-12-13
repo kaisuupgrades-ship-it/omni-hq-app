@@ -140,6 +140,8 @@ extension LiveChatSession {
         }
         let graft = TranscriptMerge.graft(fresh: fresh, freshMeta: freshMeta, onto: previous, previousMeta: metaById,
                                           aliases: aliases, replaceAll: replaceAll)
+        // [push-peek] The gateway's rows are here: a tapped alert's reply is now one of them (matched above) or goes.
+        if previous.contains(where: { PushReplyPeek.isPeek($0.id) }), let stored = storedSessionId { PushReplyPeek.shared.clear(session: stored) }
         AppLog.trace("merge", "merge \(logIds): page \(folded.messages.count) → \(fresh.count) after cut, over \(previous.count) shown → \(graft.messages.count)\(carried != nil ? " + live row \(AppLog.tag(carried?.message.id)) carried" : ""), aliases \(aliases.count) → \(graft.aliases.count); \(graft.notes.joined(separator: "; "))")
         aliases = graft.aliases
         turnMarksFollowAliases()   // [transcript] §6.6: a live reply's mark follows it to its stored id
@@ -599,6 +601,8 @@ extension LiveChatSession {
     /// 24-row read already made, used in place of the probe and the 24-row read while no turn runs.
     func refreshTail(force: Bool, isCurrent: () -> Bool = { true }, seed: TailSeed? = nil) async {
         guard let stored = readSessionId else { return }
+        // [push-peek] A tapped alert's reply on show: the rows are read, never a probe's "nothing new" that would keep it.
+        let force = force || !unmatchedPushPeeks.isEmpty
         // MENUS: after a rewind the stored rows were rewritten under new ids: read the newest page whole instead.
         if !turn.busy, await reloadWholeIfOwed() { AppLog.trace("history", "tail read \(logIds): whole reload after a rewind instead"); return }
         let tailStart = ContinuousClock.now
