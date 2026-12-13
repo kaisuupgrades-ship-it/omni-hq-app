@@ -5,6 +5,11 @@
 // only), else the alert's own preview line. The chat draws it as a local row under the saved copy until the gateway's
 // rows land: a row it names is matched to its stored copy (TranscriptMerge.graft keeps the row's identity), one that
 // matched nothing goes, and a live end of the same turn writes into it instead of drawing the reply twice.
+// [delivered-peeks] Not only a tapped alert: every reply alert still in Notification Center is read when the app comes
+// forward (opened from its icon, a Live Activity or a link, not the alert), when a chat comes on screen (just before its
+// alerts are withdrawn), and when one arrives with the app in front. Each chat keeps its newest; the chat draws it the
+// same way. Build 128's own log: most opens weren't alert taps, and the gateway's first page took a median 2.1 s (up to
+// 22 s on a busy computer) while the reply sat in Notification Center.
 // Pure, except the shared hand-off: unit-tested.
 
 import Foundation
@@ -23,8 +28,9 @@ nonisolated final class PushReplyPeek: Sendable {
 
     /// Every peek row's id starts with this (a local row: never saved, never sent).
     static let idPrefix = "local-push-"
-    /// A peek older than this is not drawn (the chat has long been read since, or the alert sat unread).
-    static let lifetime: TimeInterval = 15 * 60
+    /// A peek older than this is not drawn (the chat has long been read since, or the alert sat unread). An hour: a chat
+    /// that holds the reply already draws nothing for it (`placeholder`), so an older alert only costs a check.
+    static let lifetime: TimeInterval = 60 * 60
     /// Posted (main thread) when a tapped alert left a peek; `userInfo["session"]` is the chat's stored id.
     static let arrived = Notification.Name("hqn.pushReplyPeek.arrived")
 
@@ -34,16 +40,24 @@ nonisolated final class PushReplyPeek: Sendable {
 
     /// What a tapped reply alert's payload (opened: `PushSeal.opened`) says about its reply; nil for any other alert, a
     /// card's alert, or an alert with previews off (it names only the bot).
-    static func from(info: [AnyHashable: Any], now: Date = Date()) -> PushPeek? {
+    /// `shown` ([delivered-peeks]): the title and body the alert was shown with (a delivered alert's content, which the
+    /// notification extension opened); else the payload's own `aps.alert`.
+    static func from(info: [AnyHashable: Any], shown: (title: String, body: String)? = nil, now: Date = Date()) -> PushPeek? {
         guard let dispatch = info["dispatch"] as? [String: Any], dispatch["kind"] as? String == "turnDone",
               let session = dispatch["session"] as? String, !session.isEmpty, dispatch["card"] == nil else { return nil }
         var text = dispatch["text"] as? String ?? ""
         if ChatText.trimmed(text).isEmpty {
             // The alert's own line, with previews on only: then the alert has a title (the bot's name) and its body is
             // the reply's start; off, the body only says who replied.
-            guard let aps = info["aps"] as? [String: Any], let alert = aps["alert"] as? [String: Any],
-                  alert["title"] is String, let body = alert["body"] as? String else { return nil }
-            text = body
+            if let shown {
+                // What the alert showed; previews off it has no title and its body names only the bot.
+                guard !ChatText.trimmed(shown.title).isEmpty else { return nil }
+                text = shown.body
+            } else {
+                guard let aps = info["aps"] as? [String: Any], let alert = aps["alert"] as? [String: Any],
+                      alert["title"] is String, let body = alert["body"] as? String else { return nil }
+                text = body
+            }
         }
         let trimmed = ChatText.trimmed(text)
         guard !trimmed.isEmpty, trimmed != "New reply" else { return nil }
@@ -59,6 +73,32 @@ nonisolated final class PushReplyPeek: Sendable {
             all[peek.session] = peek
         }
         NotificationCenter.default.post(name: Self.arrived, object: nil, userInfo: ["session": peek.session])
+    }
+
+    /// [delivered-peeks] Keeps `peek` unless its chat already has a newer one (or it is too old to draw); true when kept.
+    /// Tells a chat already alive, as `put` does.
+    @discardableResult
+    func offer(_ peek: PushPeek, now: Date = Date()) -> Bool {
+        guard now.timeIntervalSince(peek.at) < Self.lifetime else { return false }
+        let kept: Bool = peeks.withLock { all in
+            if let had = all[peek.session], had.at >= peek.at { return false }
+            all[peek.session] = peek
+            return true
+        }
+        if kept { NotificationCenter.default.post(name: Self.arrived, object: nil, userInfo: ["session": peek.session]) }
+        return kept
+    }
+
+    /// [delivered-peeks] The newest reply alert per chat among `alerts` (each: its opened payload, what it showed, when it
+    /// was delivered).
+    static func newestPerChat(_ alerts: [(info: [AnyHashable: Any], shown: (title: String, body: String)?, at: Date)]) -> [PushPeek] {
+        var newest: [String: PushPeek] = [:]
+        for alert in alerts {
+            guard let peek = from(info: alert.info, shown: alert.shown, now: alert.at) else { continue }
+            if let had = newest[peek.session], had.at >= peek.at { continue }
+            newest[peek.session] = peek
+        }
+        return newest.values.sorted { $0.at < $1.at }
     }
 
     /// The peek kept for `session` and still fresh.

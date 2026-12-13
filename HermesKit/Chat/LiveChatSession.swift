@@ -941,10 +941,18 @@ final class LiveChatSession: ChatSessionModel {
         // A chat just made has no stored rows yet: only the resume (to bind its runtime) runs.
         let fresh = startsNew && messages.isEmpty
         // A read a finger resting on the bot's row already began (03 §4.4) is taken over instead of asking again.
-        var restTask = HistoryFlights.shared.take(HistoryFlights.Key(account: account.id, profile: profile, storedId: stored))
+        let flightKey = HistoryFlights.Key(account: account.id, profile: profile, storedId: stored)
+        var restTask = HistoryFlights.shared.take(flightKey)
         AppLog.trace("history", "open \(AppLog.tag(stored)): first page \(fresh ? "skipped (new chat)" : restTask != nil ? "taken over from a press read" : "requested, limit 24"); resume started")
         if restTask == nil && !fresh {
-            restTask = Task { try await HistoryAPI.fetchAndFold(client: client, request: request, features: features, cut: true) }
+            // [open-reads] The person is waiting on these rows: never held by the outage gate.
+            let read = Task {
+                try await OutageGate.$userAsked.withValue(true) {
+                    try await HistoryAPI.fetchAndFold(client: client, request: request, features: features, cut: true)
+                }
+            }
+            HistoryFlights.shared.share(flightKey, read)   // [reopen] a chat closed and opened again joins this read
+            restTask = read
         }
         let resumeTask = Task { [weak self] () -> Result<JSONValue, any Error> in
             guard let self else { return .failure(CancellationError()) }

@@ -441,21 +441,49 @@ import UIKit
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: requests.map { "request-" + $0 })
     }
 
-    /// UX study #257: a chat came on screen: its delivered alerts (by thread, the chat's stored id) go.
+    /// UX study #257: a chat came on screen: its delivered alerts (by thread, the chat's stored id) go. [delivered-peeks]
+    /// Their reply is kept for the chat first, so it shows before the gateway's rows are read.
     func withdrawDelivered(thread: String) {
         guard NotificationRules.valid(thread) else { return }
-        Task { await withdrawDeliveredNow(thread: thread) }
+        Task { await withdrawDeliveredNow(thread: thread, keepingPeeks: true) }
     }
 
     /// Issue 784: the same, finished before it returns (the add-on's silent "read" push: the chat was read on another
     /// device, and iOS may suspend the app right after).
-    func withdrawDeliveredNow(thread: String) async {
+    func withdrawDeliveredNow(thread: String, keepingPeeks: Bool = false) async {
         guard NotificationRules.valid(thread) else { return }
         let center = UNUserNotificationCenter.current()
-        let ids = await center.deliveredNotifications().filter { $0.request.content.threadIdentifier == thread }
-            .map { $0.request.identifier }
+        let delivered = await center.deliveredNotifications().filter { $0.request.content.threadIdentifier == thread }
+        if keepingPeeks, !delivered.isEmpty { keepPeeks(delivered, why: "chat on screen") }
+        let ids = delivered.map { $0.request.identifier }
         if !ids.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
         AppLog.note("notify", "read: \(ids.count) withdrawn")
+    }
+
+    // MARK: [delivered-peeks]
+
+    /// Every reply alert still in Notification Center leaves its reply for its chat (PushReplyPeek): a chat opened from
+    /// the icon, a Live Activity or a link shows the reply at once, as a tapped alert's chat does. Called as the app
+    /// comes forward (before the chat on screen withdraws its alerts) and at launch.
+    func harvestDeliveredPeeks(why: String) {
+        Task { @MainActor [weak self] in
+            let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
+            guard let self, !delivered.isEmpty else { return }
+            self.keepPeeks(delivered, why: why)
+        }
+    }
+
+    private func keepPeeks(_ delivered: [UNNotification], why: String) {
+        let keys = PushSealKeys.all()
+        let alerts = delivered.map { note -> (info: [AnyHashable: Any], shown: (title: String, body: String)?, at: Date) in
+            let content = note.request.content
+            return (info: PushSeal.opened(content.userInfo, keys: keys), shown: (title: content.title, body: content.body), at: note.date)
+        }
+        let peeks = PushReplyPeek.newestPerChat(alerts)
+        guard !peeks.isEmpty else { return }
+        let kept = peeks.filter { PushReplyPeek.shared.offer($0) }
+        AppLog.note("notify", "delivered peeks (\(why)): \(kept.count) kept of \(peeks.count) chat(s), \(delivered.count) alert(s)"
+                    + (kept.isEmpty ? "" : ", " + kept.map { "\(AppLog.tag($0.session)) \($0.text.count) chars row \($0.row == nil ? "-" : "named") \(Int(Date().timeIntervalSince($0.at))) s old" }.joined(separator: "; ")))
     }
 
     // MARK: Delegate
@@ -520,6 +548,10 @@ import UIKit
         if !ProjectMuteCenter.shared.allows(kind: muteKind, session: session) {
             AppLog.trace("notify", "incoming \(kind) \(AppLog.tag(session)) presented as nothing: project quiets it")
             return []
+        }
+        // [delivered-peeks] A reply for a chat not on screen: opening that chat next shows it at once.
+        if session != viewingStored, let peek = PushReplyPeek.from(info: info, shown: (title: content.title, body: content.body), now: notification.date) {
+            PushReplyPeek.shared.offer(peek)
         }
         // [mac] Stress test 2026-10-28 #31: a Mac app runs while another app is in front, where the window (and a peek in
         // it) goes unseen: only the frontmost app counts as looking, so a covered one gets the system's banner. iOS asks
@@ -640,7 +672,9 @@ import UIKit
             return
         }
         // [push-peek] A reply's alert: the chat shows that reply at once, before the gateway is asked for anything.
-        if action == UNNotificationDefaultActionIdentifier, let peek = PushReplyPeek.from(info: info) {
+        let shownAlert = response.notification.request.content
+        if action == UNNotificationDefaultActionIdentifier,
+           let peek = PushReplyPeek.from(info: info, shown: (title: shownAlert.title, body: shownAlert.body)) {
             AppLog.note("notify", "reply peek \(AppLog.tag(peek.session)): \(peek.text.count) chars, row \(peek.row == nil ? "-" : "named")")
             PushReplyPeek.shared.put(peek)
         }

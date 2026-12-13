@@ -999,9 +999,15 @@ final class AppModel: AppServices {
     /// wait for `appDidBecomeActive`). The offline notice drops "paused" first, as `offlineHub.becameActive` does.
     func appWillEnterForeground() {
         offlineHub.willEnterForeground()
+        // [delivered-peeks] The replies waiting in Notification Center show in their chats before the gateway is asked.
+        NotificationHub.shared.harvestDeliveredPeeks(why: "return")
+        // [open-reads] Reads that timed out while the app was suspended no longer count; a chat opened from an alert
+        // (before the scene is active) reads at once.
+        client?.wakeReads()
         // [chat-first] Back to a chat on screen: its catch-up read goes before the lists' refreshes.
         if focusedChat != nil { ChatFirst.shared.open(for: ChatFirst.returnCap) }
         client?.appDidBecomeActive()
+        focusedChat?.readTailOnReturn()   // [return-read] its rows now, beside the socket's dial
     }
 
     func appDidBecomeActive(returned: Bool = true) {

@@ -5,6 +5,10 @@
 // them, except one probe read per window (2 s doubling to 30 s). With the socket open, three reads in a row that ran
 // out their time start a stall, held the same way. Any answered read, or the socket opening, ends it. Writes are never
 // held. Nothing is queued, so no caller waits on the outage.
+// [open-reads] Two exceptions, from build 128's own log (54 reads held on returns, an opened chat's first page among
+// them, "failed after 4 ms: unreachable", its rows only after the socket was back 8–20 s later): a read the person
+// asked for (a chat opened, a finger on its row: `userAsked`) is never held, and a read that began before the app last
+// came back (`wake`) says nothing about the gateway: it timed out while iOS had the app suspended.
 
 import Foundation
 import Synchronization
@@ -18,6 +22,9 @@ nonisolated final class OutageGate: Sendable {
     static let failedDials = 2
     /// An HTTP answer that means nothing behind the address answered (proxy or tunnel up, gateway down).
     static let downStatuses: Set<Int> = [502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]
+
+    /// [open-reads] Set around a read the person is waiting on (the opened chat's first page): never held.
+    @TaskLocal static var userAsked = false
 
     struct State: Equatable, Sendable {
         var down: Bool
@@ -34,6 +41,8 @@ nonisolated final class OutageGate: Sendable {
         var delay = OutageGate.probeBase
         var timeouts = 0
         var failedDials = 0
+        var generation = 0
+        var wokeAt: TimeInterval = -.infinity
 
         mutating func recover() {
             down = false; stalled = false; timeouts = 0; delay = OutageGate.probeBase; probeAt = 0
@@ -116,8 +125,19 @@ nonisolated final class OutageGate: Sendable {
         }
     }
 
-    /// Back in the app: the next read probes at once.
-    func wake() { box.withLock { if $0.down || $0.stalled { $0.probeAt = 0 } } }
+    /// Back in the app: the next read probes at once, and reads that began before now no longer count (`note(failure:began:)`).
+    func wake() {
+        let now = now()
+        box.withLock { box in
+            // One return wakes it twice (coming forward, then active): reads begun between the two still count.
+            if now - box.wokeAt > 3 { box.generation += 1 }
+            box.wokeAt = now
+            if box.down || box.stalled { box.probeAt = 0 }
+        }
+    }
+
+    /// [open-reads] Which return a read began in (`wake` counts them).
+    var generation: Int { box.withLock { $0.generation } }
 
     var state: State {
         let now = now()
@@ -133,6 +153,13 @@ nonisolated final class OutageGate: Sendable {
     /// How a finished read reports: an HTTP answer (a down status or not), or the failure it met.
     func note(status: Int) {
         if Self.downStatuses.contains(status) { unreachable() } else { reached() }
+    }
+
+    /// [open-reads] A failure of a read that began in return `began`: one from before the latest return ran out its time
+    /// while the app was suspended, and says nothing about the gateway.
+    func note(failure: GatewayFailure, began: Int) {
+        guard began == generation else { return }
+        note(failure: failure)
     }
 
     func note(failure: GatewayFailure) {
