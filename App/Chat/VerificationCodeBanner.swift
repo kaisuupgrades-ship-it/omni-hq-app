@@ -10,6 +10,8 @@ import UIKit
 
     /// The assistant message this bar is answering (kept so refreshes don't disturb focus or typed input).
     let messageId: String
+    /// That message's words: a dismissal is remembered by them too (`VerificationCodeDismissals`).
+    var messageText = ""
     var onSend: ((String) -> Void)?
     var onDismiss: (() -> Void)?
 
@@ -105,11 +107,7 @@ import UIKit
         dismissButton.accessibilityIdentifier = "\(Self.identifier).dismiss"
         dismissButton.setContentHuggingPriority(.required, for: .horizontal)
         dismissButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-        dismissButton.addAction(UIAction { [weak self] _ in
-            Haptics.play(.selection)
-            self?.codeField.resignFirstResponder()
-            self?.onDismiss?()
-        }, for: .primaryActionTriggered)
+        dismissButton.addAction(UIAction { [weak self] _ in self?.dismiss() }, for: .primaryActionTriggered)
 
         let row = UIStackView(arrangedSubviews: [icon, codeField, sendButton, dismissButton])
         row.axis = .horizontal
@@ -148,6 +146,23 @@ import UIKit
     }
 
     var isSendEnabled: Bool { sendButton.isEnabled }
+
+    /// ✕: the bar goes and stays gone for this message.
+    func dismiss() {
+        Haptics.play(.selection)
+        codeField.resignFirstResponder()
+        onDismiss?()
+    }
+
+    /// The ✕ takes every touch in the bar's trailing end, the full bar height and a few points to its left: the glyph
+    /// is small and sits near the capsule's edge, and touches there used to land on the glass or the field instead.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if isUserInteractionEnabled, !isHidden, alpha > 0.01, !dismissButton.isHidden, bounds.contains(point) {
+            let dismissFrame = dismissButton.convert(dismissButton.bounds, to: self)
+            if dismissFrame.width > 0, point.x >= dismissFrame.minX - dp(6) { return dismissButton }
+        }
+        return super.hitTest(point, with: event)
+    }
 
     func submit() {
         guard let code = trimmedCode else { return }
