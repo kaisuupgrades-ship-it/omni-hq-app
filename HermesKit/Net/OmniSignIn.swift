@@ -43,6 +43,9 @@ nonisolated enum OmniProtocol {
         var status: AgentStatus = .unknown
         /// Reached only through Omni staff access (another client's agent): the website audits every token for it.
         var admin: Bool = false
+        /// The login's own agent (its workspace's, or for staff Omni's own): what a sign-in opens on. The website says
+        /// so (`own`); an older website that doesn't is read as "not reached through staff access".
+        var own: Bool = false
 
         /// Its gateway's host, lowercased (how a saved account on this phone is matched to it).
         var host: String { gateway.host?.lowercased() ?? "" }
@@ -146,19 +149,36 @@ nonisolated enum OmniProtocol {
             }
             agent.status = (row["status"] as? String).flatMap(AgentStatus.init(rawValue:)) ?? .unknown
             agent.admin = (row["admin"] as? Bool) == true
+            agent.own = (row["own"] as? Bool) ?? !agent.admin
             out.append(agent)
         }
         return .success(out)
     }
 
-    /// [omni-staff] Which listed agents a sign-in connects at once. A client: every one (only their own workspace's
-    /// are ever listed). Staff: their own workspace's agents and the ones already on this phone, else the first listed;
-    /// every other client's agent waits in the switcher until it is picked, so no token is issued (and audited) for an
-    /// agent nobody opened.
+    /// [omni-staff] Which listed agents a sign-in connects at once, the one it opens on first. A client: every one (only
+    /// their own workspace's are ever listed). Staff: their own agents (first) and the ones already on this phone, else
+    /// the first listed; every other client's agent waits in the switcher until it is picked, so no token is issued (and
+    /// audited) for an agent nobody opened. An agent already on this phone never decides where staff land: a saved agent
+    /// that isn't theirs (e.g. the App Store reviewer's demo) comes after their own.
     static func connectAtSignIn(_ agents: [Agent], role: OmniAppRole, savedHosts: Set<String>) -> [Agent] {
-        guard role == .staff else { return agents }
-        let picked = agents.filter { !$0.admin || savedHosts.contains($0.host) }
-        return picked.isEmpty ? Array(agents.prefix(1)) : picked
+        let ordered = agents.filter(\.own) + agents.filter { !$0.own }
+        guard role == .staff else { return ordered }
+        let picked = ordered.filter { $0.own || !$0.admin || savedHosts.contains($0.host) }
+        return picked.isEmpty ? Array(ordered.prefix(1)) : picked
+    }
+
+    /// [omni-staff] The saved Omni agents the website no longer lists for this login (an agent it took away, or the
+    /// reviewer's demo agent left by another login): their keys, so the app drops them instead of opening on one.
+    /// Only Sign in with Omni accounts are ever named (an `omni` pair, or a browser sign-in to an Omni-hosted agent
+    /// whose session already ended, which keeps no pair); a gateway added any other way stays.
+    static func unlisted(_ saved: [StoredAccount], listed: [Agent]) -> [String] {
+        let hosts = Set(listed.map(\.host))
+        return saved.filter { stored in
+            guard stored.isNous, stored.ssh == nil, let host = URL(string: stored.url)?.host?.lowercased() else { return false }
+            let omni = stored.nous?.provider == provider || stored.provider == provider
+                || (stored.nous == nil && host.hasSuffix(".omniaiagency.co"))
+            return omni && !hosts.contains(host)
+        }.map(\.key)
     }
 
     static func isSlug(_ value: String) -> Bool {
@@ -279,6 +299,12 @@ nonisolated struct OmniAccountClient: Sendable {
     /// [omni-staff] `savedHosts`: the gateways already on this phone (staff connect those again, not every client's).
     static func run(browser: NousBrowser, relay: LoopbackRelay = .shared, client: OmniAccountClient, savedHosts: Set<String> = [])
         async throws -> [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)] {
+        try await runListing(browser: browser, relay: relay, client: client, savedHosts: savedHosts).granted
+    }
+
+    /// `run`, plus every agent the website listed (the phone drops saved Omni agents it no longer lists).
+    static func runListing(browser: NousBrowser, relay: LoopbackRelay = .shared, client: OmniAccountClient, savedHosts: Set<String> = [])
+        async throws -> (granted: [(agent: OmniProtocol.Agent, tokens: OmniProtocol.AppTokens)], listed: [OmniProtocol.Agent]) {
         let (outcome, redirect) = try await NousSignIn.run(browser: browser, relay: relay) { redirect, challenge, state in
             OmniProtocol.authorizeURL(issuer: client.issuer, redirect: redirect, challenge: challenge, state: state)
         }
@@ -304,6 +330,6 @@ nonisolated struct OmniAccountClient: Sendable {
             OmniStaffSession.shared.forget()   // a client never keeps a staff sign-in (or its switcher)
         }
         AppLog.note("auth", "omni signed in: \(out.count) of \(agents.count) agent(s), role \(role.rawValue)")
-        return out
+        return (out, agents)
     }
 }

@@ -51,6 +51,49 @@ import Testing
         #expect(OmniProtocol.connectAtSignIn([], role: .staff, savedHosts: []).isEmpty)
     }
 
+    /// The website marks the login's own agents (`own`); a staff sign-in opens on theirs, never on a saved agent that
+    /// isn't (Jon landed on the App Store reviewer's "Omni Demo" because it was listed and saved first).
+    @Test func staffOpenOnTheirOwnAgentNotASavedDemo() throws {
+        let body = json(["role": "staff", "agents": [
+            ["slug": "ramped-demo", "name": "Ramped Demo", "gateway_url": "https://jon-agent.omniaiagency.co", "admin": true, "own": true],
+            ["slug": "tom", "name": "Tom", "gateway_url": "https://tom-agent.omniaiagency.co", "admin": true, "own": false],
+            ["slug": "globex", "name": "Globex", "gateway_url": "https://globex-agent.omniaiagency.co", "admin": false],
+            ["slug": "odd", "name": "Odd", "gateway_url": "https://odd-agent.omniaiagency.co", "admin": true, "own": "yes"],
+        ]])
+        let listed = try OmniProtocol.agents(status: 200, body: body).get()
+        #expect(listed.map(\.own) == [true, false, true, false], "no `own` (older website) reads as not admin; odd values as admin's")
+        let ramped = listed[0], tom = listed[1]
+        // Own first, even behind an agent already on this phone; others only when saved.
+        #expect(OmniProtocol.connectAtSignIn([tom, ramped], role: .staff, savedHosts: ["tom-agent.omniaiagency.co"]).map(\.slug)
+            == ["ramped-demo", "tom"])
+        #expect(OmniProtocol.connectAtSignIn([tom, ramped], role: .staff, savedHosts: []).map(\.slug) == ["ramped-demo"])
+        let demo = agent("omni-demo", "Omni Demo", workspace: "Omni Demo", admin: true)
+        #expect(OmniProtocol.connectAtSignIn([demo, tom], role: .staff, savedHosts: []).map(\.slug) == ["omni-demo"],
+                "nothing own and nothing saved: still the first listed")
+        // A client's own list: own first too, all of it.
+        var mine = agent("omni-demo", "Omni Demo", workspace: "Omni Demo", admin: false)
+        mine.own = true
+        #expect(OmniProtocol.connectAtSignIn([mine], role: .client, savedHosts: []).map(\.slug) == ["omni-demo"])
+    }
+
+    /// Saved Omni agents the website no longer lists (the reviewer's demo agent, for staff) are dropped; any other
+    /// gateway on the phone stays.
+    @Test func unlistedOmniAgentsAreNamedOthersStay() {
+        let pair = NousTokens(accessToken: "a", refreshToken: "r", expiresAt: 0, userId: "u1", provider: OmniProtocol.provider)
+        let demo = StoredAccount(url: "https://demo-agent.omniaiagency.co", username: "nous:u1", provider: "omni", nous: pair)
+        let mineSaved = StoredAccount(url: "https://jon-agent.omniaiagency.co", username: "nous:u1", nous: pair)
+        let endedDemo = StoredAccount(url: "https://demo-agent.omniaiagency.co", username: "nous:u2")   // session ended: no pair
+        let nousElsewhere = StoredAccount(url: "https://agent.example.com", username: "nous:u3",
+                                          nous: NousTokens(accessToken: "a", refreshToken: "r", expiresAt: 0, userId: "u3"))
+        let password = StoredAccount(url: "https://demo-agent.omniaiagency.co", username: "jon")
+        let listed = [agent("ramped-demo", "Ramped Demo", workspace: "Ramped Demo", admin: true)].map { a -> OmniProtocol.Agent in
+            var a = a; a.gateway = URL(string: "https://jon-agent.omniaiagency.co")!; return a
+        }
+        #expect(OmniProtocol.unlisted([demo, mineSaved, endedDemo, nousElsewhere, password], listed: listed)
+            == [demo.key, endedDemo.key])
+        #expect(OmniProtocol.unlisted([mineSaved], listed: listed).isEmpty)
+    }
+
     @Test func switcherGroupsByClientOwnFirstThenByName() {
         let agents = [
             agent("zeta", "Zeta", workspace: "Zeta Labs", admin: true, status: .offline),
