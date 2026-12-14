@@ -490,3 +490,72 @@ nonisolated struct RetryLater: Error, Sendable {
     /// At 300 s the app sat on "Reconnecting…" for minutes after a gateway that had sent `Retry-After: 300` was back.
     static let ceiling: TimeInterval = 120
 }
+
+// MARK: [ticket-hedge] Slow tickets are waited for, not asked again
+
+/// One ws-ticket request, running in its own task so a step whose deadline passed can leave it running: the next step
+/// takes its answer if it comes (a gateway that is merely slow answers the first request, and asking again only queued
+/// a second one behind it).
+nonisolated final class TicketMint: Sendable {
+    nonisolated private final class Answered: Sendable { let at = Mutex<ContinuousClock.Instant?>(nil) }
+    private let answered: Answered
+    private let task: Task<String, Error>
+
+    init(_ work: @escaping @Sendable () async throws -> String) {
+        let answered = Answered()
+        self.answered = answered
+        task = Task {
+            defer { answered.at.withLock { $0 = .now } }
+            return try await work()
+        }
+    }
+
+    var running: Bool { answered.at.withLock { $0 == nil } }
+
+    /// The ticket, if it was answered less than `fresh` ago (one answered long before may have outlived its 30 s).
+    func value(fresh: Duration) async throws -> String {
+        let ticket = try await task.value
+        guard let at = answered.at.withLock({ $0 }), at.duration(to: .now) < fresh else { throw GatewayFailure.timeout }
+        return ticket
+    }
+
+    func cancel() { task.cancel() }
+}
+
+/// The mints one ticket step started (for the connection to keep the unanswered ones, or cancel the rest).
+nonisolated final class TicketMints: Sendable {
+    private let all = Mutex<[TicketMint]>([])
+    func add(_ mint: TicketMint) { all.withLock { $0.append(mint) } }
+    var started: [TicketMint] { all.withLock { $0 } }
+}
+
+/// [ticket-hedge] The first ticket among: requests a previous step left running (`carried`; their failures are no
+/// answer), this step's request, and a second one raced beside it once `hedgeAfter` has passed with no answer. The
+/// first answer wins; a failure of this step's own requests is thrown as before (a refusal, a missing route, a 429).
+/// Nothing is cancelled here: the caller keeps or cancels what `mints` started.
+nonisolated func raceTicketMints(carried: [TicketMint], hedgeAfter: Duration, fresh: Duration = .seconds(20),
+                                 mints: TicketMints, start: @escaping @Sendable () -> TicketMint) async throws -> String {
+    let gate = SettleOnce<String>()
+    return try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
+            gate.arm(continuation)
+            for mint in carried {
+                gate.track(Task { if let ticket = try? await mint.value(fresh: fresh) { gate.settle(.success(ticket)) } })
+            }
+            let first = start()
+            mints.add(first)
+            gate.track(Task {
+                do { gate.settle(.success(try await first.value(fresh: fresh))) } catch { gate.settle(.failure(error)) }
+            })
+            gate.track(Task {
+                do { try await Task.sleep(for: hedgeAfter) } catch { return }
+                let second = start()
+                mints.add(second)
+                AppLog.trace("socket", "ticket: no answer in \(ConnectSteps.ms(hedgeAfter)) ms, a second request races the first")
+                do { gate.settle(.success(try await second.value(fresh: fresh))) } catch { gate.settle(.failure(error)) }
+            })
+        }
+    } onCancel: {
+        gate.settle(.failure(CancellationError()))
+    }
+}

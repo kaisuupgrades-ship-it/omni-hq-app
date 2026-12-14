@@ -197,6 +197,25 @@ actor GatewayAuth {
         }
     }
 
+    /// [renew-on-return] Back from more than a token's life away (an Omni token lasts 10 minutes): the renewal every
+    /// request would wait for starts the moment the app is active, before the tunnel check, the ticket and the first
+    /// reads, which all join this one flight instead of each finding it due. Nothing when the token still has time.
+    func renewOnReturn() {
+        guard kind == .nous, rejection == nil, !closed, refreshFlight == nil, let tokens = stored.nous,
+              !LoopbackSession.isLoopback(tokens), tokens.needsRenewal() else { return }
+        if let rest = refreshRest, rest.pair.samePair(tokens), ContinuousClock.now < rest.until { return }
+        let began = ContinuousClock.now
+        let flight = startFlight(trigger: "return")
+        Task {
+            do {
+                try await flight.value
+                AppLog.note("auth", "renewed on return: \(ConnectSteps.ms(began.duration(to: .now))) ms")
+            } catch {
+                AppLog.note("auth", "renewal on return failed (\(GatewayFailure.from(error).code)): \(ConnectSteps.ms(began.duration(to: .now))) ms")
+            }
+        }
+    }
+
     /// [renew-alongside] Starts the single-flight renewal without waiting for it (none when one is already in flight,
     /// or a failed one is still resting). The flight itself persists the rotated pair before it is used (rule 3) and
     /// ends the session on a refusal; this only notes the outcome for the phone's log.

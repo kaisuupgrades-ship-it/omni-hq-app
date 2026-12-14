@@ -170,6 +170,8 @@ actor GatewayConnection {
     private var lastForcedReconnect: ContinuousClock.Instant?
     private var lastCallerDial: ContinuousClock.Instant?
     private var ticketTimeouts = 0
+    /// [ticket-hedge] Ticket requests a step that timed out left running: the next step takes their answer if it comes.
+    private var carriedMints: [TicketMint] = []
     /// A 429's `Retry-After`: dials the app starts on its own wait until then (spec 01 §15).
     private var retryNotBefore: ContinuousClock.Instant?
     /// [offline] The dial running was asked for with Try Again before the first ready: its failure does not climb the
@@ -626,6 +628,7 @@ actor GatewayConnection {
         let timeout = ticketTimeout(afterTimeouts: ticketTimeouts)
         let asked = Date()                        // [diagnostics] §2.2: every ticket is a timed, named step
         let deadline = ContinuousClock.now + timeout + .seconds(1)
+        let mints = TicketMints()
         SocketStats.shared.attempt()
         Signposts.begin(.socket, "Ticket")
         do {
@@ -633,10 +636,30 @@ actor GatewayConnection {
             // timeout only counts idle time, and a Nous renewal before it added up to 15 s more. The 1 s of slack lets
             // URLSession's timeout normally answer first. A renewal still running past the deadline runs on and
             // persists its rotation (its own task); the next dial joins it or finds the new pair.
+            // [ticket-hedge] Each request may take the ladder's longest rung; with no answer at half this rung a second
+            // races it, and one left unanswered at the deadline keeps running for the next step to take (a slow gateway
+            // answers the first request: cancelling it and asking again only queued another behind it).
             let auth = self.auth
-            let ticket = try await untilDeadline(deadline, late: { GatewayFailure.timeout }) {
-                try await auth.mintTicket(timeout: timeout)
+            let budget = ticketTimeout(afterTimeouts: 2)
+            let carried = carriedMints.filter(\.running)
+            carriedMints = []
+            if !carried.isEmpty { AppLog.trace("socket", "ticket: \(carried.count) earlier request(s) still out, raced") }
+            let ticket: String
+            do {
+                ticket = try await untilDeadline(deadline, late: { GatewayFailure.timeout }) {
+                    try await raceTicketMints(carried: carried, hedgeAfter: timeout / 2, mints: mints,
+                                              start: { TicketMint { try await auth.mintTicket(timeout: budget) } })
+                }
+            } catch {
+                let all = carried + mints.started
+                if GatewayFailure.from(error) == .timeout, alive(epoch) {
+                    carriedMints = all.filter(\.running)
+                } else {
+                    all.forEach { $0.cancel() }
+                }
+                throw error
             }
+            (carried + mints.started).forEach { $0.cancel() }   // the losers (the winner has answered)
             ticketTimeouts = 0
             StartupTimings.shared.record("socket.ticket", from: asked)
             Signposts.end(.socket, "Ticket", outcome: "ok")
@@ -1293,6 +1316,7 @@ actor GatewayConnection {
         lastActivation = now
         settle.settling(at: now)                          // [net-ready] the radio may not carry yet
         if wasBackgrounded, let left = leftAt { returned = (now, left.duration(to: now)) }   // [perf-returns]
+        if wasBackgrounded { let auth = self.auth; Task { await auth.renewOnReturn() } }   // [renew-on-return]
         leftAt = nil
         dropFrozenDial(now: now)
         if backgroundClosed {
@@ -1512,6 +1536,7 @@ actor GatewayConnection {
         guard signedOut == nil, !shutDown else { return }
         signedOut = failure
         standby = nil                                     // [standby-ticket]
+        carriedMints.forEach { $0.cancel() }; carriedMints = []   // [ticket-hedge]
         retryTask?.cancel(); retryTask = nil; out.offline.retry(due: nil)
         abandonDial()                                     // [stale-dial]
         closeSocket(code: .normalClosure)
@@ -1525,6 +1550,7 @@ actor GatewayConnection {
         guard !shutDown else { return }
         shutDown = true
         standby = nil                                     // [standby-ticket]
+        carriedMints.forEach { $0.cancel() }; carriedMints = []   // [ticket-hedge]
         retryTask?.cancel(); retryTask = nil; out.offline.retry(due: nil)
         dialTask?.cancel()
         graceTimer?.cancel(); graceTimer = nil
