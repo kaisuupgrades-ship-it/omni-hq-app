@@ -1376,9 +1376,13 @@ actor GatewayConnection {
         let minted = await auth.mintStandby(timeout: .seconds(8))
         guard !shutDown, signedOut == nil else { return }
         let now = ContinuousClock.now
-        if let minted { standby = minted }
-        AppLog.note("socket", "standby ticket: " + (minted.map { "\(Int(($0.left(at: now) / .seconds(1)).rounded())) s of use" } ?? "none")
-                    + (renewed ? ", sign-in renewed" : "") + ", \(ConnectSteps.ms(began.duration(to: now))) ms")
+        var what = "none"
+        if let minted {
+            standby = minted
+            what = "\(Int((minted.left(at: now) / .seconds(1)).rounded())) s of use"
+        }
+        if renewed { what += ", sign-in renewed" }
+        AppLog.note("socket", "standby ticket: \(what), \(ConnectSteps.ms(began.duration(to: now))) ms")
     }
 
     /// The grace before the background close: a timer inside the UIKit background task, or at once without one.

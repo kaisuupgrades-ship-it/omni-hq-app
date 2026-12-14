@@ -28,7 +28,7 @@ import Testing
         #expect(StandbyTicket.make("t", granted: 600, tokenLeft: 50, now: now) == nil, "a token about to expire")
         #expect(StandbyTicket.make("t", granted: 600, tokenLeft: -5, now: now) == nil)
         #expect(StandbyTicket.make("", granted: 600, tokenLeft: nil, now: now) == nil)
-        #expect(StandbyTicket.make("t", granted: 600, tokenLeft: .nan, now: now) != nil, "an unknown token life is no cap")
+        #expect(StandbyTicket.make("t", granted: 600, tokenLeft: Double.nan, now: now) != nil, "an unknown token life is no cap")
     }
 
     @Test func aTripAwayMintsOnlyWhenTheKeptOneIsRunningOut() throws {
