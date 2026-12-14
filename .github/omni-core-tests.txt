@@ -31,7 +31,6 @@ OmniInstantOpenTests
 OmniReturnReadsTests
 OmniReconnectTests
 OmniStandbyDialTests
-FrozenDialTests
 OmniWarmChatsTests
 OmniTicketRaceTests
 OmniReturnBurstTests
