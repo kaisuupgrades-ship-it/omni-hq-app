@@ -613,6 +613,8 @@ final class AppModel: AppServices {
         if let leaving {
             GroupStore.removeFiles(directory: Self.listsCacheDirectory, account: leaving)   // [groups] rooms, marks, pins
             TranscriptCache.shared.purge(account: leaving.id)
+            PushReplyInbox.shared.removeAll()                          // [reply-inbox] replies kept from alerts
+            PushReplyPeek.shared.clearAll()
             QueueStash.shared.purge(accountId: leaving.id)            // verify round 3: messages kept queued
             LostSends.shared.purge(accountId: leaving.id)             // [sessions-m9] the rows' "Not Delivered:" words
             SideResultStash.shared.purge(accountId: leaving.id)       // /btw and /bg results kept for the launch

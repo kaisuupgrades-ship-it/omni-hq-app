@@ -47,7 +47,7 @@ import Testing
         #expect(store.peek(session: "s1")?.text == "Tapped")
         #expect(store.offer(PushPeek(session: "s1", profile: nil, text: "Later", row: 22, at: now.addingTimeInterval(5))))
         #expect(store.peek(session: "s1")?.row == 22)
-        #expect(!store.offer(PushPeek(session: "s2", profile: nil, text: "Old", row: 1, at: now.addingTimeInterval(-PushReplyPeek.lifetime - 1))))
+        #expect(!store.offer(PushPeek(session: "s2", profile: nil, text: "Old", row: nil, at: now.addingTimeInterval(-PushReplyPeek.lifetime - 1))))
         #expect(store.peek(session: "s2") == nil)
     }
 

@@ -445,6 +445,7 @@ import UIKit
     /// Their reply is kept for the chat first, so it shows before the gateway's rows are read.
     func withdrawDelivered(thread: String) {
         guard NotificationRules.valid(thread) else { return }
+        harvestReplyInbox(why: "chat on screen", thread: thread)     // [reply-inbox]
         Task { await withdrawDeliveredNow(thread: thread, keepingPeeks: true) }
     }
 
@@ -466,11 +467,25 @@ import UIKit
     /// the icon, a Live Activity or a link shows the reply at once, as a tapped alert's chat does. Called as the app
     /// comes forward (before the chat on screen withdraws its alerts) and at launch.
     func harvestDeliveredPeeks(why: String) {
+        harvestReplyInbox(why: why)
         Task { @MainActor [weak self] in
             let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
             guard let self, !delivered.isEmpty else { return }
             self.keepPeeks(delivered, why: why)
         }
+    }
+
+    /// [reply-inbox] The replies the notification extension kept as their alerts arrived (tapped or not, still in
+    /// Notification Center or cleared) are left for their chats, before anything is read from the gateway.
+    /// `thread`: one chat's only (it just came on screen).
+    func harvestReplyInbox(why: String, thread: String? = nil) {
+        let entries: [PushReplyInbox.Entry]
+        if let thread { entries = PushReplyInbox.shared.read(thread).map { [$0] } ?? [] } else { entries = PushReplyInbox.shared.all() }
+        guard !entries.isEmpty else { return }
+        let peeks = PushReplyPeek.fromInbox(entries).sorted { $0.at < $1.at }
+        let kept = peeks.filter { PushReplyPeek.shared.offer($0) }
+        AppLog.note("notify", "reply inbox (\(why)): \(kept.count) kept of \(peeks.count) chat(s)"
+                    + (kept.isEmpty ? "" : ", " + kept.map { "\(AppLog.tag($0.session)) \($0.text.count) chars \(Int(Date().timeIntervalSince($0.at))) s old" }.joined(separator: "; ")))
     }
 
     private func keepPeeks(_ delivered: [UNNotification], why: String) {

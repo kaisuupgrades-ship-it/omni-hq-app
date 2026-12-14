@@ -175,6 +175,11 @@ actor GatewayConnection {
     /// [offline] The dial running was asked for with Try Again before the first ready: its failure does not climb the
     /// retry ladder.
     private var extraDial = false
+    /// [standby-ticket] A ticket minted as the app went away, for the dial on its return (StandbyTicket); the epoch of
+    /// the dial that used one (its socket failing before ready is redialed at once with a fresh ticket); a mint running.
+    private var standby: StandbyTicket?
+    private var standbyDialEpoch: Int?
+    private var standbyMinting = false
 
     // Lifecycle
     private var started = false
@@ -606,6 +611,18 @@ actor GatewayConnection {
         await lane.enter()
         defer { lane.leave() }
         guard alive(epoch) else { throw GatewayFailure.connectionChanged }
+        // [standby-ticket] The one minted as the app went away: no request, no renewal in front of the upgrade.
+        if let kept = standby {
+            standby = nil
+            let now = ContinuousClock.now
+            if kept.usable(at: now) {
+                standbyDialEpoch = epoch
+                AppLog.note("socket", "ticket: standby, minted \(Int((kept.mintedAt.duration(to: now) / .seconds(1)).rounded())) s ago")
+                return kept.ticket
+            }
+            AppLog.trace("socket", "ticket: standby expired, minting")
+        }
+        standbyDialEpoch = nil
         let timeout = ticketTimeout(afterTimeouts: ticketTimeouts)
         let asked = Date()                        // [diagnostics] §2.2: every ticket is a timed, named step
         let deadline = ContinuousClock.now + timeout + .seconds(1)
@@ -817,6 +834,14 @@ actor GatewayConnection {
             }
             handshakeEnded((task.response as? HTTPURLResponse).flatMap { $0.statusCode != 101 ? "\($0.statusCode)" : nil } ?? failure.code)   // [diagnostics]
             lastDialFailure = .now
+            // [standby-ticket] The gateway may not know the standby any more (it restarted meanwhile): dial again at
+            // once with a freshly minted ticket, no rung climbed. A second failure takes the normal path.
+            if standbyDialEpoch == epoch, retryAfter == nil {
+                standbyDialEpoch = nil
+                AppLog.note("socket", "standby ticket's socket failed before ready (\(failure.code)); dialing again with a fresh ticket")
+                closeSocket(code: .goingAway)
+                return quickRedial(floor: .zero)
+            }
             out.offline.gate?.dialFailed()   // [offline] §6.1
         }
         if ns.domain == NSPOSIXErrorDomain, ns.code == 40 {
@@ -898,6 +923,7 @@ actor GatewayConnection {
 
     private func ready(_ payload: JSONValue, epoch: Int) {
         guard !socketReady else { return }
+        standbyDialEpoch = nil                    // [standby-ticket]
         handshakeEnded("ok")                      // [diagnostics]
         socketReady = true
         everReady = true
@@ -1329,6 +1355,30 @@ actor GatewayConnection {
         // [talk-background] A conversation keeps the app running: no grace, and no background task to hold.
         if held { return out.endBackgroundTask() }
         startGrace(epoch: epoch, granted: granted)
+        if granted { Task { await self.prepareStandby(epoch: epoch) } }
+    }
+
+    /// [standby-ticket] Inside the grace's background task, with the socket still open: renew the sign-in if it is past
+    /// half its life and mint the ticket the return will dial with (StandbyTicket), unless the one kept still has
+    /// minutes left. Takes the ticket lane, so it never races a dial's own mint.
+    private func prepareStandby(epoch: Int) async {
+        guard !standbyMinting, stillAway(since: epoch), started, !shutDown, signedOut == nil, networkUp else { return }
+        standbyMinting = true
+        defer { standbyMinting = false }
+        let began = ContinuousClock.now
+        let renewed = await auth.renewForAway()
+        guard stillAway(since: epoch), !shutDown, signedOut == nil,
+              StandbyTicket.shouldMint(kept: standby, renewed: renewed, now: .now) else { return }
+        // The ticket lane only for the mint itself: a dial never waits behind this renewal.
+        await lane.enter()
+        defer { lane.leave() }
+        guard stillAway(since: epoch), !shutDown, signedOut == nil else { return }
+        let minted = await auth.mintStandby(timeout: .seconds(8))
+        guard !shutDown, signedOut == nil else { return }
+        let now = ContinuousClock.now
+        if let minted { standby = minted }
+        AppLog.note("socket", "standby ticket: " + (minted.map { "\(Int(($0.left(at: now) / .seconds(1)).rounded())) s of use" } ?? "none")
+                    + (renewed ? ", sign-in renewed" : "") + ", \(ConnectSteps.ms(began.duration(to: now))) ms")
     }
 
     /// The grace before the background close: a timer inside the UIKit background task, or at once without one.
@@ -1457,6 +1507,7 @@ actor GatewayConnection {
     private func becomeSignedOut(_ failure: GatewayFailure) {
         guard signedOut == nil, !shutDown else { return }
         signedOut = failure
+        standby = nil                                     // [standby-ticket]
         retryTask?.cancel(); retryTask = nil; out.offline.retry(due: nil)
         abandonDial()                                     // [stale-dial]
         closeSocket(code: .normalClosure)
@@ -1469,6 +1520,7 @@ actor GatewayConnection {
     private func shutdown() {
         guard !shutDown else { return }
         shutDown = true
+        standby = nil                                     // [standby-ticket]
         retryTask?.cancel(); retryTask = nil; out.offline.retry(due: nil)
         dialTask?.cancel()
         graceTimer?.cancel(); graceTimer = nil

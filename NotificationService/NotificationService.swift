@@ -12,6 +12,8 @@
 // does not share the activity with this process, `Activity<HQLiveAttributes>.activities` is simply empty here and
 // nothing happens — the 30-minute staleness rule (LiveActivityPlanner.staleAfter) is the fallback either way, exactly
 // as if this file had never tried.
+//
+// [reply-inbox] Every finished reply's alert also leaves its reply for its chat (PushReplyInbox), read by the app.
 
 import UserNotifications
 #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
@@ -66,6 +68,9 @@ final class NotificationService: UNNotificationServiceExtension {
         // using either value right after is no less safe than finishing synchronously would have been.
         nonisolated(unsafe) let opened = NotificationOpener.process(request.content, environment: .live)
         once.setOpened(opened)
+        // [reply-inbox] A finished reply's whole text is kept for its chat now, so opening the chat shows it with no
+        // network whether or not this alert is ever tapped (Shared/PushReplyInbox.swift). Previews off: none to keep.
+        PushReplyInbox.shared.keep(opened.userInfo)
         #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
         if let dispatch = opened.userInfo["dispatch"] as? [String: Any], let target = LiveActivityPush.turnFinishedTarget(dispatch) {
             // Held until this finishes (or `serviceExtensionTimeWillExpire` cuts it short, showing the opened alert

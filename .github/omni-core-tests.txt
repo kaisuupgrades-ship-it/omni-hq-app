@@ -29,3 +29,6 @@ OmniStaffAgentsTests
 VerificationCodeAutoFillTests
 OmniInstantOpenTests
 OmniReturnReadsTests
+OmniReconnectTests
+OmniStandbyDialTests
+FrozenDialTests
