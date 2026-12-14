@@ -127,10 +127,12 @@ nonisolated final class LiveGatewayClient: GatewayClient, GatewayTransfers, Gate
         // is answered (a read that started meanwhile isn't kept either).
         if !read { configReads.invalidate() }
         defer { if !read { configReads.invalidate() } }
-        if read, !outage.admit() {
+        // [open-reads] A read the person waits on (the opened chat's rows) goes anyway: one read, and the answer they want.
+        if read, !OutageGate.userAsked, !outage.admit() {
             AppLog.trace("net", "read \(AppLog.path(url)) held: gateway known down (\(outage.heldFailure.code))")
             throw outage.heldFailure
         }
+        let began = outage.generation
         let data: Data, response: HTTPURLResponse
         do {
             do {
@@ -145,7 +147,7 @@ nonisolated final class LiveGatewayClient: GatewayClient, GatewayTransfers, Gate
             }
             if read { outage.note(status: response.statusCode) }
         } catch {
-            if read, !Task.isCancelled { outage.note(failure: GatewayFailure.from(error)) }
+            if read, !Task.isCancelled { outage.note(failure: GatewayFailure.from(error), began: began) }
             throw error
         }
         if closed.value { throw GatewayFailure.connectionChanged }

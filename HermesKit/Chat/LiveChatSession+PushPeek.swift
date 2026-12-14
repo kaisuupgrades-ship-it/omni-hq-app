@@ -6,8 +6,11 @@ import Foundation
 extension LiveChatSession {
     /// The tapped alert's reply for this chat as a row to draw under `shown`; nil when there is none or `shown` has it.
     func pushPeekRow(over shown: [ChatMessage], meta: [String: MessageMeta]) -> ChatMessage? {
-        guard let stored = storedSessionId, let peek = PushReplyPeek.shared.peek(session: stored),
-              let row = PushReplyPeek.placeholder(peek, over: shown, meta: meta) else { return nil }
+        guard let stored = storedSessionId, let peek = PushReplyPeek.shared.peek(session: stored) else { return nil }
+        // [delivered-peeks] Rows read from the gateway after the alert came are the truth: they hold its reply, or the
+        // chat moved on since.
+        if let synced = lastSyncAt, synced >= peek.at { return nil }
+        guard let row = PushReplyPeek.placeholder(peek, over: shown, meta: meta) else { return nil }
         AppLog.trace("chat", "push peek for \(AppLog.tag(stored)): the alert's reply (\(peek.text.count) chars, row \(peek.row.map(String.init) ?? "-")) drawn until the chat's rows are read")
         return row
     }
@@ -44,5 +47,17 @@ extension LiveChatSession {
         AppLog.trace("chat", "push peek \(logIds): \(ids.count) dropped, \(why)")
         changes.markState()
         scheduleFlush()
+    }
+}
+
+extension LiveChatSession {
+    /// [return-read] Back in the app with this chat on screen: its newest rows are read now over REST (a 1-row probe,
+    /// 24 rows when it moved), beside the socket's dial, not after `gateway.ready` (build 128: ticket p50 1.1 s, p90
+    /// 8 s; on a busy computer up to 20 s before the chat read anything). The reconnect still runs when the socket is
+    /// back; its own read then finds the rows already shown.
+    func readTailOnReturn() {
+        guard observing, openSettled, !chatGone else { return }
+        AppLog.trace("history", "return read \(logIds): tail read started before the socket is back")
+        OutageGate.$userAsked.withValue(true) { startRefresh(force: !unmatchedPushPeeks.isEmpty) }
     }
 }

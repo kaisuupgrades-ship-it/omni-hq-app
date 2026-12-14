@@ -33,7 +33,12 @@ final class HistoryFlights {
         let features = client.latestReady.flatMap { PerformanceFeatures(ready: $0) }
         // Detached: it goes out now, not once the main thread is done pushing the chat's screen (the owner's phone,
         // 2026-11-10: the open's own read left a median 125 ms after the tap).
-        return Task.detached { try await HistoryAPI.fetchAndFold(client: client, request: request, features: features, cut: true) }
+        // [open-reads] A finger on the row: the person is about to wait on these rows, never held by the outage gate.
+        return Task.detached {
+            try await OutageGate.$userAsked.withValue(true) {
+                try await HistoryAPI.fetchAndFold(client: client, request: request, features: features, cut: true)
+            }
+        }
     }
 
     /// A usable flight for this chat, if one is out (or just landed).
@@ -73,6 +78,25 @@ final class HistoryFlights {
             landed(answer)
         }
         return true
+    }
+
+    /// [reopen] An open's own first-page read, left for the next open of the same chat while it is out (and a second
+    /// after it lands). Build 128's log: a chat closed and opened again at once asked again, and its rows came 5.7 s
+    /// after the second open where the first open's read had them 1 s after it. None is kept while a flight is out.
+    func share(_ key: Key, _ task: Task<Answer, any Error>) {
+        prune()
+        guard flights[key] == nil else { return }
+        if flights.count >= Self.limit, let oldest = flights.min(by: { $0.value.started < $1.value.started })?.key {
+            flights[oldest] = nil
+        }
+        flights[key] = Flight(started: .now, landed: nil, task: task)
+        Task { [weak self] in
+            guard (try? await task.value) != nil else {
+                if self?.flights[key]?.task == task { self?.flights[key] = nil }
+                return
+            }
+            if self?.flights[key]?.task == task { self?.flights[key]?.landed = .now }
+        }
     }
 
     /// Forget everything (account change, background, memory pressure).

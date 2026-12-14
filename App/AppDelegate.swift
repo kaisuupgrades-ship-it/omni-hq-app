@@ -52,6 +52,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         LaunchChatMemory.shared.launch()               // [restore] a chat on screen when the last run ended is not reopened
         // [notifications] Before launch finishes, or a tap (or Approve/Deny) that cold-launched the app is dropped.
         NotificationHub.shared.install()
+        NotificationHub.shared.harvestDeliveredPeeks(why: "launch")   // [delivered-peeks]
         HQAccessibility.start()                        // [a11y] one source for the accessibility settings
         TalkActivity.shared.launched()                 // [talk-background] Lock Screen buttons; a killed run's activity goes
         LogUploader.shared.collectCrashRecords()       // …sent to the owner's computer once a gateway is there (LogUploader.swift)

@@ -28,3 +28,4 @@ OmniSessionsTests
 OmniStaffAgentsTests
 VerificationCodeAutoFillTests
 OmniInstantOpenTests
+OmniReturnReadsTests
