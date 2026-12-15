@@ -41,7 +41,8 @@ nonisolated struct PushReplyInbox: Sendable {
     /// The reply a finished-reply alert carries (its opened payload); nil for any other alert, a card's, one without the
     /// whole text or the row (previews off, or a reply too long for the payload), or a session id that isn't one.
     static func entry(from info: [AnyHashable: Any], now: Date = Date()) -> Entry? {
-        guard let dispatch = info["dispatch"] as? [String: Any], dispatch["kind"] as? String == "turnDone",
+        // [local-first] A quiet message push (kind "sync": a reply that doesn't alert) is kept the same way.
+        guard let dispatch = info["dispatch"] as? [String: Any], PushFetch.keepsReply(dispatch["kind"] as? String),
               dispatch["card"] == nil, let session = dispatch["session"] as? String, validSession(session),
               let raw = dispatch["text"] as? String else { return nil }
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)

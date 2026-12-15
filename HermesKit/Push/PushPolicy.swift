@@ -36,6 +36,8 @@ nonisolated enum PushPolicy {
     static func delivers(_ kind: String, kinds: Set<String>) -> Bool {
         kinds.contains(kind == "message.complete" ? "turnDone" : kind == "approval.request" ? "approval" : kind)
     }
+    /// [local-first] The add-on serves POST /sync and quiet message pushes (kind "sync", hermes-hq-push 0.9.103+).
+    static func localFirst(_ body: [String: Any]?) -> Bool { (body?["localFirst"] as? NSNumber)?.boolValue == true }
     /// The plugin seals alerts for a device that gives it a key.
     static func seals(_ body: [String: Any]?) -> Bool { (body?["seal"] as? NSNumber)?.boolValue == true }
     /// A plugin this build can rely on: it seals and alerts for every bot's replies (0.3's `replies: "watcher"`), and

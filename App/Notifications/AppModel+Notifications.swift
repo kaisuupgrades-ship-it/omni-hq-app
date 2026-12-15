@@ -15,6 +15,16 @@ extension AppModel {
         let stored = signIn.store.stored(account)
         push.setOwner(PushPolicy.owner(url: stored?.url ?? account.baseURL.absoluteString,
                                        username: stored?.username ?? account.username ?? ""))
+        // [local-first] Where the notification extension reads a long reply, and the one call that brings every new
+        // message since the last time (App/Notifications/MessageSync.swift).
+        if let owner = push.owner {
+            PushFetchHosts.save(.init(url: account.baseURL.absoluteString, route: PushPolicy.route), account: owner)
+            let sync = MessageSync.shared
+            sync.activate(owner: owner, call: push.call)
+            sync.applyChats = { [weak self] chats in self?.sessionStore?.applySynced(chats) }
+            sync.onScreen = { NotificationHub.shared.viewingStored }
+            sync.run(why: "launch")
+        }
         let hub = NotificationHub.shared
         hub.face = { [weak self] profile in self?.peekFace(profile) }
         hub.isRoomMemberSession = { [weak self] stored in self?.groupsHub.isMemberSession(stored) ?? false }
@@ -169,6 +179,7 @@ extension AppModel {
     func notificationsResume() {
         guard let client else { return }
         PushRegistrar.shared.call = Self.pushCall(client)
+        if let owner = PushRegistrar.shared.owner { MessageSync.shared.activate(owner: owner, call: PushRegistrar.shared.call) }   // [local-first]
         PushRegistrar.shared.sync()
         viewingBeat.poke()   // [viewing]
         refreshNotificationDirectory()
@@ -181,6 +192,7 @@ extension AppModel {
         NotificationHub.shared.clear()
         PushSetupOffer.shared.reset()
         PushRegistrar.shared.call = nil
+        MessageSync.shared.deactivate()   // [local-first]
         guard let stored else { return }
         let owner = PushPolicy.owner(url: stored.url, username: stored.username)
         let call = Self.pushCall(stored, vault: signIn.store.vault)
@@ -211,6 +223,7 @@ extension AppModel {
             await PushRegistrar.withBudget(seconds: 2) { await DeviceAccessCenter.shared.leaving() }   // [device-access]
         }
         if signingOut { push.clear() }
+        MessageSync.shared.deactivate(forget: signingOut ? leaving : nil)   // [local-first]
         push.call = nil
         NotificationHub.shared.clear()
         PushSetupOffer.shared.reset()

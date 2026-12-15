@@ -37,3 +37,4 @@ OmniReturnBurstTests
 TicketDeadlineTests
 OmniOneViewTests
 OmniBlockCopyTests
+OmniLocalFirstTests

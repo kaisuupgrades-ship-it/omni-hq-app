@@ -1020,6 +1020,7 @@ final class AppModel: AppServices {
         offlineHub.willEnterForeground()
         // [delivered-peeks] The replies waiting in Notification Center show in their chats before the gateway is asked.
         NotificationHub.shared.harvestDeliveredPeeks(why: "return")
+        MessageSync.shared.run(why: "return")   // [local-first] every chat's new messages, in one call, beside the dial
         // [open-reads] Reads that timed out while the app was suspended no longer count; a chat opened from an alert
         // (before the scene is active) reads at once.
         client?.wakeReads()

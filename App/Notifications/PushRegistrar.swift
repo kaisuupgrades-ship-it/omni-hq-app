@@ -112,6 +112,8 @@ import UserNotifications
         }
         if result.status == 200 { remember(legacy ? PushPolicy.legacyRoute : PushPolicy.route, for: account) }
         legacyStatus = legacy
+        // [local-first] The add-on brings every new message in one call (POST /sync) and sends quiet message pushes.
+        if result.status == 200 { MessageSync.shared.setOffered(!legacy && PushPolicy.localFirst(result.body), owner: account) }
         // [drafts] An add-on with draft_message gives it to bots only once an app that draws the card says so.
         if result.status == 200, !legacy, DraftCards.cardsUntold(result.body) {
             let told = await call(PushPolicy.route + DraftCards.cardsPath, "PUT", nil)
@@ -224,6 +226,7 @@ import UserNotifications
         if let owner {
             PushSealKeys.remove(owner)
             PushFaces.remove(account: owner)
+            PushFetchHosts.remove(owner)   // [local-first]
         }
         owner = nil; epoch = UUID(); answers = PushAnswers(); ledger.clear(); save(); retry = !ledger.owed.isEmpty
         lastPluginState = .unknown; lastPluginVersion = nil
@@ -276,6 +279,8 @@ import UserNotifications
         var asked = Dictionary(uniqueKeysWithValues: ["turnDone", "approval"].map { ($0, kinds.contains($0)) })
         asked["outside"] = outsideChats() && prefs.kinds["outside"] != false
         if PushPolicy.kinds(status.body).contains("input") { asked["input"] = kinds.contains("input") }   // [prompt-alerts]
+        // [local-first] Every message reaches this phone (quiet background pushes for the ones that don't alert).
+        if PushPolicy.localFirst(status.body) { asked["sync"] = true }
         var body: [String: Any] = ["token": token, "environment": environment, "topic": Bundle.main.bundleIdentifier ?? "",
                                    "account": owner, "profile": "*", "kinds": asked,
                                    "previews": prefs.previews]
@@ -358,6 +363,7 @@ import UserNotifications
         answers.drop(owner: account); save()
         PushSealKeys.remove(account)
         PushFaces.remove(account: account)
+        PushFetchHosts.remove(account)   // [local-first]
         guard let call else { return }
         await removeDevice(from: account, call: call)
     }
