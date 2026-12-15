@@ -1268,7 +1268,7 @@ final class ChatBubbleCell: ChatBaseCell, UIContextMenuInteractionDelegate {
                 return
             }
         }
-        // Inline code and code cards copy with one tap (Telegram's monospace spans); a link above wins.
+        // Inline code, code cards and [block-copy] quotes copy with one tap (Telegram's monospace spans); a link above wins.
         for v in blockViews where !v.isHidden {
             let p = gr.location(in: v)
             if v.bounds.contains(p), let text = v.copyable(at: p) {
@@ -3344,7 +3344,7 @@ final class ChatActionsCell: ChatBaseCell {
 enum ChatTapCopy {
     static func copy(_ text: String, from block: BlockView) {
         UIPasteboard.general.string = text
-        Haptics.play(.success)
+        Haptics.play(.light)   // [block-copy] Jon: a light tap, then the one "Copied"
         block.showCopied()
         HQToast.copied(over: block)
     }

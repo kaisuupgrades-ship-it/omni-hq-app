@@ -388,7 +388,14 @@ final class BotInfoModel {
 
     // [screen] The Screen tile (docs/spec/3x-screen.md §6.1): never disabled offline, the Screen explains itself.
     var screenAvailable: Bool { !isOpenClaw && BotMenuHooks.providers[.screen] != nil }
-    var screenSymbol: String { ScreenHooks.kind(bot) == .screenshots ? "photo.on.rectangle" : "display" }
+    /// [one-view] The bot's browser is the Chrome on its Screen desktop: the Screen tile is Browser (Watch Browser, the
+    /// one live view); the status line's Watch opens the whole desktop with Browser beside it (the notice's Watch).
+    var oneView: Bool { !isOpenClaw && ScreenHooks.hidden(bot) }
+    func watchComputer() {
+        if oneView, let host, let open = BotComputerHooks.openScreen { open(bot, host) } else { screen() }
+    }
+    var screenSymbol: String { oneView ? "safari" : ScreenHooks.kind(bot) == .screenshots ? "photo.on.rectangle" : "display" }
+    var screenLabel: String { oneView ? OneView.browserTitle : "Screen" }
     /// Opens over the sheet, as Watch Browser does: closing the Screen comes back here (UX study #94).
     func screen() {
         guard let host, let node = BotMenuHooks.item(.screen, bot, host), case .action(let run) = node.kind else { return }
@@ -1003,7 +1010,7 @@ struct BotInfoStatusLine: View {
                     .accessibilityIdentifier("bot-info.status")
                 if bot.presence?.usingComputer == true, model.screenAvailable {
                     Text("·").font(Font.hq(.footnote)).foregroundStyle(Color.hqLabel3).accessibilityHidden(true)
-                    Button { model.screen() } label: {
+                    Button { model.watchComputer() } label: {
                         // A 44 pt target (UX study #169) that doesn't make the line taller when Watch comes and goes.
                         Text("Watch").padding(.vertical, dp(14)).contentShape(Rectangle())
                     }
@@ -1092,7 +1099,7 @@ struct BotInfoTiles: View {
                                        identifier: "bot-info.tile.memo") { model.memo() })
         }
         if model.screenAvailable {   // [screen]
-            actions.append(QuickAction(id: "screen", label: "Screen", symbol: model.screenSymbol, identifier: "bot-info.tile.screen") { model.screen() })
+            actions.append(QuickAction(id: "screen", label: model.screenLabel, symbol: model.screenSymbol, identifier: "bot-info.tile.screen") { model.screen() })
         }
         // The glyph is the state, as the row's muted bell (UX study #249); the label stays the action.
         actions.append(QuickAction(id: "mute", label: muted ? "Unmute" : "Mute", symbol: muted ? "bell.slash.fill" : "bell.fill",

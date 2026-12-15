@@ -1268,11 +1268,13 @@ nonisolated enum TextLayout {
                 } else {
                     // [portal] The desktop's 2 px rule and 12 px after it (`PortalTranscript.quoteLead`).
                     let indent: CGFloat = ThemeTable.portalDesktop ? PortalTranscript.quoteLead(bodySize: style.body.pointSize) : dp(12)
-                    let laid = pieces(s, width: blockMax - indent, keep: keep)
-                    let w = laid.width + indent
+                    // [block-copy] The words end short of the quote's Copy glyph (`BlockCopy.quoteRoom`).
+                    let room = BlockCopy.quoteRoom
+                    let laid = pieces(s, width: blockMax - indent - room, keep: keep)
+                    let w = laid.width + indent + room
                     placed.append(PlacedBlock(block: block, frame: CGRect(x: 0, y: y, width: w, height: laid.height),
                                               textFrame: CGRect(x: indent, y: 0, width: laid.width, height: laid.height),
-                                              contentWidth: laid.width, contentHeight: laid.height, layoutWidth: blockMax - indent,
+                                              contentWidth: laid.width, contentHeight: laid.height, layoutWidth: blockMax - indent - room,
                                               pieces: laid.pieces, codeOpen: nil))
                     contentWidth = max(contentWidth, w + listIndent)
                     y += laid.height

@@ -30,6 +30,9 @@ final class ScreenViewerController: UIViewController {
     /// The bot's gateway is a Hermes Cloud agent: Nous picks its image, so there is nothing to install there (Screen comes
     /// with 8 GB or more, CloudScreen). Opens that agent's page in Hermes Cloud.
     var openCloudAgent: (() -> Void)?
+    /// [one-view] The bot's browser is the Chrome on this desktop and Watch Browser is its one live view: Browser (beside
+    /// ✕) closes the Screen and opens Watch Browser. nil: no button (both views, as before).
+    var openBrowser: (() -> Void)?
 
     private let notes = ScreenNotesView()
     private let content = UIView()
@@ -149,6 +152,13 @@ final class ScreenViewerController: UIViewController {
         let close = UIBarButtonItem.hqClose(action: UIAction { [weak self] _ in self?.close() })
         close.accessibilityIdentifier = "screen.close"
         navigationItem.hqPlaceClose(close)   // [mac] Stress test 2026-10-28 #55: trailing on the Mac, after the zoom
+        if openBrowser != nil {
+            let browser = UIBarButtonItem(title: OneView.browserTitle, image: UIImage(systemName: "safari"),
+                                          primaryAction: UIAction { [weak self] _ in self?.showBrowser() }, menu: nil)
+            browser.accessibilityLabel = OneView.browserTitle
+            browser.accessibilityIdentifier = "screen.browser"
+            navigationItem.leftBarButtonItems = (navigationItem.leftBarButtonItems ?? []) + [browser]
+        }
         #if targetEnvironment(macCatalyst)
         // [mac] A mouse has no pinch (round 2 #37): Zoom Out and Zoom In beside the title (= / - / 0 and ⌘-scroll too).
         navigationItem.rightBarButtonItems = [zoomInItem, zoomOutItem]
@@ -825,14 +835,23 @@ final class ScreenViewerController: UIViewController {
 
     // MARK: Leaving (§5.8, §6.2)
 
-    private func close() {
+    private func close(then next: (() -> Void)? = nil) {
         typingWanted = false
         pendingPaste = nil
         keyField.resignFirstResponder()
         // Leave first: the hand-back does not wait for the dismissal, and never for the network.
         left()
-        if ViewerWindow.close(self) { return }   // [#351] the Mac: its own window closes
-        presentingViewController?.dismiss(animated: true)
+        if ViewerWindow.close(self) { next?(); return }   // [#351] the Mac: its own window closes
+        guard let presenting = presentingViewController else { next?(); return }
+        presenting.dismiss(animated: true) { next?() }
+    }
+
+    /// [one-view] Browser: the Screen goes (a held screen handed back), then Watch Browser comes up in its place.
+    private func showBrowser() {
+        guard let openBrowser, !gone else { return }
+        Haptics.play(.selection)
+        AppLog.note("screen", "one view: to the browser")
+        close(then: openBrowser)
     }
 
     /// Idempotent. Runs the leaving rules, stops every timer and gives the screen back to the system.

@@ -27,6 +27,10 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
     /// [setup-browser] A Hermes Cloud gateway: its bots browse in Browser Use's cloud, which the add-on can't show, so
     /// a missing add-on is explained, not offered.
     var cloudGateway = false
+    /// [one-view] The bot's browser is the Chrome on its Screen desktop and this is its one live view: Whole Desktop
+    /// (beside ✕) closes the viewer and shows the whole desktop (an app that isn't the browser, its keys, Latest
+    /// Screenshots), whose Browser comes back here. nil: no button (an agent that keeps both views).
+    var openDesktop: (() -> Void)?
     private static weak var current: BrowserViewerController?
     /// [presence] ✕ was tapped (or the viewer is leaving to ask the main bot): it no longer counts as open.
     private var closing = false
@@ -112,7 +116,7 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
     static func present(scope: BrowserScope, service: BrowserService, from presenter: UIViewController,
                         canAsk: (() throws -> Void)? = nil, askToInstall: ((String) async throws -> Void)? = nil,
                         openPlugins: (() -> UIViewController?)? = nil, helper: String? = nil, cloudGateway: Bool = false,
-                        updateAddOn: (() -> Void)? = nil) {
+                        updateAddOn: (() -> Void)? = nil, openDesktop: (() -> Void)? = nil) {
         // [#351] On the Mac the viewer has a window of its own and the main window stays usable beside it: the same
         // bot's browser asked for again comes to the front, another bot's takes its place once the first has gone
         // (a held browser handed back). iPhone and iPad: one at a time.
@@ -122,7 +126,8 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
             if shown.scope.profile == scope.profile { return }
             shown.close {
                 present(scope: scope, service: service, from: presenter, canAsk: canAsk, askToInstall: askToInstall,
-                        openPlugins: openPlugins, helper: helper, cloudGateway: cloudGateway, updateAddOn: updateAddOn)
+                        openPlugins: openPlugins, helper: helper, cloudGateway: cloudGateway, updateAddOn: updateAddOn,
+                        openDesktop: openDesktop)
             }
             return
         }
@@ -136,7 +141,8 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
         case .replace:
             shown?.close {
                 present(scope: scope, service: service, from: presenter, canAsk: canAsk, askToInstall: askToInstall,
-                        openPlugins: openPlugins, helper: helper, cloudGateway: cloudGateway, updateAddOn: updateAddOn)
+                        openPlugins: openPlugins, helper: helper, cloudGateway: cloudGateway, updateAddOn: updateAddOn,
+                        openDesktop: openDesktop)
             }
             return
         case .open: break
@@ -148,6 +154,7 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
         viewer.openPlugins = openPlugins
         viewer.cloudGateway = cloudGateway
         viewer.updateAddOn = updateAddOn
+        viewer.openDesktop = openDesktop
         current = viewer
         Haptics.play(.selection)
         #if targetEnvironment(macCatalyst)
@@ -187,7 +194,8 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
             }, reopen: { again in
                 // [tab-memory] Back to the chat it was watched beside: the bot's browser docks there again.
                 present(scope: scope, service: service, from: again, canAsk: canAsk, askToInstall: askToInstall,
-                        openPlugins: openPlugins, helper: helper, cloudGateway: cloudGateway, updateAddOn: updateAddOn)
+                        openPlugins: openPlugins, helper: helper, cloudGateway: cloudGateway, updateAddOn: updateAddOn,
+                        openDesktop: openDesktop)
             })
             if inspector.isVisible {
                 chat?.refreshInAppBrowserButton()
@@ -246,6 +254,14 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
         let close = UIBarButtonItem.hqClose(action: UIAction { [weak self] _ in self?.closeTapped() })
         close.accessibilityIdentifier = "browser.close"
         navigationItem.hqPlaceClose(close)   // [mac] Stress test 2026-10-28 #55: trailing on the Mac, after the tabs
+        if openDesktop != nil {
+            // [one-view] Leading, beside ✕: the tabs keep the trailing side.
+            let desktop = UIBarButtonItem(title: OneView.desktopTitle, image: UIImage(systemName: "display"),
+                                          primaryAction: UIAction { [weak self] _ in self?.showDesktop() }, menu: nil)
+            desktop.accessibilityLabel = OneView.desktopTitle
+            desktop.accessibilityIdentifier = "browser.desktop"
+            navigationItem.leftBarButtonItems = (navigationItem.leftBarButtonItems ?? []) + [desktop]
+        }
         navigationItem.largeTitleDisplayMode = .never
         let appearance = Theme.isDesktop ? ThemeChrome.solidBar(solid: true) : UINavigationBarAppearance()
         if !Theme.isDesktop { appearance.configureWithDefaultBackground() }
@@ -1061,6 +1077,14 @@ final class BrowserViewerController: UIViewController, BrowserStageHost, UITextF
     // MARK: Actions
 
     private func closeTapped() { close() }
+
+    /// [one-view] Whole Desktop: the viewer goes (a held browser handed back), then the whole desktop comes up.
+    private func showDesktop() {
+        guard let openDesktop, !closing else { return }
+        Haptics.play(.selection)
+        AppLog.note("browser", "one view: to the whole desktop")
+        close(completion: openDesktop)
+    }
 
     /// [browser-update] "Update the Add-on": the viewer goes, then the update sheet comes up over the page under it.
     private func startUpdate() {
