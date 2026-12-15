@@ -30,6 +30,8 @@ final class SelectTextViewController: UIViewController, UITextViewDelegate {
             sheet.detents = [.medium(), .large()]
             sheet.hqPreferLargeAtAccessibilitySizes()   // [a11y]
             sheet.prefersGrabberVisible = false
+            // [block-copy] Dragging a selection handle to the sheet's edge scrolls the text; it never drags the sheet.
+            sheet.prefersScrollingExpandsWhenScrolledToEdge = false
             // [glass] One block of selectable text across the whole page: it stays on the opaque page, not glass.
             sheet.hqOpaqueGroupedPage()   // solid-ok: one block of selectable text, no cards to hold it
         }
@@ -84,6 +86,20 @@ final class SelectTextViewController: UIViewController, UITextViewDelegate {
         navigationController?.isToolbarHidden = false
     }
 
+    #if !targetEnvironment(macCatalyst)
+    private var preselected = false
+
+    /// [block-copy] Jon (2026-12-15) couldn't tell the words could be selected: the sheet opens with them all selected,
+    /// highlighted with their handles, so dragging a handle in takes the part wanted, and Copy is in the menu over it.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !preselected, !text.isEmpty else { return }
+        preselected = true
+        textView.becomeFirstResponder()
+        textView.selectedRange = SelectTextStart.range(text)
+    }
+    #endif
+
     #if targetEnvironment(macCatalyst)
     /// [macpass-popups] The Mac ignores detents, so the sheet was the tall form size whatever the message: a line or two of
     /// text over a window-tall empty sheet. It is as tall as its text (at least 220 pt, at most the tall size; a longer
@@ -126,5 +142,16 @@ final class SelectTextViewController: UIViewController, UITextViewDelegate {
         errorLabel.isHidden = true
         Haptics.play(.success)
         HQToast.copied(over: view)
+    }
+}
+
+/// [block-copy] Where Select Text's selection starts: the whole message (its words, not the blank lines round them).
+enum SelectTextStart {
+    static func range(_ text: String) -> NSRange {
+        let ns = text as NSString
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return NSRange(location: 0, length: 0) }
+        let start = ns.range(of: trimmed)
+        return start.location == NSNotFound ? NSRange(location: 0, length: ns.length) : start
     }
 }

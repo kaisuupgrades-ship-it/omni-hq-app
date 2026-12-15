@@ -276,7 +276,7 @@ final class BlockView: UIView, UIScrollViewDelegate {
     /// [portal] So does a code card's Copy, whose 44 pt stands past the top of the card (and both edges of a one-line one).
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         super.point(inside: point, with: event) || (!expandButton.isHidden && expandButton.frame.contains(point))
-            || (quietCopy && !copyButton.isHidden && copyButton.frame.contains(point))
+            || ((quietCopy || quoteCopy) && !copyButton.isHidden && copyButton.frame.contains(point))
     }
 
     /// [portal] Copy drawn as the desktop's: quiet, and on the Mac shown only while the pointer is over the card or
@@ -284,9 +284,12 @@ final class BlockView: UIView, UIScrollViewDelegate {
     /// shiki-highlighter.tsx:258). A touch screen has no hover, so there it stays, in the tertiary ink. The control
     /// itself is always there: only its glyph's ink changes, so VoiceOver and the keyboard still reach it.
     private var quietCopy = false
+    /// [block-copy] A quote's Copy: a small glyph in its corner, the tertiary ink, its 44 pt reaching past the quote.
+    private var quoteCopy = false
     private var cardHovered = false
     private func restyleCopy() {
         var ink = ChatPalette.label2
+        if quoteCopy { ink = copyGlyphDone ? ChatPalette.label2 : ChatPalette.label3 }
         if quietCopy {
             #if targetEnvironment(macCatalyst)
             ink = cardHovered || copyButton.isFocused || copyGlyphDone ? ChatPalette.label2 : .clear
@@ -447,7 +450,10 @@ final class BlockView: UIView, UIScrollViewDelegate {
         case .text:
             isCard = false
             backgroundColor = .clear
-        case .quote(_, let alert):
+        case .quote(let words, let alert):
+            // [block-copy] One tap copies the quote's words (a link in it still opens); its Copy glyph in the corner.
+            showsCopy = true
+            copyText = BlockCopy.plain(words, drawnMarks: ThemeTable.portalDesktop)
             if let alert {
                 isCard = true
                 let tone = alertColor(alert.title, mine: mine)
@@ -620,6 +626,9 @@ final class BlockView: UIView, UIScrollViewDelegate {
         }
         label.isHidden = !showsLabel
         copyButton.isHidden = !showsCopy
+        let isQuote: Bool = if case .quote = placed.block { true } else { false }
+        quoteCopy = isQuote && showsCopy
+        copyButton.accessibilityLabel = isQuote ? "Copy Quote" : "Copy Code"
         let isTable: Bool = if case .table = placed.block { true } else { false }
         expandButton.isHidden = !isTable
         expandButton.quiet = portalBlocks
@@ -681,7 +690,7 @@ final class BlockView: UIView, UIScrollViewDelegate {
         if showsLabel {
             if showsAlert {
                 alertIcon.frame = CGRect(x: dp(10), y: dp(10), width: dp(14), height: dp(16))
-                label.frame = CGRect(x: dp(30), y: dp(10), width: bounds.width - dp(40), height: ceil(label.font.lineHeight))
+                label.frame = CGRect(x: dp(30), y: dp(10), width: max(0, bounds.width - dp(40) - (quoteCopy ? dp(30) : 0)), height: ceil(label.font.lineHeight))
             } else {
                 label.frame = CGRect(x: dp(14), y: 0, width: max(0, bounds.width - dp(72)), height: ChatMetrics.codeStrip)
             }
@@ -692,6 +701,15 @@ final class BlockView: UIView, UIScrollViewDelegate {
             // past a short card's edges (`point(inside:)`), and the code ends short of it (`TextLayout`).
             let top: CGFloat = quietCopy ? (ChatMetrics.portalPoints(16) - dp(44) / 2).rounded() : 0
             copyButton.frame = CGRect(x: bounds.width - dp(4) - dp(44), y: top, width: dp(44), height: dp(44))
+            if quoteCopy, case .quote(_, let alert) = placed.block {
+                // An alert's in its title row; a plain quote's beside its first line, in the room `TextLayout` keeps
+                // (`BlockCopy.quoteRoom`), its 44 pt standing past the quote's edges.
+                let line = ChatStyleCache.shared.style(for: traitCollection.preferredContentSizeCategory).bodyLineHeight
+                copyButton.frame = alert != nil
+                    ? CGRect(x: bounds.width - dp(44), y: 0, width: dp(44), height: dp(44))
+                    : CGRect(x: bounds.width - BlockCopy.quoteRoom / 2 - dp(22), y: (tf.minY + line / 2 - dp(22)).rounded(),
+                             width: dp(44), height: dp(44))
+            }
         }
         if !showsCopy { quietCopy = false }
         restyleCopy()
@@ -992,7 +1010,8 @@ final class BlockView: UIView, UIScrollViewDelegate {
 
     @objc private func copyCode() {
         UIPasteboard.general.string = copyText
-        Haptics.play(.success)
+        Haptics.play(.light)   // [block-copy] a light tap, as a tap on the block
+        HQToast.copied(over: self)
         setCopyGlyph(done: true)
         copyResetWork?.cancel()
         let work = DispatchWorkItem { [weak self] in self?.setCopyGlyph(done: false) }
@@ -1032,6 +1051,8 @@ final class BlockView: UIView, UIScrollViewDelegate {
     /// on a tap; the card's own buttons keep their taps).
     func copyable(at point: CGPoint) -> String? {
         if case .code? = block, bounds.contains(point), !copyText.isEmpty { return copyText }
+        // [block-copy] A quote copies whole wherever it is tapped (its links were asked first).
+        if case .quote? = block, bounds.contains(point), !copyText.isEmpty { return copyText }
         for (_, view) in pieceViews where !view.isHidden {
             let p = convert(point, to: view)
             if view.bounds.insetBy(dx: -dp(6), dy: -dp(6)).contains(p), let text = view.copyable(at: p) { return text }
@@ -1041,7 +1062,10 @@ final class BlockView: UIView, UIScrollViewDelegate {
 
     /// The code card's Copy glyph turns into a check, as when its button is pressed.
     func showCopied() {
-        guard case .code? = block else { return }
+        switch block {
+        case .code?, .quote?: break
+        default: return
+        }
         setCopyGlyph(done: true, animated: true)
         copyResetWork?.cancel()
         let work = DispatchWorkItem { [weak self] in self?.setCopyGlyph(done: false, animated: true) }

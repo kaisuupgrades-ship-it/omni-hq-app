@@ -36,3 +36,4 @@ OmniTicketRaceTests
 OmniReturnBurstTests
 TicketDeadlineTests
 OmniOneViewTests
+OmniBlockCopyTests
