@@ -11,6 +11,7 @@ name: OTA install
 on:
   push:
     branches: ["**"]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
     inputs:
       configuration:
@@ -118,9 +119,16 @@ jobs:
         if: env.READY == 'true'
         uses: actions/cache@v4
         with:
-          path: ${{ env.DD }}/SourcePackages
+          path: SourcePackages
           key: spm-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ hashFiles('**/Package.resolved', 'project.yml', 'project-original.yml', 'Packages/*/Package.swift', 'Vendor/*/Package.swift') }}
           restore-keys: spm-${{ runner.os }}-${{ env.XCODE_VERSION }}-
+      - name: Cache DerivedData (incremental archive)
+        if: env.READY == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DD }}
+          key: dd-ota-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ env.CONFIGURATION }}-${{ env.OMNI_EDITION }}-${{ github.sha }}
+          restore-keys: dd-ota-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ env.CONFIGURATION }}-${{ env.OMNI_EDITION }}-
       - name: Archive (${{ env.CONFIGURATION }}, build ${{ env.BUILD_NUMBER }})
         if: env.READY == 'true'
         env:
@@ -133,11 +141,11 @@ jobs:
           # HQ_APS_ENVIRONMENT=production: Ad Hoc profiles carry production APNs, and the app then registers its
           # token as production (OMNI_APS_PRODUCTION, project.yml), so pushes reach this build.
           xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -configuration "$CONFIGURATION" \
-            -destination 'generic/platform=iOS' -archivePath build/Omni.xcarchive -derivedDataPath "$DD" \
+            -destination 'generic/platform=iOS' -archivePath build/Omni.xcarchive -derivedDataPath "$DD" -clonedSourcePackagesDirPath SourcePackages \
             -skipMacroValidation -skipPackagePluginValidation -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             ${TEAM_ID:+DEVELOPMENT_TEAM=$TEAM_ID} CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" OMNI_EDITION="$OMNI_EDITION" HQ_APS_ENVIRONMENT=production \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" OMNI_EDITION="$OMNI_EDITION" HQ_APS_ENVIRONMENT=production COMPILER_INDEX_STORE_ENABLE=NO \
             archive 2>&1 | xcbeautify --renderer github-actions
       - name: Export Ad Hoc IPA
         if: env.READY == 'true'
