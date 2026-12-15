@@ -23,6 +23,12 @@ extension AppModel {
 
     func openBrowser(_ scope: BrowserScope, from presenter: UIViewController) {
         guard let browser else { return }
+        refreshOneView()   // [one-view] for the next menu; this open uses what is known
+        // [one-view] This bot's browser is the Chrome on its Screen desktop: Whole Desktop shows the rest of it.
+        let desktop: (() -> Void)? = isOneView(scope.profile) ? { [weak self, weak presenter] in
+            guard let self, let presenter else { return }
+            self.openScreen(profile: scope.profile, name: scope.title, from: presenter, desktop: true)
+        } : nil
         // [presence] Its notice has nothing left to offer once its viewer is up.
         PresenceNotice.shared.dismiss(about: scope.profile)
         // [presence] "Ask Hermes to Install It" queues the request in the main bot's chat (spec 3x-presence §10): sent at
@@ -39,7 +45,7 @@ extension AppModel {
            updateAddOn: PushRegistrar.available ? { [weak self] in
             guard let self else { return }
             Task { @MainActor in _ = await PushSetupOffer.shared.check(model: self, fromSettings: true, from: nil) }
-        } : nil)
+        } : nil, openDesktop: desktop)
     }
 
     /// The chat screen's browser pieces: one unified Browser (Watch Browser docked beside chat on Mac, full-screen on
@@ -124,6 +130,8 @@ extension AppModel {
         BotMenuHooks.providers[.watchBrowser] = { [weak self] bot, host in
             guard self?.account?.isOpenClaw != true else { return nil }
             guard self?.browser != nil else { return nil }
+            // [one-view] Already the bot menu's first live view (the Screen's slot).
+            if self?.isOneView(bot.id) == true { return nil }
             return .action("Watch Browser", "safari") { [weak self, weak host] in
                 guard let self, let host else { return }
                 self.openBrowser(BrowserScope(profile: bot.id, title: bot.name), from: host)

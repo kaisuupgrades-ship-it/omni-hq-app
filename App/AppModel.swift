@@ -698,6 +698,7 @@ final class AppModel: AppServices {
         if client.capabilities.contains(.botScreen) {
             screen = ScreenService(client: client)                    // [screen]
             registerScreenMenu()                                      // [screen]
+            refreshOneView()                                          // [one-view]
         } else {
             screen = nil
         }

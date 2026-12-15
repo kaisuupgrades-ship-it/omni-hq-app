@@ -11,6 +11,9 @@ import UIKit
     /// The bot's screen is running and the bot itself is in control.
     static var isLive: (Bot) -> Bool = { _ in false }
     static var open: (Bot, UIViewController) -> Void = { _, _ in }
+    /// [one-view] The bot's browser is the Chrome on this desktop: Watch Browser is its one live view (Whole Desktop
+    /// shows the rest), so the Screen's own entries are hidden.
+    static var hidden: (Bot) -> Bool = { _ in false }
     /// The account's screenshot-expiry checker (the step sheet asks it).
     static var expiry: () -> ScreenshotExpiry? = { nil }
     /// This stream shows the Computer group by itself until presence's group is in: presence turns this off and calls
@@ -73,11 +76,14 @@ private struct ScreenInfoRow: View {
 @MainActor enum ScreenChatMenu {
     static func install(on chat: ChatViewController, menus: ChatMenus,
                         service: @escaping () -> ScreenService?,
+                        hidden: @escaping (String) -> Bool = { _ in false },
                         open: @escaping (String, ChatViewController) -> Void) {
         menus.slotItems[.screen] = { [weak chat] in
             guard let chat, let service = service(),
                   !(chat.session is ChatRoomSurface) else { return [] }
             let profile = chat.session.profile.isEmpty ? "default" : chat.session.profile
+            // [one-view] ⋯ › Browser is the one live view for this bot.
+            if hidden(profile) { return [] }
             let kind = service.kind(for: profile)
             let watch = UIAction(title: kind.menuTitle, image: UIImage(systemName: kind.symbol)) { [weak chat] _ in
                 guard let chat else { return }
@@ -92,7 +98,8 @@ private struct ScreenInfoRow: View {
 extension AppModel {
     /// A desktop belongs to the bot, not to one of its chats. Use the same service and labels as its row menu.
     func installScreen(on chat: ChatViewController, menus: ChatMenus) {
-        ScreenChatMenu.install(on: chat, menus: menus, service: { [weak self] in self?.screen }) { [weak self] profile, chat in
+        ScreenChatMenu.install(on: chat, menus: menus, service: { [weak self] in self?.screen },
+                               hidden: { [weak self] profile in self?.isOneView(profile) ?? false }) { [weak self] profile, chat in
             guard let self else { return }
             let name = self.botStore?.bot(named: profile)?.name
                 ?? (chat.session as? LiveChatSession)?.botName ?? chat.session.title
@@ -100,13 +107,49 @@ extension AppModel {
         }
     }
 
-    func openScreen(_ bot: Bot, from presenter: UIViewController) {
-        openScreen(profile: bot.id, name: bot.name, from: presenter)
+    func openScreen(_ bot: Bot, from presenter: UIViewController, desktop: Bool = false) {
+        openScreen(profile: bot.id, name: bot.name, from: presenter, desktop: desktop)
+    }
+
+    /// [one-view] The agent's computer says this bot's browser is the Chrome on its Screen desktop.
+    func isOneView(_ profile: String) -> Bool {
+        screen != nil && browser != nil && OneViewStore.shared.isOn(account: account?.id, profile: profile)
+    }
+
+    /// [one-view] Asks the agent's computer which bots' browser is on their Screen desktop (Omni backend; an agent
+    /// without the route answers 404: both views, as before). Called on connect and whenever a live view opens, so
+    /// the next menu is right.
+    func refreshOneView() {
+        guard let client, let accountId = account?.id, screen != nil, browser != nil else { return }
+        Task { @MainActor in
+            let found: Set<String>?
+            do {
+                found = OneView.profiles(from: try await client.rest("GET", OneView.path, query: [], body: nil, timeout: 15))
+            } catch let error as HTTPError {
+                found = OneView.profilesAfterFailure(status: error.status)
+            } catch {
+                found = nil
+            }
+            guard let found, self.account?.id == accountId else { return }
+            if found != OneViewStore.shared.profiles(account: accountId) {
+                AppLog.note("screen", "one view: \(found.isEmpty ? "off" : found.sorted().joined(separator: ","))")
+            }
+            OneViewStore.shared.set(found, account: accountId)
+        }
     }
 
     /// The one entry to a bot's Screen (other streams: presence's Watch notices, groups' "View <name>'s Screen").
-    func openScreen(profile: String, name: String, from presenter: UIViewController) {
+    /// [one-view] For a bot whose browser is on that desktop it opens Watch Browser, the one live view, unless
+    /// `desktop` (Watch Browser's Whole Desktop, the "is using its screen" notice): then the Screen, with Browser to go
+    /// back.
+    func openScreen(profile: String, name: String, from presenter: UIViewController, desktop: Bool = false) {
         guard let screen else { return }
+        refreshOneView()
+        let oneView = isOneView(profile)
+        if oneView, !desktop {
+            openBrowser(BrowserScope(profile: profile, title: name), from: presenter)
+            return
+        }
         // [ship, m9] The bot's "is using its screen" notice has nothing left to offer once its Screen is up.
         PresenceNotice.shared.dismiss(about: profile)
         let key = ScreenSetupLedger.key(screen.accountId, profile)
@@ -127,6 +170,13 @@ extension AppModel {
                 guard let self, !runtime.isEmpty else { return false }
                 return self.screenOwnsSession(runtime, profile: profile)
             }
+            if oneView {
+                // [one-view] Browser: back to Watch Browser, over what the Screen opened over.
+                viewer.openBrowser = { [weak self, weak presenter] in
+                    guard let self, let presenter else { return }
+                    self.openBrowser(BrowserScope(profile: profile, title: name), from: presenter)
+                }
+            }
         }
     }
 
@@ -137,6 +187,7 @@ extension AppModel {
         ScreenHooks.kind = { [weak self] bot in self?.screen?.kind(for: bot.id) ?? .unknown }
         ScreenHooks.isLive = { [weak self] bot in self?.screen?.tone(for: bot.id) == .live }
         ScreenHooks.open = { [weak self] bot, host in self?.openScreen(bot, from: host) }
+        ScreenHooks.hidden = { [weak self] bot in self?.isOneView(bot.id) ?? false }
         ScreenHooks.expiry = { [weak self] in self?.screen?.expiry }
         if !Self.screenInfoInstalled {
             Self.screenInfoInstalled = true
@@ -147,6 +198,14 @@ extension AppModel {
         }
         BotMenuHooks.providers[.screen] = { [weak self] bot, host in
             guard self?.account?.isOpenClaw != true, let screen = self?.screen else { return nil }
+            // [one-view] Watch Browser is this bot's one live view: it takes the Screen's place in the menu (and More's
+            // own Watch Browser goes).
+            if self?.isOneView(bot.id) == true {
+                return .action("Watch Browser", "safari") { [weak self, weak host] in
+                    guard let self, let host else { return }
+                    self.openBrowser(BrowserScope(profile: bot.id, title: bot.name), from: host)
+                }
+            }
             // Read when the menu is built: the label cannot change under the finger. No request is made here.
             let kind = screen.kind(for: bot.id)
             return .action(kind.menuTitle, kind.symbol) { [weak self, weak host] in
@@ -166,8 +225,13 @@ extension AppModel {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "HQDebugScreenRow") { return }
         #endif
-        BotComputerHooks.screenRow = { bot, host in ScreenHooks.row(bot, host: host) }
-        BotComputerHooks.openScreen = { bot, host in ScreenHooks.open(bot, host) }
+        // [one-view] No Screen row beside Watch Browser; the "is using its screen" notice's Watch opens the whole
+        // desktop (the bot is in an app that isn't its browser), with Browser to go back.
+        BotComputerHooks.screenRow = { bot, host in ScreenHooks.hidden(bot) ? nil : ScreenHooks.row(bot, host: host) }
+        BotComputerHooks.openScreen = { [weak self] bot, host in
+            guard let self else { return }
+            if ScreenHooks.hidden(bot) { self.openScreen(bot, from: host, desktop: true) } else { ScreenHooks.open(bot, host) }
+        }
         BotComputerHooks.screenIsOpen = { ScreenViewerController.current != nil }
     }
 
