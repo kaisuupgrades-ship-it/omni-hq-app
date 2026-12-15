@@ -217,10 +217,15 @@ nonisolated enum GatewayAddress {
     // MARK: Request classes (HermesTransportPolicy)
 
     /// Sign-in, session checks, renewals, the socket ticket and sign-out ride their own pool (spec 01 §8.2).
+    /// [local-first] So does the one small /sync call: on a return it queued in the bulk pool behind the return burst's
+    /// 100 KB list reads (build 131: 0.3-7 s on the phone for a ~10 ms server answer).
     static func isControlPath(_ path: String) -> Bool {
         let route = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
-        return route.hasPrefix("/api/auth/") || route.hasPrefix("/auth/")
+        return route.hasPrefix("/api/auth/") || route.hasPrefix("/auth/") || route == syncRoute
     }
+
+    /// The hermes-hq-push add-on's /sync route (MessageSync).
+    static let syncRoute = "/api/plugins/hermes-hq-push/sync"
 
     /// Body ceiling: 1 MiB for auth routes and the ticket, 32 MiB otherwise (spec 01 §8.2).
     static func responseLimit(path: String) -> Int {

@@ -138,10 +138,18 @@ extension LiveChatSession {
                 fresh.removeSubrange((cut + 1)...)
             }
         }
+        // [newest-stays] How far the page reaches is judged on the page as read, not as cut for a running turn.
         let graft = TranscriptMerge.graft(fresh: fresh, freshMeta: freshMeta, onto: previous, previousMeta: metaById,
-                                          aliases: aliases, replaceAll: replaceAll)
+                                          aliases: aliases, replaceAll: replaceAll,
+                                          reach: TranscriptMerge.Reach.of(folded.messages, meta: folded.meta))
         // [push-peek] The gateway's rows are here: a tapped alert's reply is now one of them (matched above) or goes.
-        if previous.contains(where: { PushReplyPeek.isPeek($0.id) }), let stored = storedSessionId { PushReplyPeek.shared.clear(session: stored) }
+        // [newest-stays] One the page didn't reach stays drawn, and stays owed for a reopen until a page that does.
+        if previous.contains(where: { PushReplyPeek.isPeek($0.id) }), let stored = storedSessionId {
+            let matched = Set(graft.aliases.values)
+            if !graft.messages.contains(where: { PushReplyPeek.isPeek($0.id) && !matched.contains($0.id) }) {
+                PushReplyPeek.shared.clear(session: stored)
+            }
+        }
         AppLog.trace("merge", "merge \(logIds): page \(folded.messages.count) → \(fresh.count) after cut, over \(previous.count) shown → \(graft.messages.count)\(carried != nil ? " + live row \(AppLog.tag(carried?.message.id)) carried" : ""), aliases \(aliases.count) → \(graft.aliases.count); \(graft.notes.joined(separator: "; "))")
         aliases = graft.aliases
         turnMarksFollowAliases()   // [transcript] §6.6: a live reply's mark follows it to its stored id
@@ -183,6 +191,15 @@ extension LiveChatSession {
         if !cachedOlderIds.isEmpty { cachedOlderIds.subtract(fresh.map { graft.aliases[$0.id] ?? $0.id }) }
         // Live tool details survive (the page has none for a running turn).
         let resultIds = Set(result.map(\.id))
+        if AppLog.detailed {
+            // [newest-stays] What left the screen in this merge (not replaced by its stored copy), newest last: the line
+            // to read when a message vanished.
+            let gone = messages.filter { !resultIds.contains($0.id) && graft.aliases.values.contains($0.id) == false }
+            if !gone.isEmpty {
+                let what = gone.suffix(4).map { "\(AppLog.tag($0.id)) \($0.role == .assistant ? "reply" : $0.role == .user ? "prompt" : "note") row \(newestRow($0).map(String.init) ?? "-")" }
+                AppLog.trace("merge", "merge \(logIds): \(gone.count) shown message(s) left the screen: \(what.joined(separator: ", "))")
+            }
+        }
         for (id, mm) in metaById where meta[id] == nil && resultIds.contains(id) { meta[id] = mm }
         messages = TranscriptMerge.diff(old: messages, new: result, into: &changes)
         metaById = meta
@@ -612,6 +629,7 @@ extension LiveChatSession {
         // already been applied holds newer rows, so this one is dropped instead of cutting them away.
         tailReadSerial += 1
         let serial = tailReadSerial
+        let syncedBefore = lastSyncAt                      // [newest-stays] a read landing after this one started is newer truth
         let shownMatchesSync = lastSyncIds == messages.map(\.id)
         let probeServes = shownMatchesSync || (lastSyncAt.map { Date().timeIntervalSince($0) < 5 } ?? false)
         var seeded: (HistoryPage, HydratedPage, usedPlugin: Bool)?
@@ -684,6 +702,15 @@ extension LiveChatSession {
         guard isCurrent() else { AppLog.trace("history", "tail read \(lids): superseded by a newer reconnect, dropped"); return }
         guard serial > tailReadApplied else {
             AppLog.trace("history", "tail read \(lids): a read started after it was applied first, dropped (\(serial) ≤ \(tailReadApplied))")
+            return
+        }
+        // [newest-stays] Another read (the open's first page, a probe, the reconnect's) landed while this one was out and
+        // the screen now shows rows this page doesn't reach: it was read before them, and grafting it would take the
+        // newest message away until the next read put it back.
+        if lastSyncAt != syncedBefore, let pageNewest = page.rows.lazy.compactMap(HistoryPage.rowId).max(),
+           let shownNewest = messages.lazy.filter({ !$0.isLocal || self.aliases.values.contains($0.id) }).compactMap({ self.newestRow($0) }).max(),
+           pageNewest < shownNewest {
+            AppLog.trace("history", "tail read \(lids): stale, through row \(pageNewest) while row \(shownNewest) is shown from a later read; dropped")
             return
         }
         tailReadApplied = serial

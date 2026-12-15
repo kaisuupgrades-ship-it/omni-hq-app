@@ -190,7 +190,8 @@ extension LiveChatSession {
         changes.markState()
         scheduleFlush()
         saveCache()                                      // saved again as read now
-        dropPushPeeks("the first page holds nothing newer than the saved copy")   // [push-peek]
+        dropPushPeeks("the first page holds nothing newer than the saved copy",   // [push-peek]
+                      reach: TranscriptMerge.Reach(row: ids.max(), at: HistoryPage.newestTimestamp(page.rows).map { Date(timeIntervalSince1970: $0) }))
     }
 
     /// A read made before the open (the warm pass, a finger resting on the row) joins the saved copy; a page that

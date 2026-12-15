@@ -136,17 +136,21 @@ nonisolated final class PushReplyPeek: Sendable {
 
     /// The row to draw for `peek` under `shown`; nil when one is drawn already or `shown` holds the reply: its row (or a
     /// newer one), or, with no row named, the newest reply's words.
-    static func placeholder(_ peek: PushPeek, over shown: [ChatMessage], meta: [String: MessageMeta]) -> ChatMessage? {
-        guard !shown.contains(where: { isPeek($0.id) }) else { return nil }
+    /// `aliased` ([newest-stays]): shown rows already matched to their stored copy. An earlier alert's reply matched to
+    /// its row is a stored message now: it neither blocks this one nor counts as unstored.
+    static func placeholder(_ peek: PushPeek, over shown: [ChatMessage], meta: [String: MessageMeta],
+                            aliased: Set<String> = []) -> ChatMessage? {
+        guard !shown.contains(where: { isPeek($0.id) && !aliased.contains($0.id) }) else { return nil }
         if let row = peek.row {
             if shown.contains(where: { TranscriptMerge.holds($0, meta[$0.id], row: row) }) { return nil }
-            let newest = shown.lazy.filter { !$0.isLocal }
+            let newest = shown.lazy.filter { !$0.isLocal || aliased.contains($0.id) }
                 .compactMap { m in [m.rowId, meta[m.id]?.firstRowId, meta[m.id]?.lastRowId].compactMap { $0 }.max() }.max()
             if let newest, newest >= row { return nil }
         } else if let last = shown.last(where: { $0.role == .assistant }), sameWords(peek.text, last.plainText) {
             return nil
         }
         let id = idPrefix + (peek.row.map(String.init) ?? String(UInt64(peek.at.timeIntervalSince1970 * 1000)))
+        guard !shown.contains(where: { $0.id == id }) else { return nil }
         return ChatMessage(id: id, role: .assistant, parts: [.text(peek.text)], timestamp: peek.at, rowId: peek.row)
     }
 
