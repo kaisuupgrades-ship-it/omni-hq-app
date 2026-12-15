@@ -146,7 +146,7 @@ final class SelectTextViewController: UIViewController, UITextViewDelegate {
 }
 
 /// [block-copy] Where Select Text's selection starts: the whole message (its words, not the blank lines round them).
-enum SelectTextStart {
+nonisolated enum SelectTextStart {
     static func range(_ text: String) -> NSRange {
         let ns = text as NSString
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

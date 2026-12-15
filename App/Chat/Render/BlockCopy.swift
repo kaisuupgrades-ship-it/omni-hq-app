@@ -8,7 +8,7 @@ import UIKit
 // quote still opens the link (ChatBubbleCell.tapped asks for links first). Quotes and code cards both show a small
 // Copy glyph in their corner.
 
-enum BlockCopy {
+nonisolated enum BlockCopy {
     /// The room a quote's words keep clear at their trailing end for its Copy glyph.
     static var quoteRoom: CGFloat { dp(24) }
 
@@ -70,11 +70,18 @@ enum BlockCopy {
     }
 
     /// A list line as drawn: its bullet or number, then a tab (`MarkdownRenderer`'s list).
-    nonisolated(unsafe) private static let listLine = try! NSRegularExpression(pattern: #"^[ \t]*(?:[•◦▪]\U0000FE0E?|\d+[.)])\t"#)
-
     static func isListLine(_ line: Substring) -> Bool {
-        let text = String(line)
-        return listLine.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        var rest = line.drop { $0 == " " || $0 == "\t" }
+        guard let first = rest.first else { return false }
+        // A bullet (with or without its text-style selector, one Character either way).
+        if let scalar = first.unicodeScalars.first, "•◦▪".unicodeScalars.contains(scalar) {
+            return rest.dropFirst().first == "\t"
+        }
+        let digits = rest.prefix { $0.isASCII && $0.isNumber }
+        guard !digits.isEmpty else { return false }
+        rest = rest.dropFirst(digits.count)
+        guard rest.first == "." || rest.first == ")" else { return false }
+        return rest.dropFirst().first == "\t"
     }
 
     /// Paragraph ends ("\n") as a blank line, except between two of a list's items.
