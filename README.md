@@ -281,6 +281,33 @@ scripts/build-mac.sh build                # the Mac app
 your bundle ID and give it to the push add-on as `HERMES_HQ_APNS_KEY_PATH`, `HERMES_HQ_APNS_KEY_ID` and
 `HERMES_HQ_APNS_TEAM_ID`; it then sends to Apple directly.
 
+## Install builds over the air (OTA)
+
+Every push to any branch builds a signed Ad Hoc copy of Omni and posts an install link, so a change reaches an iPhone
+without TestFlight or Apple's processing.
+
+- **CI** (`.github/workflows/ci.yml`): on each PR and push to main, a compile-only check (simulator, unsigned).
+- **Tests** (`.github/workflows/build.yml`): unit and UI tests on main and nightly; run it by hand for any branch.
+- **OTA** (`.github/workflows/ota.yml`): archives the Debug configuration (Release via Actions › OTA install › Run
+  workflow), exports Ad Hoc, uploads the IPA, `manifest.plist` and an install page to Cloudflare R2, checks the links,
+  and posts the page link to the job summary, one PR comment (edited on each push), and Telegram if configured.
+  Open the link in Safari on the iPhone and tap **Install on this iPhone**. `…/<branch>/latest/index.html` always
+  installs that branch's newest build.
+
+An OTA build replaces the installed Omni (TestFlight or App Store); install a TestFlight build to go back. Its build
+number is the workflow run number.
+
+**Devices.** Ad Hoc builds install only on iPhones registered in the Apple Developer account, at most **100 per device
+type per membership year** (removing a device frees its slot only at renewal). To add one: find the UDID (Finder or
+Apple Configurator on a Mac, or a UDID profile site), add it at developer.apple.com › Certificates, IDs & Profiles ›
+Devices, then re-run the OTA workflow (automatic signing regenerates the Ad Hoc profile with the new device). On iOS 16+
+turn on Settings › Privacy & Security › Developer Mode once.
+
+**Setup.** Variables `R2_BUCKET`, `OTA_BASE_URL` (the bucket's https custom domain), optional `XCODE_VERSION` and
+`MACOS_RUNNER`; secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `OTA_PATH_SECRET`, optional
+`TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`. The App Store Connect key secrets (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
+`ASC_PRIVATE_KEY`) fall back to the TestFlight workflow's. Until these are set the OTA workflow skips with a warning.
+
 ## How the code is laid out
 
 | Folder | What's in it |

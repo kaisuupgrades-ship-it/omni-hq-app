@@ -64,7 +64,12 @@ settings:
     OMNI_PROFILE_manual: Omni AppStore $(PRODUCT_BUNDLE_IDENTIFIER)
     OMNI_SWIFT_FLAGS_client: -DOMNI_CLIENT_EDITION
     OMNI_SWIFT_FLAGS_full: ""
-    OTHER_SWIFT_FLAGS: $(inherited) $(OMNI_SWIFT_FLAGS_$(OMNI_EDITION))
+    # [ota] The push environment the app registers follows the signing profile's aps-environment, not the build
+    # configuration: an Ad Hoc OTA build of the Debug configuration (.github/workflows/ota.yml) is signed for
+    # production APNs, so it passes HQ_APS_ENVIRONMENT=production and PushRegistrar reports "production".
+    OMNI_APS_FLAG_development: ""
+    OMNI_APS_FLAG_production: -DOMNI_APS_PRODUCTION
+    OTHER_SWIFT_FLAGS: $(inherited) $(OMNI_SWIFT_FLAGS_$(OMNI_EDITION)) $(OMNI_APS_FLAG_$(HQ_APS_ENVIRONMENT))
     # Device family table, as the identity table: project-appstore.yml sets HQ_DEVICES_CHOICE = iphone.
     HQ_DEVICES: $(HQ_DEVICES_CHOICE:default=universal)
     HQ_DEVICE_FAMILY_universal: "1,2"

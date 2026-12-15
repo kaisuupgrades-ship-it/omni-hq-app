@@ -162,7 +162,8 @@ import UserNotifications
 
     static var deviceID: String { UIDevice.current.identifierForVendor?.uuidString ?? "unknown-device" }
     private var environment: String {
-        #if DEBUG
+        // [ota] A Debug build signed Ad Hoc (OTA install) gets production APNs tokens: OMNI_APS_PRODUCTION (project.yml).
+        #if DEBUG && !OMNI_APS_PRODUCTION
         return "sandbox"
         #else
         return "production"
