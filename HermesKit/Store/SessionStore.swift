@@ -36,6 +36,8 @@ nonisolated struct SessionStoreTiming: Sendable {
     var readsLatest = true
     /// Read the push plugin's unread-membership capability and list.
     var readsUnreadMembership = true
+    /// [return-burst] How long the reconnect's list read waits behind a chat on screen (the list hidden).
+    var reconnectReadDeferral: Duration = .seconds(4)
     static let standard = SessionStoreTiming()
 }
 
@@ -568,6 +570,8 @@ final class SessionStore {
     @ObservationIgnored private var wentToBackground = false
     /// [perf] A chat is on screen (the throttle's off-screen gap stretches to `focusedChatGap`).
     @ObservationIgnored private var chatFocused = false
+    /// [return-burst] The reconnect's list read, waiting behind the chat on screen.
+    @ObservationIgnored private var deferredReconnectRead: Task<Void, Never>?
     /// [perf] When the device cache was last written: an unchanged answer rewrites it at most every 10 minutes.
     @ObservationIgnored private var lastCacheWriteAt: ContinuousClock.Instant?
     /// [perf] A pull always ends with a notify (it ends the spinner), even when the answer matches the last one; a
@@ -682,6 +686,7 @@ final class SessionStore {
         for task in [eventsTask, readInFlight, pollTask, archivedRefresh, latestFlushTask] { task?.cancel() }
         eventsTask = nil; readInFlight = nil; pollTask = nil; archivedRefresh = nil; latestFlushTask = nil
         shortcutRead?.cancel(); shortcutRead = nil
+        deferredReconnectRead?.cancel(); deferredReconnectRead = nil   // [return-burst]
         shortcutCheckedAt.removeAll(); offPageShortcuts.removeAll()
         readInFlightProbes = false
         readToken &+= 1
@@ -731,6 +736,7 @@ final class SessionStore {
     func setListVisible(_ visible: Bool) {
         if listVisible != visible { AppLog.trace("sessions", "list \(visible ? "visible" : "hidden")") }
         listVisible = visible
+        if visible { runDeferredReconnectRead() }       // [return-burst]
         schedulePRPoll()
         throttle?.pump()
         schedulePoll()
@@ -1345,7 +1351,8 @@ final class SessionStore {
             // (review) Whatever read covers this reconnect, one in flight included, answers for it: if that read
             // does not end in a list or an unchanged probe, the share is given back and the next open reads again.
             reconnectReadOut = true
-            refreshAfterReconnect()                   // [sessions-m9] the one probe (§11.2), inside the share
+            // [return-burst] A chat on screen with the list hidden: its own reads go first, the list's a moment later.
+            if chatFocused && !listVisible { deferReconnectRead() } else { refreshAfterReconnect() }   // [sessions-m9]
             sendOwedReads()                           // [read-sync] what couldn't be sent while the link was down
         default:
             break
@@ -1371,6 +1378,29 @@ final class SessionStore {
         // after the return. Start a fresh one instead.
         if readInFlight != nil, readInFlightEpoch != backgroundEpoch { supersedeRead() }
         return readTask(probeFirst: true)
+    }
+
+    /// [return-burst] Every return fired some twenty reads at once, the sidebar's among them (seconds on a busy gateway),
+    /// ahead of the open chat's. With a chat on screen and the list hidden, the list's reconnect read waits a moment
+    /// (the list coming on screen reads at once).
+    private func deferReconnectRead() {
+        deferredReconnectRead?.cancel()
+        AppLog.trace("sessions", "reconnect refresh: a chat is on screen, the list read waits \(ConnectSteps.ms(timing.reconnectReadDeferral)) ms")
+        let wait = timing.reconnectReadDeferral
+        deferredReconnectRead = Task { [weak self] in
+            try? await Task.sleep(for: wait)
+            guard let self, !Task.isCancelled, !self.stopped, self.deferredReconnectRead != nil else { return }
+            self.deferredReconnectRead = nil
+            self.refreshAfterReconnect()
+        }
+    }
+
+    /// [return-burst] The deferred reconnect read now (the list came on screen).
+    private func runDeferredReconnectRead() {
+        guard let deferred = deferredReconnectRead else { return }
+        deferred.cancel()
+        deferredReconnectRead = nil
+        refreshAfterReconnect()
     }
 
     /// [reliability] Drops the read in flight; its late end changes nothing (`readToken`).

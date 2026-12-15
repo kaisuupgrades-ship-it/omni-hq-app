@@ -24,19 +24,26 @@ nonisolated struct PushPeek: Sendable, Equatable {
 }
 
 nonisolated final class PushReplyPeek: Sendable {
-    static let shared = PushReplyPeek()
+    static let shared = PushReplyPeek(inbox: true)
 
     /// Every peek row's id starts with this (a local row: never saved, never sent).
     static let idPrefix = "local-push-"
     /// A peek older than this is not drawn (the chat has long been read since, or the alert sat unread). An hour: a chat
     /// that holds the reply already draws nothing for it (`placeholder`), so an older alert only costs a check.
     static let lifetime: TimeInterval = 60 * 60
+    /// [reply-inbox] How long `peek` is drawn: a peek that names its stored row lasts as long as the reply inbox keeps it
+    /// (a day: a chat holding that row, or any newer one, draws nothing for it, so an old one only costs a check); one
+    /// without a row, matched by its words alone, the hour above.
+    static func lifetime(of peek: PushPeek) -> TimeInterval { peek.row == nil ? lifetime : PushReplyInbox.lifetime }
     /// Posted (main thread) when a tapped alert left a peek; `userInfo["session"]` is the chat's stored id.
     static let arrived = Notification.Name("hqn.pushReplyPeek.arrived")
 
     private let peeks = Mutex<[String: PushPeek]>([:])
+    /// [reply-inbox] Whether spending a chat's peek also forgets the reply the extension kept for it (the app's shared
+    /// store only; tests' own stores leave the Keychain alone).
+    private let inbox: Bool
 
-    init() {}
+    init(inbox: Bool = false) { self.inbox = inbox }
 
     /// What a tapped reply alert's payload (opened: `PushSeal.opened`) says about its reply; nil for any other alert, a
     /// card's alert, or an alert with previews off (it names only the bot).
@@ -69,7 +76,7 @@ nonisolated final class PushReplyPeek: Sendable {
     /// Keeps `peek` for its chat and tells a chat already alive (posted on the main thread when called there).
     func put(_ peek: PushPeek) {
         peeks.withLock { all in
-            all = all.filter { Date().timeIntervalSince($0.value.at) < Self.lifetime }
+            all = all.filter { Date().timeIntervalSince($0.value.at) < Self.lifetime(of: $0.value) }
             all[peek.session] = peek
         }
         NotificationCenter.default.post(name: Self.arrived, object: nil, userInfo: ["session": peek.session])
@@ -79,7 +86,7 @@ nonisolated final class PushReplyPeek: Sendable {
     /// Tells a chat already alive, as `put` does.
     @discardableResult
     func offer(_ peek: PushPeek, now: Date = Date()) -> Bool {
-        guard now.timeIntervalSince(peek.at) < Self.lifetime else { return false }
+        guard now.timeIntervalSince(peek.at) < Self.lifetime(of: peek) else { return false }
         let kept: Bool = peeks.withLock { all in
             if let had = all[peek.session], had.at >= peek.at { return false }
             all[peek.session] = peek
@@ -105,15 +112,23 @@ nonisolated final class PushReplyPeek: Sendable {
     func peek(session: String, now: Date = Date()) -> PushPeek? {
         peeks.withLock { all in
             guard let p = all[session] else { return nil }
-            guard now.timeIntervalSince(p.at) < Self.lifetime else { all[session] = nil; return nil }
+            guard now.timeIntervalSince(p.at) < Self.lifetime(of: p) else { all[session] = nil; return nil }
             return p
         }
     }
 
-    /// The chat read its rows: the peek is spent.
-    func clear(session: String) { peeks.withLock { $0[session] = nil } }
+    /// The chat read its rows: the peek is spent (and the reply the notification extension kept for it, PushReplyInbox).
+    func clear(session: String) {
+        peeks.withLock { $0[session] = nil }
+        if inbox { PushReplyInbox.shared.remove(session) }
+    }
 
     func clearAll() { peeks.withLock { $0 = [:] } }
+
+    /// [reply-inbox] The replies the notification extension kept (one per chat, newest first), as peeks.
+    static func fromInbox(_ entries: [PushReplyInbox.Entry]) -> [PushPeek] {
+        entries.map { PushPeek(session: $0.session, profile: $0.profile, text: $0.text, row: $0.row, at: Date(timeIntervalSince1970: $0.at)) }
+    }
 
     // MARK: Pure
 

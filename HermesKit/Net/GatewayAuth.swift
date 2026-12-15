@@ -197,6 +197,25 @@ actor GatewayAuth {
         }
     }
 
+    /// [renew-on-return] Back from more than a token's life away (an Omni token lasts 10 minutes): the renewal every
+    /// request would wait for starts the moment the app is active, before the tunnel check, the ticket and the first
+    /// reads, which all join this one flight instead of each finding it due. Nothing when the token still has time.
+    func renewOnReturn() {
+        guard kind == .nous, rejection == nil, !closed, refreshFlight == nil, let tokens = stored.nous,
+              !LoopbackSession.isLoopback(tokens), tokens.needsRenewal() else { return }
+        if let rest = refreshRest, rest.pair.samePair(tokens), ContinuousClock.now < rest.until { return }
+        let began = ContinuousClock.now
+        let flight = startFlight(trigger: "return")
+        Task {
+            do {
+                try await flight.value
+                AppLog.note("auth", "renewed on return: \(ConnectSteps.ms(began.duration(to: .now))) ms")
+            } catch {
+                AppLog.note("auth", "renewal on return failed (\(GatewayFailure.from(error).code)): \(ConnectSteps.ms(began.duration(to: .now))) ms")
+            }
+        }
+    }
+
     /// [renew-alongside] Starts the single-flight renewal without waiting for it (none when one is already in flight,
     /// or a failed one is still resting). The flight itself persists the rotated pair before it is used (rule 3) and
     /// ends the session on a refusal; this only notes the outcome for the phone's log.
@@ -678,6 +697,44 @@ actor GatewayAuth {
     /// unreachable gateway (Hermes restarting) is an answer for the back-off ladder, not a reason to wait for
     /// connectivity until the 15 s resource limit (verification round 3: every restart cost ~16 s of "Reconnecting").
     func mintTicket(timeout: Duration) async throws -> String {
+        try await mintTicketAnswer(timeout: timeout, ask: Data("{}".utf8)).ticket
+    }
+
+    /// [standby-ticket] As the app goes away: renews the sign-in now if it is past half its life, inside the background
+    /// task, so the return finds a fresh token and nothing to renew in front of its dial or its first reads (a 10-minute
+    /// Omni token is otherwise due after 9 minutes away, and a quarter of the dials waited for that renewal, p50 1.3 s).
+    /// True when the pair was rotated. A failure leaves the current token in use, as a renewal alongside does.
+    func renewForAway() async -> Bool {
+        guard rejection == nil, !closed, kind == .nous, !LoopbackSession.isLoopback(stored.nous) else { return false }
+        await adoptLatestInProcess()
+        guard let tokens = stored.nous, tokens.renewsAlongside() || tokens.needsRenewal() else { return false }
+        let began = ContinuousClock.now
+        do {
+            try await refresh(sentAccess: tokens.accessToken, trigger: "away")
+        } catch {
+            AppLog.note("auth", "renewal on the way out failed (\(GatewayFailure.from(error).code)) in \(ConnectSteps.ms(began.duration(to: .now))) ms")
+        }
+        return stored.nous.map { !$0.samePair(tokens) } ?? false
+    }
+
+    /// [standby-ticket] A ticket for the return's dial (StandbyTicket); nil when the gateway's answer is not worth keeping
+    /// (an older gateway's 30 s), the account mints no tickets (a loopback session), or the mint failed: the return then
+    /// mints as before. A refusal is the same refusal a dial would have met, and is handled the same way.
+    func mintStandby(timeout: Duration) async -> StandbyTicket? {
+        guard rejection == nil, !closed, !LoopbackSession.isLoopback(stored.nous) else { return nil }
+        do {
+            let ask = try JSONSerialization.data(withJSONObject: ["ttl_seconds": StandbyTicket.asked])
+            let answer = try await mintTicketAnswer(timeout: timeout, ask: ask)
+            let tokenLeft: Double? = stored.nous.flatMap { $0.expiresAt > 0 ? $0.expiresAt - Date().timeIntervalSince1970 : nil }
+            return StandbyTicket.make(answer.ticket, granted: answer.granted, tokenLeft: tokenLeft, now: .now)
+        } catch {
+            AppLog.note("socket", "standby ticket not minted (\(GatewayFailure.from(error).code))")
+            return nil
+        }
+    }
+
+    /// POST /api/auth/ws-ticket with `ask` as its body: the ticket and the seconds the gateway says it lives.
+    private func mintTicketAnswer(timeout: Duration, ask: Data) async throws -> (ticket: String, granted: Int?) {
         // [ssh] A Hermes without a sign-in gate mints no tickets: its sockets take the token itself. The session
         // check a minted ticket would have been is one `/api/auth/me` (a refused token is read again first).
         if LoopbackSession.isLoopback(stored.nous) {
@@ -688,12 +745,12 @@ actor GatewayAuth {
             }
             guard let token = stored.nous?.accessToken else { throw GatewayFailure.signedOut }
             verified = true
-            return LoopbackSession.ticket(token)
+            return (LoopbackSession.ticket(token), nil)
         }
         let url = try GatewayAddress.endpoint(base: base, path: "/api/auth/ws-ticket")
         var request = URLRequest(url: url, timeoutInterval: Double(timeout.components.seconds))
         request.httpMethod = "POST"
-        request.httpBody = Data("{}".utf8)
+        request.httpBody = ask
         let data: Data, response: HTTPURLResponse
         do {
             (data, response) = try await send(request, pool: .bulk)
@@ -716,7 +773,8 @@ actor GatewayAuth {
                 persistCookies()
                 AppLog.trace("auth", "ticket mint verified the restored session")
             }
-            return ticket
+            let granted = (object["ttl_seconds"] as? NSNumber).map { $0.intValue }
+            return (ticket, granted)
         case 401, 403:
             let failure = refusal(response.statusCode, data, on: "ticket")
             if failure.isRejection { reject(.sessionEnded) }

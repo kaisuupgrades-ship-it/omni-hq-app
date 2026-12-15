@@ -429,6 +429,8 @@ final class LiveChatSession: ChatSessionModel {
     /// Verify round 3: left with messages still queued behind a reply, the chat keeps listening off screen until they
     /// are out (LiveChatSession+Away.swift); the app model holds it meanwhile and opens it again instead of a new one.
     var drainingAway = false
+    /// [warm-chats] Kept warm by the app model after leaving and handed out again: its next screen-on settles again.
+    var reopenedWarm = false
     /// The chat began (true) or ended (false) draining its queue off screen.
     var onDrainingAwayChange: ((Bool) -> Void)?
     // [talk] A live voice conversation keeps the chat listening off screen the same way (LiveChatSession+Talk.swift).
@@ -777,12 +779,14 @@ final class LiveChatSession: ChatSessionModel {
             if turn.busy { armWatchdog() }
             // A chat that kept sending its queue off screen is the same chat again: its open settled long ago, so once
             // it has caught up it says so again, and the bot list counts it as on screen (seen, not unread).
-            if wasAway {
+            // [warm-chats] So does a chat left a moment ago and opened again (the app model kept it warm).
+            if wasAway || reopenedWarm {
+                reopenedWarm = false
                 let catchUp = reconnectTask
                 Task { [weak self] in
                     await catchUp?.value
                     guard let self, self.observing else { return }
-                    AppLog.trace("chat", "reopen \(self.logIds): back from its off-screen drain, open settled again")
+                    AppLog.trace("chat", "reopen \(self.logIds): back \(wasAway ? "from its off-screen drain" : "warm"), open settled again")
                     self.onOpenSettled?(true)
                 }
             }

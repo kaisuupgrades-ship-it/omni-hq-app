@@ -105,6 +105,9 @@ final class AppModel: AppServices {
     /// Verify round 3: chats left with messages still queued behind a reply, held while they send them off screen
     /// (`LiveChatSession.drainingAway`); opening one of them again returns it instead of a new chat.
     private var awayChats: [LiveChatSession] = []
+    /// [warm-chats] The last few chats left, kept warm so going in again reuses them (AppModel+WarmChats.swift).
+    var warmChats = WarmChats<LiveChatSession>()
+    var warmMemoryObserver: NSObjectProtocol?
     /// Chats this run has opened whose turn may still run off screen, by runtime id: their "Working…" ends when the
     /// gateway says the turn completed, even after the screen went away.
     var runningChats: [String: (profile: String, storedId: String?)] = [:]
@@ -290,6 +293,12 @@ final class AppModel: AppServices {
         // Verify round 3: the bot's chat still sending its queue off screen opens as itself (its queue, its reply).
         if let away = awayChats.first(where: { $0.menus.isBotChat && $0.profile == bot.id
             && (bot.canonicalSessionId == nil || $0.storedSessionId == bot.canonicalSessionId) }) { return away }
+        // [warm-chats] Left a moment ago: the same chat again, at once (no "Waking up…", no resume, no first page).
+        if let warm = takeWarm(where: { $0.menus.isBotChat && $0.profile == bot.id
+            && (bot.canonicalSessionId == nil || $0.storedSessionId == bot.canonicalSessionId) }) {
+            warm.modelName = botStore.profile(named: bot.id)?.model ?? warm.modelName
+            return warm
+        }
         chatOpening(true)
         botStore.noteBotOpening(bot.id, true)      // [botslist] its row says "Waking up…" once this has taken a second
         let chat = LiveChatSession(client: client, account: account, profile: bot.id, storedSessionId: bot.canonicalSessionId,
@@ -355,6 +364,12 @@ final class AppModel: AppServices {
             away.openedAsRunningInbox = session.source == CronInboxAPI.sessionSource && session.isRunning
             sessionStore?.markOpened(session)
             return away
+        }
+        if let warm = takeWarm(where: { !$0.menus.isBotChat && $0.storedSessionId == session.id && $0.profile == session.profile }) {
+            if let source = session.source { warm.sessionSource = source }   // [warm-chats]
+            warm.openedAsRunningInbox = session.source == CronInboxAPI.sessionSource && session.isRunning
+            sessionStore?.markOpened(session)
+            return warm
         }
         chatOpening(true)
         let chat = LiveChatSession(client: client, account: account, profile: session.profile, storedSessionId: session.id,
@@ -613,6 +628,8 @@ final class AppModel: AppServices {
         if let leaving {
             GroupStore.removeFiles(directory: Self.listsCacheDirectory, account: leaving)   // [groups] rooms, marks, pins
             TranscriptCache.shared.purge(account: leaving.id)
+            PushReplyInbox.shared.removeAll()                          // [reply-inbox] replies kept from alerts
+            PushReplyPeek.shared.clearAll()
             QueueStash.shared.purge(accountId: leaving.id)            // verify round 3: messages kept queued
             LostSends.shared.purge(accountId: leaving.id)             // [sessions-m9] the rows' "Not Delivered:" words
             SideResultStash.shared.purge(accountId: leaving.id)       // /btw and /bg results kept for the launch
@@ -974,6 +991,7 @@ final class AppModel: AppServices {
         // Verify round 3: chats sending their queue off screen stop (what is left waits in the account's stash).
         awayChats.forEach { $0.abandonAwayDrain() }
         awayChats = []
+        dropWarmChats("account closed")   // [warm-chats]
         lastBotExportKey = ""
         lastSessionIntentsKey = ""
         lastBotIdsKey = []
@@ -1647,7 +1665,7 @@ final class AppModel: AppServices {
         chat.onDrainingAwayChange = { [weak self, weak chat] away in
             guard let self, let chat else { return }
             self.awayChats.removeAll { $0 === chat }
-            if away { self.awayChats.append(chat) }
+            if away { self.awayChats.append(chat) } else if !chat.observing { self.keepWarm(chat) }   // [warm-chats] drained, still left
         }
         chat.onSeenAfterLeaving = { [weak self, weak chat] seen in
             guard let self, let chat, let id = chat.storedSessionId else { return }
@@ -1708,6 +1726,7 @@ final class AppModel: AppServices {
             }
         }
         focusedChat = chat
+        chatNoLongerWarm(chat)   // [warm-chats]
         notificationsFocus(runtime: chat.runtimeSessionId, stored: chat.storedSessionId ?? chat.resolvedStoredId)   // [notifications]
         updateListVisibility()
         if let id = chat.storedSessionId { sessionStore?.setFocusedSession(id) }
@@ -1748,6 +1767,7 @@ final class AppModel: AppServices {
         botStore?.refreshDrafts()            // verify round 3: the row's "Draft:" line follows what was typed
         sessionStore?.refreshPending()       // [sessions-m9] and the Sessions row's
         syncChatPreview(chat)
+        if !chat.drainingAway { keepWarm(chat) }   // [warm-chats]
         if focusedChat === chat || focusedChat == nil {
             let seen = chat.seenThrough
             botStore?.setFocusedChat(profile: nil, sessionId: nil, seenThrough: seen)

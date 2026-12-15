@@ -29,3 +29,9 @@ OmniStaffAgentsTests
 VerificationCodeAutoFillTests
 OmniInstantOpenTests
 OmniReturnReadsTests
+OmniReconnectTests
+OmniStandbyDialTests
+OmniWarmChatsTests
+OmniTicketRaceTests
+OmniReturnBurstTests
+TicketDeadlineTests
