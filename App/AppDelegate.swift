@@ -144,6 +144,17 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             }
             return
         }
+        // [local-first] A message that didn't alert (kind "sync"): kept for its chat now (read whole when it didn't fit),
+        // then everything else new since the last time, before iOS suspends the app again.
+        if let remote = opened["dispatch"] as? [String: Any], remote["kind"] as? String == "sync" {
+            let done = UnsafeTransfer(completionHandler)
+            let info = UnsafeTransfer(opened)
+            Task { @MainActor in
+                await MessageSync.shared.received(info.value, why: "quiet push")
+                done.value(.newData)
+            }
+            return
+        }
         // Issue 784: a chat was read on another device (the add-on's silent kind "read"): its alerts leave this one.
         if let remote = opened["dispatch"] as? [String: Any], remote["kind"] as? String == "read",
            let session = remote["session"] as? String {

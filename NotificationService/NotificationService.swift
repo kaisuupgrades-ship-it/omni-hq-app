@@ -70,19 +70,32 @@ final class NotificationService: UNNotificationServiceExtension {
         once.setOpened(opened)
         // [reply-inbox] A finished reply's whole text is kept for its chat now, so opening the chat shows it with no
         // network whether or not this alert is ever tapped (Shared/PushReplyInbox.swift). Previews off: none to keep.
-        PushReplyInbox.shared.keep(opened.userInfo)
+        // [local-first] A reply too long for the alert is read whole with the pass the alert carries (Shared/
+        // PushFetch.swift), before the alert shows; no answer in time and the alert shows as it came.
+        let fetch = PushReplyInbox.shared.keep(opened.userInfo) ? nil : PushFetch.plan(opened.userInfo)
         #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-        if let dispatch = opened.userInfo["dispatch"] as? [String: Any], let target = LiveActivityPush.turnFinishedTarget(dispatch) {
+        let target = (opened.userInfo["dispatch"] as? [String: Any]).flatMap { LiveActivityPush.turnFinishedTarget($0) }
+        #endif
+        var waits = fetch != nil
+        #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+        waits = waits || target != nil
+        #endif
+        if waits {
             // Held until this finishes (or `serviceExtensionTimeWillExpire` cuts it short, showing the opened alert
-            // itself): the alert shows either way, just not before the Lock Screen had its chance to catch up. Only
-            // the one-shot `once` crosses into the Task, never `self`.
+            // itself): the alert shows either way, just not before the reply was kept and the Lock Screen had its
+            // chance to catch up. Only the one-shot `once` crosses into the Task, never `self`.
             Task {
-                await Self.endLiveActivity(profile: target.profile, session: target.session)
+                if let fetch {
+                    let outcome = await PushFetch.run(fetch, keys: PushSealKeys.all())
+                    PushAlertDiagnostics.record("fetch." + outcome.rawValue)
+                }
+                #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+                if let target { await Self.endLiveActivity(profile: target.profile, session: target.session) }
+                #endif
                 once.send(opened)
             }
             return
         }
-        #endif
         finish(opened)
     }
 
