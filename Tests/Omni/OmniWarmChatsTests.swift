@@ -1,5 +1,5 @@
 // [warm-chats] Back and straight in again: the same chat, no resume, no "Waking up…".
-// [ticket-hedge] A slow ticket is waited for and raced, not cancelled and asked again.
+// [ticket-hedge] A slow ticket is waited for, not cancelled and asked again (and, since step 4, not raced).
 // [return-burst] The list's reconnect read waits behind the chat on screen.
 
 import Foundation
@@ -73,22 +73,20 @@ import Testing
         var value: Int { n.withLock { $0 } }
     }
 
-    @Test func aSlowFirstRequestIsRacedNotCancelled() async throws {
+    /// [step4] A slow first request is waited for: no second request races it.
+    @Test func aSlowFirstRequestIsWaitedForNotRaced() async throws {
         let asked = Counter()
         let mints = TicketMints()
-        let began = ContinuousClock.now
-        let ticket = try await raceTicketMints(carried: [], hedgeAfter: .milliseconds(200), mints: mints, start: {
+        let ticket = try await ticketAfterCarried(carried: [], mints: mints, start: {
             let n = asked.next()
             return TicketMint {
-                try await Task.sleep(for: n == 1 ? .seconds(5) : .milliseconds(50))
+                try await Task.sleep(for: .milliseconds(300))
                 return "t-\(n)"
             }
         })
-        #expect(ticket == "t-2")
-        #expect(began.duration(to: .now) < .seconds(2))
-        #expect(asked.value == 2 && mints.started.count == 2)
-        #expect(mints.started[0].running, "the first is left for the caller to cancel or keep")
-        mints.started.forEach { $0.cancel() }
+        #expect(ticket == "t-1")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(asked.value == 1 && mints.started.count == 1, "one request only")
     }
 
     @Test func aRequestCarriedFromTheLastStepAnswersThisOne() async throws {
@@ -96,37 +94,48 @@ import Testing
             try await Task.sleep(for: .milliseconds(100))
             return "t-carried"
         }
+        let asked = Counter()
         let mints = TicketMints()
-        let ticket = try await raceTicketMints(carried: [carried], hedgeAfter: .seconds(5), mints: mints, start: {
-            TicketMint {
-                try await Task.sleep(for: .seconds(5))
-                return "t-new"
-            }
+        let ticket = try await ticketAfterCarried(carried: [carried], mints: mints, start: {
+            _ = asked.next()
+            return TicketMint { "t-new" }
         })
         #expect(ticket == "t-carried")
-        mints.started.forEach { $0.cancel() }
+        #expect(asked.value == 0 && mints.started.isEmpty, "no new request beside the one still out")
     }
 
-    @Test func aCarriedFailureOrStaleAnswerIsNoAnswer() async throws {
+    @Test func aCarriedRequestThatAlreadyAnsweredIsUsed() async throws {
+        let carried = TicketMint { "t-carried" }
+        _ = try await carried.value(fresh: .seconds(60))
+        let asked = Counter()
+        let mints = TicketMints()
+        let ticket = try await ticketAfterCarried(carried: [carried], mints: mints, start: {
+            _ = asked.next()
+            return TicketMint { "t-new" }
+        })
+        #expect(ticket == "t-carried" && asked.value == 0)
+    }
+
+    @Test func aNewRequestGoesOnlyAfterTheCarriedOnesFailed() async throws {
         let failed = TicketMint { throw GatewayFailure.unreachable }
         let stale = TicketMint { "t-stale" }
         _ = try? await stale.value(fresh: .seconds(60))
         try await Task.sleep(for: .milliseconds(150))
+        let asked = Counter()
         let mints = TicketMints()
-        let ticket = try await raceTicketMints(carried: [failed, stale], hedgeAfter: .seconds(5), fresh: .milliseconds(100),
-                                               mints: mints, start: {
-            TicketMint {
-                try await Task.sleep(for: .milliseconds(300))
-                return "t-new"
-            }
+        let ticket = try await ticketAfterCarried(carried: [failed, stale], fresh: .milliseconds(100),
+                                                  mints: mints, start: {
+            _ = asked.next()
+            return TicketMint { "t-new" }
         })
         #expect(ticket == "t-new")
+        #expect(asked.value == 1)
     }
 
     @Test func thisStepsOwnRefusalIsThrownAtOnce() async {
         let mints = TicketMints()
         await #expect(throws: GatewayFailure.self) {
-            _ = try await raceTicketMints(carried: [], hedgeAfter: .seconds(5), mints: mints, start: {
+            _ = try await ticketAfterCarried(carried: [], mints: mints, start: {
                 TicketMint { throw GatewayFailure.sessionEnded }
             })
         }

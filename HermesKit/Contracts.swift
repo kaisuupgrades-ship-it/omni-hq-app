@@ -273,6 +273,10 @@ nonisolated protocol GatewayClient: AnyObject, Sendable {
     func reconnectNow()
     /// Lift any read outage hold on foreground return.
     func wakeReads()
+    /// [tap-ready] Woken while away (a quiet push): renew the sign-in if the return would find it due and keep a fresh
+    /// standby ticket, so a tap on the next alert dials and reads at once. Returns when done (iOS may suspend the app
+    /// right after); at once when the app is in front or the client has nothing to prepare.
+    func prepareForReturn() async
     /// REST call with an explicit timeout (seconds).
     func rest(_ method: String, _ path: String, query: [URLQueryItem], body: Data?, timeout: TimeInterval) async throws -> Data
     /// Check gateway compatibility (Hermes version check; non-Hermes engines return `.compatible`).
@@ -295,6 +299,7 @@ extension GatewayClient {
     nonisolated var isShutDown: Bool { false }
     nonisolated func reconnectNow() {}
     nonisolated func wakeReads() {}
+    nonisolated func prepareForReturn() async {}
     nonisolated func rest(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data?,
                           timeout: TimeInterval) async throws -> Data {
         try await rest(method, path, query: query, body: body)
@@ -872,6 +877,9 @@ protocol AppServices: AnyObject {
 
 extension AppServices {
     var botsLoaded: Bool { true }
+    /// [step4] `chat(for:)` for a bot's own chat, told the stored id a tapped alert already carries, so the chat paints
+    /// its saved rows at once instead of waiting for the id to be looked up. Services that don't use it open as usual.
+    func chat(forBotChat bot: Bot, knownStoredId: String?) -> ChatSessionModel { chat(for: bot) }
     var sessionsOutsideKeptProjects: [SessionSummary] { sessions }
     func setBotsListShown(_ shown: Bool) {}
     func setSessionsListShown(_ shown: Bool) {}

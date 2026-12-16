@@ -1479,7 +1479,8 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
     /// to show, else as soon as its first rows land (at most 0.35 s), so the push never slides in blank.
     /// `latest` [omni-one-history]: a tap on the bot's row opens the conversation that moved last (Telegram included)
     /// when it is newer than the Bot Chat; ⌘N, Bot Info › Bot Chat and the launch hooks ask for the Bot Chat itself.
-    func open(_ id: String, latest: Bool = false) {
+    /// [step4] `knownStoredId`: the stored id a tapped alert carries for this bot's chat (nil for a tap on the list).
+    func open(_ id: String, latest: Bool = false, knownStoredId: String? = nil) {
         // [botslist] The pick may come while this list has never been on screen (a launch that lands on Sessions or in a
         // chat; Bot Info › Bot Chat from there): its own rows are then stale or empty, so the bot is looked up in the
         // roster itself, and a pick made before the first roster arrives waits for it (parity §3 L227).
@@ -1500,7 +1501,7 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
         Haptics.play(.soft)
         // [omni-one-history] The conversation that moved last, Telegram included; the Bot Chat when it is the newest.
         let newer = latest ? BotOpenRules.latestConversation(for: bot, in: services.sessions) : nil
-        let model = newer.map { services.chat(for: $0) } ?? services.chat(for: bot)
+        let model = newer.map { services.chat(for: $0) } ?? services.chat(forBotChat: bot, knownStoredId: knownStoredId)
         let chat = makeChat(model)
         chat.hidesBottomBarWhenPushed = true
         chat.navigationItem.largeTitleDisplayMode = .never

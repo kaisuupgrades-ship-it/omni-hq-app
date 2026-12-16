@@ -20,6 +20,9 @@ import UIKit
 @MainActor final class LaunchCoordinator {
     enum Stage: Equatable { case booting, waiting, preparing, offline, signIn, app }
 
+    /// [tap-ready] Set by the scene for a cold launch from a tapped alert: no list is caught up behind the cover.
+    static var launchedForAlert = false
+
     private let model: AppModel
     private weak var host: (any LaunchHost)?
     private(set) var stage: Stage = .booting
@@ -261,6 +264,15 @@ import UIKit
             _ = model.prepareLaunchChat(remembered)
             AppLog.note("launch", "preparing restored chat (\(remembered.origin.rawValue)) behind launch cover")
         } else {
+            // [tap-ready] A tapped alert launched the app: its chat opens over the list at once and paints from the
+            // phone (TranscriptCache and the alert's reply). Catching the list up behind the cover first only kept that
+            // chat away for up to 1.2-2.2 s (phone log, build 132: "preparing sessions list behind launch cover", then
+            // "app shown" ~2 s later); the list catches up behind the chat instead.
+            if Self.launchedForAlert {
+                Self.launchedForAlert = false
+                AppLog.note("launch", "tapped alert: shown at once, the list catches up behind its chat")
+                return handOver(account)
+            }
             let tag = PagesTabs.savedTabTag(for: account) ?? HQTab.bots.rawValue
             let listTab: HQTab? = tag == HQTab.bots.rawValue ? .bots : tag == HQTab.sessions.rawValue ? .sessions : nil
             guard let listTab else { return handOver(account) }

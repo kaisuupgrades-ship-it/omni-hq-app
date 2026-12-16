@@ -199,19 +199,35 @@ actor GatewayAuth {
 
     /// [renew-on-return] Back from more than a token's life away (an Omni token lasts 10 minutes): the renewal every
     /// request would wait for starts the moment the app is active, before the tunnel check, the ticket and the first
-    /// reads, which all join this one flight instead of each finding it due. Nothing when the token still has time.
+    /// reads, which all join this one flight instead of each finding it due. [tap-ready] A token with under two minutes
+    /// left is renewed now too, while the reads and the ticket still go out with it (only its last minute makes them
+    /// wait). Nothing when the token still has time.
     func renewOnReturn() {
-        guard kind == .nous, rejection == nil, !closed, refreshFlight == nil, let tokens = stored.nous,
-              !LoopbackSession.isLoopback(tokens), tokens.needsRenewal() else { return }
+        guard kind == .nous, rejection == nil, !closed, let tokens = stored.nous, !LoopbackSession.isLoopback(tokens) else { return }
+        // [tap-ready] What the return found, for the tap's timeline: a token with time left costs the tap nothing.
+        let left: Int = tokens.secondsLeft().map { Int($0.rounded()) } ?? -1
+        if refreshFlight != nil {
+            TapTimeline.shared.mark("token", detail: "renewal already running")
+            return
+        }
+        guard tokens.renewsOnReturn() else {
+            TapTimeline.shared.mark("token", detail: left >= 0 ? "valid, \(left) s left" : "valid")
+            return
+        }
         if let rest = refreshRest, rest.pair.samePair(tokens), ContinuousClock.now < rest.until { return }
         let began = ContinuousClock.now
+        let how = tokens.needsRenewal() ? "reads waited" : "beside the reads, \(left) s were left"
         let flight = startFlight(trigger: "return")
         Task {
             do {
                 try await flight.value
-                AppLog.note("auth", "renewed on return: \(ConnectSteps.ms(began.duration(to: .now))) ms")
+                let ms = ConnectSteps.ms(began.duration(to: .now))
+                AppLog.note("auth", "renewed on return: \(ms) ms")
+                TapTimeline.shared.mark("token", detail: "renewed in \(ms) ms (\(how))")
             } catch {
-                AppLog.note("auth", "renewal on return failed (\(GatewayFailure.from(error).code)): \(ConnectSteps.ms(began.duration(to: .now))) ms")
+                let code = GatewayFailure.from(error).code
+                AppLog.note("auth", "renewal on return failed (\(code)): \(ConnectSteps.ms(began.duration(to: .now))) ms")
+                TapTimeline.shared.mark("token", detail: "renewal failed (\(code))")
             }
         }
     }
@@ -425,6 +441,10 @@ actor GatewayAuth {
             do {
                 let how = try await refreshNous()
                 if persisted { AppLog.note("net", "auth refresh (\(what)): \(how) in \(ConnectSteps.ms(began.duration(to: .now))) ms") }
+                // [tap-ready] A launch's or a request's own renewal on an open's clock (the return's says more itself).
+                if persisted, trigger != "return", trigger != "away" {
+                    TapTimeline.shared.mark("token", detail: "renewed (\(trigger)) in \(ConnectSteps.ms(began.duration(to: .now))) ms")
+                }
             } catch {
                 if persisted { AppLog.note("net", "auth refresh (\(what)) failed (\(GatewayFailure.from(error).code)) in \(ConnectSteps.ms(began.duration(to: .now))) ms") }
                 throw error
@@ -707,7 +727,7 @@ actor GatewayAuth {
     func renewForAway() async -> Bool {
         guard rejection == nil, !closed, kind == .nous, !LoopbackSession.isLoopback(stored.nous) else { return false }
         await adoptLatestInProcess()
-        guard let tokens = stored.nous, tokens.renewsAlongside() || tokens.needsRenewal() else { return false }
+        guard let tokens = stored.nous, tokens.renewsForAway() else { return false }   // [tap-ready]
         let began = ContinuousClock.now
         do {
             try await refresh(sentAccess: tokens.accessToken, trigger: "away")

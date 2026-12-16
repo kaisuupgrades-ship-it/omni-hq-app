@@ -212,7 +212,7 @@ import Testing
     }
 
     @Test func ticketTimeoutLadder() {
-        #expect(ticketTimeout(afterTimeouts: 0) == .seconds(8))
+        #expect(ticketTimeout(afterTimeouts: 0) == .seconds(4))
         #expect(ticketTimeout(afterTimeouts: 1) == .seconds(15))
         #expect(ticketTimeout(afterTimeouts: 2) == .seconds(20))
         #expect(ticketTimeout(afterTimeouts: 9) == .seconds(20))

@@ -58,6 +58,8 @@ actor GatewayConnection {
         case setMacOccluded(Bool)
         /// [battery] Low Power Mode or thermal stress (iOS & Mac): stretches heartbeat and post-ready reconnect cadence.
         case setPowerSaving(Bool)
+        /// [tap-ready] Woken while away (a quiet push): renew and mint the standby now; `done` resumes when finished.
+        case prepareForReturn(CheckedContinuation<Void, Never>)
         case shutdown
     }
 
@@ -246,6 +248,14 @@ actor GatewayConnection {
             setMacOccluded(occluded)
         case .setPowerSaving(let saving):
             setPowerSaving(saving)
+        case .prepareForReturn(let done):
+            // [tap-ready] Not awaited here: the command queue never waits on a renewal or a mint.
+            guard backgrounded, !shutDown else { return done.resume() }
+            let epoch = backgroundEpoch
+            Task {
+                await self.prepareStandby(epoch: epoch, why: "woken")
+                done.resume()
+            }
         case .shutdown: shutdown()
         }
     }
@@ -619,7 +629,9 @@ actor GatewayConnection {
             let now = ContinuousClock.now
             if kept.usable(at: now) {
                 standbyDialEpoch = epoch
-                AppLog.note("socket", "ticket: standby, minted \(Int((kept.mintedAt.duration(to: now) / .seconds(1)).rounded())) s ago")
+                let age = Int((kept.mintedAt.duration(to: now) / .seconds(1)).rounded())
+                AppLog.note("socket", "ticket: standby, minted \(age) s ago")
+                TapTimeline.shared.mark("ticket", detail: "standby, minted \(age) s ago")   // [tap-ready]
                 return kept.ticket
             }
             AppLog.trace("socket", "ticket: standby expired, minting")
@@ -636,19 +648,20 @@ actor GatewayConnection {
             // timeout only counts idle time, and a Nous renewal before it added up to 15 s more. The 1 s of slack lets
             // URLSession's timeout normally answer first. A renewal still running past the deadline runs on and
             // persists its rotation (its own task); the next dial joins it or finds the new pair.
-            // [ticket-hedge] Each request may take the ladder's longest rung; with no answer at half this rung a second
-            // races it, and one left unanswered at the deadline keeps running for the next step to take (a slow gateway
-            // answers the first request: cancelling it and asking again only queued another behind it).
+            // [ticket-hedge] Each request may take the ladder's longest rung. [step4] No second request races a slow
+            // one; one left unanswered at the deadline keeps running, and the next step waits for it (a slow gateway
+            // answers the first request: asking again only queued another behind it). A new request goes only once
+            // that one has failed.
             let auth = self.auth
             let budget = ticketTimeout(afterTimeouts: 2)
             let carried = carriedMints.filter(\.running)
             carriedMints = []
-            if !carried.isEmpty { AppLog.trace("socket", "ticket: \(carried.count) earlier request(s) still out, raced") }
+            if !carried.isEmpty { AppLog.trace("socket", "ticket: waiting for \(carried.count) earlier request(s)") }
             let ticket: String
             do {
                 ticket = try await untilDeadline(deadline, late: { GatewayFailure.timeout }) {
-                    try await raceTicketMints(carried: carried, hedgeAfter: timeout / 2, mints: mints,
-                                              start: { TicketMint { try await auth.mintTicket(timeout: budget) } })
+                    try await ticketAfterCarried(carried: carried, mints: mints,
+                                                 start: { TicketMint { try await auth.mintTicket(timeout: budget) } })
                 }
             } catch {
                 let all = carried + mints.started
@@ -661,6 +674,7 @@ actor GatewayConnection {
             }
             (carried + mints.started).forEach { $0.cancel() }   // the losers (the winner has answered)
             ticketTimeouts = 0
+            TapTimeline.shared.mark("ticket", detail: "minted in \(Int((Date().timeIntervalSince(asked) * 1000).rounded())) ms")   // [tap-ready]
             StartupTimings.shared.record("socket.ticket", from: asked)
             Signposts.end(.socket, "Ticket", outcome: "ok")
             return ticket
@@ -1014,6 +1028,7 @@ actor GatewayConnection {
         out.failure.set(nil)
         setState(.ready)
         AppLog.note("socket", "gateway ready")
+        TapTimeline.shared.mark("socket")                 // [tap-ready]
         out.events.yield(GatewayEvent(type: "gateway.ready", sessionId: "", seq: nil, payload: payload))
         wakeAll()
     }
@@ -1385,7 +1400,7 @@ actor GatewayConnection {
     /// [standby-ticket] Inside the grace's background task, with the socket still open: renew the sign-in if it is past
     /// half its life and mint the ticket the return will dial with (StandbyTicket), unless the one kept still has
     /// minutes left. Takes the ticket lane, so it never races a dial's own mint.
-    private func prepareStandby(epoch: Int) async {
+    private func prepareStandby(epoch: Int, why: String = "away") async {
         guard !standbyMinting, stillAway(since: epoch), started, !shutDown, signedOut == nil, networkUp else { return }
         standbyMinting = true
         defer { standbyMinting = false }
@@ -1406,6 +1421,7 @@ actor GatewayConnection {
             what = "\(Int((minted.left(at: now) / .seconds(1)).rounded())) s of use"
         }
         if renewed { what += ", sign-in renewed" }
+        if why != "away" { what += " (\(why))" }
         AppLog.note("socket", "standby ticket: \(what), \(ConnectSteps.ms(began.duration(to: now))) ms")
     }
 

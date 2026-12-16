@@ -3881,7 +3881,9 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         // [connect-fast] The first 2 s of a reconnect read as connecting (a send waits for the socket).
         var link = session.connection
         if case .reconnecting = link, !reconnectShown { link = .connecting }
-        switch link {
+        // [step4] The real link, not the one held back for the "Reconnecting…" words: a send in the first 2 s of a
+        // reconnect queues too (design: the composer stays editable and Send queues while recovery runs).
+        switch session.connection {
         case .offline, .reconnecting:
             composer.allowsDeferredSend = (session as? LiveChatSession)?.canQueueWhileDisconnected == true
         case .connecting, .ready, .signedOut:

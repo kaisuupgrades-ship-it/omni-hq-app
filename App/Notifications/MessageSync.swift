@@ -88,6 +88,9 @@ nonisolated struct SyncPage: Equatable, Sendable {
     var onScreen: () -> String? = { nil }
     /// The Sessions list takes the chats' new times (AppModel wires it to SessionStore.applySynced).
     var applyChats: (([SyncedChat]) -> Void)?
+    /// [tap-ready] The signed-in client's `prepareForReturn` (AppModel wires it): the sign-in renewed if the return would
+    /// find it due, and a fresh standby ticket, while a quiet push has the app awake.
+    var prepareReturn: (@Sendable () async -> Void)?
 
     private let defaults: UserDefaults
     private var pass: Task<Void, Never>?
@@ -119,6 +122,7 @@ nonisolated struct SyncPage: Equatable, Sendable {
         epoch += 1
         pass?.cancel(); pass = nil; again = nil
         call = nil; owner = nil
+        prepareReturn = nil
         if let forget {
             defaults.removeObject(forKey: Self.cursorKey(forget))
             defaults.removeObject(forKey: Self.offeredKey(forget))
@@ -175,6 +179,7 @@ nonisolated struct SyncPage: Equatable, Sendable {
         AppLog.note("sync", "delta (\(why)): \(messages) message(s) in \(Set(chats.map(\.session)).count) chat(s), "
                     + "\(kept) drawn, \(pages) page(s)\(fresh ? ", fresh cursor" : "")\(more ? ", more" : ""), "
                     + "\(started.duration(to: .now).syncMs) ms")
+        TapTimeline.shared.mark("sync", detail: "\(messages) message(s), \(started.duration(to: .now).syncMs) ms")   // [tap-ready]
     }
 
     /// [local-first] A quiet message push (kind "sync") or a reply alert the app saw: its reply is kept for its chat
@@ -199,6 +204,16 @@ nonisolated struct SyncPage: Equatable, Sendable {
             AppLog.note("sync", "message push (\(why)): \(how)")
         }
         await runNow(why: why)
+    }
+
+    /// [tap-ready] A quiet push woke the app: make the next tap's return cheap (no renewal and no ticket request in front
+    /// of its dial and its first read), within `limit` of the ~30 s iOS gives a wake-up. What isn't done by then goes
+    /// on and lands if the app stays awake.
+    func prepareForTap(limit: Duration = .seconds(15)) async {
+        guard let prepare = prepareReturn else { return }
+        let started = ContinuousClock.now
+        let done = (try? await untilDeadline(ContinuousClock.now + limit, late: { GatewayFailure.timeout }) { await prepare() }) != nil
+        AppLog.note("sync", "ready for a tap: \(done ? "done" : "still running"), \(started.duration(to: .now).syncMs) ms")
     }
 }
 

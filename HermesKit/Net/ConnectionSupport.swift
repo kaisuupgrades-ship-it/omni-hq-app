@@ -65,9 +65,10 @@ nonisolated struct NetSettle: Sendable {
     }
 }
 
-/// The ws-ticket timeout after `count` timeouts in a row: 8 s, 15 s, then 20 s (spec 01 §9.2).
+/// The ws-ticket timeout after `count` timeouts in a row: 4 s, 15 s, then 20 s (spec 01 §9.2; [step4] the first wait
+/// was 8 s, so a ticket stuck on a stalled gateway held the socket back that long before the next dial).
 nonisolated func ticketTimeout(afterTimeouts count: Int) -> Duration {
-    [Duration.seconds(8), .seconds(15), .seconds(20)][min(max(count, 0), 2)]
+    [Duration.seconds(4), .seconds(15), .seconds(20)][min(max(count, 0), 2)]
 }
 
 /// [connect-fast] Tailscale reads as off for a moment when the app returns (the tunnel's interface comes back a beat
@@ -529,33 +530,32 @@ nonisolated final class TicketMints: Sendable {
     var started: [TicketMint] { all.withLock { $0 } }
 }
 
-/// [ticket-hedge] The first ticket among: requests a previous step left running (`carried`; their failures are no
-/// answer), this step's request, and a second one raced beside it once `hedgeAfter` has passed with no answer. The
-/// first answer wins; a failure of this step's own requests is thrown as before (a refusal, a missing route, a 429).
-/// Nothing is cancelled here: the caller keeps or cancels what `mints` started.
-nonisolated func raceTicketMints(carried: [TicketMint], hedgeAfter: Duration, fresh: Duration = .seconds(20),
-                                 mints: TicketMints, start: @escaping @Sendable () -> TicketMint) async throws -> String {
-    let gate = SettleOnce<String>()
-    return try await withTaskCancellationHandler {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
-            gate.arm(continuation)
-            for mint in carried {
-                gate.track(Task { if let ticket = try? await mint.value(fresh: fresh) { gate.settle(.success(ticket)) } })
+/// [ticket-hedge] [step4] This step's ticket: a request a previous step left running (`carried`) is waited for, and
+/// only if every carried request fails (or answers too late to use) is a new one asked. No second request races a
+/// slow one: the gateway answers the first, and a second only queued behind it. A failure of this step's own request
+/// is thrown as before (a refusal, a missing route, a 429). Nothing is cancelled here: the caller keeps or cancels
+/// what `mints` started.
+nonisolated func ticketAfterCarried(carried: [TicketMint], fresh: Duration = .seconds(20),
+                                   mints: TicketMints, start: @escaping @Sendable () -> TicketMint) async throws -> String {
+    let waiting = carried
+    if !waiting.isEmpty {
+        let carriedTicket: String? = await withTaskGroup(of: String?.self) { group in
+            for mint in waiting {
+                group.addTask { try? await mint.value(fresh: fresh) }
             }
-            let first = start()
-            mints.add(first)
-            gate.track(Task {
-                do { gate.settle(.success(try await first.value(fresh: fresh))) } catch { gate.settle(.failure(error)) }
-            })
-            gate.track(Task {
-                do { try await Task.sleep(for: hedgeAfter) } catch { return }
-                let second = start()
-                mints.add(second)
-                AppLog.trace("socket", "ticket: no answer in \(ConnectSteps.ms(hedgeAfter)) ms, a second request races the first")
-                do { gate.settle(.success(try await second.value(fresh: fresh))) } catch { gate.settle(.failure(error)) }
-            })
+            for await ticket in group {
+                if let ticket {
+                    group.cancelAll()
+                    return ticket
+                }
+            }
+            return nil
         }
-    } onCancel: {
-        gate.settle(.failure(CancellationError()))
+        if let carriedTicket { return carriedTicket }
+        try Task.checkCancellation()
+        AppLog.trace("socket", "ticket: the earlier request(s) failed, asking again")
     }
+    let mint = start()
+    mints.add(mint)
+    return try await mint.value(fresh: fresh)
 }

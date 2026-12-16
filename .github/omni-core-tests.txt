@@ -25,6 +25,7 @@ ReplySwipeTests
 ReplyQuoteTests
 OmniAppFixesTests
 OmniSessionsTests
+OmniStep4SessionsTests
 OmniStaffAgentsTests
 VerificationCodeAutoFillTests
 OmniInstantOpenTests
@@ -39,3 +40,5 @@ OmniOneViewTests
 OmniBlockCopyTests
 OmniLocalFirstTests
 OmniNewestStaysTests
+OmniTapReadyTests
+OmniTapReadyStandbyTests
