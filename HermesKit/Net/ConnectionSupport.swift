@@ -65,9 +65,10 @@ nonisolated struct NetSettle: Sendable {
     }
 }
 
-/// The ws-ticket timeout after `count` timeouts in a row: 8 s, 15 s, then 20 s (spec 01 §9.2).
+/// The ws-ticket timeout after `count` timeouts in a row: 4 s, 15 s, then 20 s (spec 01 §9.2; [step4] the first wait
+/// was 8 s, so a ticket stuck on a stalled gateway held the socket back that long before the next dial).
 nonisolated func ticketTimeout(afterTimeouts count: Int) -> Duration {
-    [Duration.seconds(8), .seconds(15), .seconds(20)][min(max(count, 0), 2)]
+    [Duration.seconds(4), .seconds(15), .seconds(20)][min(max(count, 0), 2)]
 }
 
 /// [connect-fast] Tailscale reads as off for a moment when the app returns (the tunnel's interface comes back a beat
