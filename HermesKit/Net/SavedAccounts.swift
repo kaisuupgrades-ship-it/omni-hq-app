@@ -135,6 +135,40 @@ nonisolated struct NousTokens: Codable, Sendable, Hashable {
         return now >= obtainedAt + lifetime / 2
     }
 
+    /// [tap-ready] Seconds the access token still lives at `now`; nil when it says no expiry.
+    func secondsLeft(now: Double = Date().timeIntervalSince1970) -> Double? {
+        guard expiresAt.isFinite, expiresAt > 0 else { return nil }
+        return expiresAt - now
+    }
+
+    /// [tap-ready] Less than this left as the app goes away: renewed on the way out (inside the background task), so the
+    /// token and the standby ticket it caps both cover a trip away of ~9.5 minutes. Before, only a token past half its
+    /// life was renewed: one 2-4 minutes old expired 6-8 minutes into the trip, and the return (often a tapped alert)
+    /// waited 1.2-2.2 s for a renewal and a fresh ticket in front of its dial and its first read (phone log study,
+    /// builds 131/132: "standby expired, minting", then "auth refresh (return)").
+    static let awayRenewBelow: Double = 480
+
+    /// [tap-ready] Renewed on the way out: anything `needsRenewal`/`renewsAlongside` renews, or less than `awayRenewBelow`
+    /// left of a token that lives longer than that (a short-lived token would otherwise be renewed on every trip).
+    func renewsForAway(now: Double = Date().timeIntervalSince1970) -> Bool {
+        guard canRenew else { return false }
+        if needsRenewal(now: now) || renewsAlongside(now: now) { return true }
+        guard let left = secondsLeft(now: now), let lifetime, lifetime.isFinite, lifetime > Self.awayRenewBelow + 60 else { return false }
+        return left < Self.awayRenewBelow
+    }
+
+    /// [tap-ready] Back in front with less than this left: the renewal starts now, in the background of the return, while
+    /// the reads and the ticket still go out with the current token (its last minute, `needsRenewal`, still waits).
+    static let returnRenewBelow: Double = 120
+
+    /// [tap-ready] The renewal a return starts at once (alongside the dial and the first reads).
+    func renewsOnReturn(now: Double = Date().timeIntervalSince1970) -> Bool {
+        guard canRenew else { return false }
+        if needsRenewal(now: now) { return true }
+        guard let left = secondsLeft(now: now), let lifetime, lifetime.isFinite, lifetime > Self.returnRenewBelow * 2 else { return false }
+        return left < Self.returnRenewBelow
+    }
+
     /// Whether this pair has sat long enough without a rotation to warrant a proactive keep-alive before Portal's
     /// 24 h rotating refresh token expires (e.g. a parked gateway with no cached chats, or a background refresh wake-up).
     func needsKeepAlive(after interval: TimeInterval = 4 * 3600, now: Double = Date().timeIntervalSince1970) -> Bool {

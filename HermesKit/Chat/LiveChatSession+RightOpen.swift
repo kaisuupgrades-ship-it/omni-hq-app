@@ -174,6 +174,7 @@ extension LiveChatSession {
         noteStoredRows(page.rows)
         let ids = page.rows.compactMap(HistoryPage.rowId)
         AppLog.trace("history", "first page \(logIds): \(page.rows.count) rows (\(ids.first.map(String.init) ?? "-")…\(ids.last.map(String.init) ?? "-")) hold nothing new and no turn start; the saved copy stays (\(messages.count) shown)")
+        noteTapStep("rows", "first page: nothing new")  // [tap-ready]
         if let id = page.sessionId, !id.isEmpty { pageSessionId = id }
         nextOffset = page.nextOffset
         hasOlder = true

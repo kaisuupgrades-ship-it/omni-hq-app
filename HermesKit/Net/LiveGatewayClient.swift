@@ -212,6 +212,16 @@ nonisolated final class LiveGatewayClient: GatewayClient, GatewayTransfers, Gate
         commands.yield(.becameActive)
     }
 
+    /// [tap-ready] See `GatewayClient.prepareForReturn`: the connection renews and mints in its own order (the ticket
+    /// lane), and answers once done.
+    func prepareForReturn() async {
+        guard !closed.value else { return }
+        let commands = self.commands
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            if case .terminated = commands.yield(.prepareForReturn(done)) { done.resume() }
+        }
+    }
+
     /// [battery] Mac Catalyst occlusion / hide / sleep state: relaxes socket heartbeat & offline reconnect cadence.
     func setMacOccluded(_ occluded: Bool) {
         guard !closed.value else { return }

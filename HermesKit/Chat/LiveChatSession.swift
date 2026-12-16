@@ -702,6 +702,7 @@ final class LiveChatSession: ChatSessionModel {
               let entry = cache.loadEntry(account: account.id, profile: profile, storedId: stored) else { return }
         let behind = lastActive.map { entry.savedAt.addingTimeInterval(1) < $0 } ?? false
         AppLog.trace("chat", "cache paint for \(AppLog.tag(stored)): \(entry.messages.count) cached rows\(behind ? ", saved before the chat's last activity" : "")")
+        TapTimeline.shared.mark("painted", chat: stored, detail: "cache paint, \(entry.messages.count) rows")   // [tap-ready]
         applyCachedPaint(entry)
     }
 
@@ -734,6 +735,7 @@ final class LiveChatSession: ChatSessionModel {
         let failedOpen = started && openFinished && messages.isEmpty && (openError != nil || chatGone)
         if observing && !failedOpen { return }
         AppLog.trace("chat", "screen on \(logIds) profile \(profile): started=\(started) settled=\(openSettled) failedOpen=\(failedOpen) away=\(drainingAway) rows=\(messages.count) busy=\(turn.busy)")
+        if !messages.isEmpty { noteTapStep("painted", "on screen with \(messages.count) rows") }   // [tap-ready]
         var wasAway = false
         if !observing {
             observing = true
@@ -787,6 +789,7 @@ final class LiveChatSession: ChatSessionModel {
                     await catchUp?.value
                     guard let self, self.observing else { return }
                     AppLog.trace("chat", "reopen \(self.logIds): back \(wasAway ? "from its off-screen drain" : "warm"), open settled again")
+                    self.noteTapStep("settled", "warm chat caught up")   // [tap-ready]
                     self.onOpenSettled?(true)
                 }
             }
@@ -1041,6 +1044,7 @@ final class LiveChatSession: ChatSessionModel {
         scheduleFlush()
         saveCache()
         AppLog.trace("chat", "open settled \(logIds): \(messages.count) rows, hasOlder=\(hasOlder), busy=\(turn.busy), parked frames released, queued=\(queuedMessages.count), \(AppLog.ms(since: openStart)) ms")
+        noteTapStep("settled", "open")                  // [tap-ready]
         if !restFailed { readOlderAfterOpen() }
         if !turn.busy { scheduleQueueDrain(after: .zero) }
         changes.markState()          // the open finished: the screen's skeleton (or its error) follows `openPhase`

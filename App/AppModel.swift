@@ -1017,6 +1017,7 @@ final class AppModel: AppServices {
     /// [connect-fast] Coming forward from the background: the socket dials back now (the return's other refreshes
     /// wait for `appDidBecomeActive`). The offline notice drops "paused" first, as `offlineHub.becameActive` does.
     func appWillEnterForeground() {
+        TapTimeline.shared.began("return")                // [tap-ready] a tapped alert's warm open is timed from here
         offlineHub.willEnterForeground()
         // [delivered-peeks] The replies waiting in Notification Center show in their chats before the gateway is asked.
         NotificationHub.shared.harvestDeliveredPeeks(why: "return")
