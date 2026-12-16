@@ -10,7 +10,7 @@ extension LiveChatSession {
         // [delivered-peeks] Rows read from the gateway after the alert came are the truth: they hold its reply, or the
         // chat moved on since.
         if let synced = lastSyncAt, synced >= peek.at { return nil }
-        guard let row = PushReplyPeek.placeholder(peek, over: shown, meta: meta) else { return nil }
+        guard let row = PushReplyPeek.placeholder(peek, over: shown, meta: meta, aliased: Set(aliases.values)) else { return nil }
         AppLog.trace("chat", "push peek for \(AppLog.tag(stored)): the alert's reply (\(peek.text.count) chars, row \(peek.row.map(String.init) ?? "-")) drawn until the chat's rows are read")
         return row
     }
@@ -38,12 +38,17 @@ extension LiveChatSession {
         return messages.filter { PushReplyPeek.isPeek($0.id) && !aliased.contains($0.id) }.map(\.id)
     }
 
-    /// The gateway's rows are on screen and hold nothing for the peek: it goes.
-    func dropPushPeeks(_ why: String) {
-        let ids = unmatchedPushPeeks
+    /// The gateway's rows are on screen and hold nothing for the peek: it goes. `reach` ([newest-stays]): how far the
+    /// rows read reach; a peek they don't reach (its row is newer than any of them) stays until rows that do.
+    func dropPushPeeks(_ why: String, reach: TranscriptMerge.Reach? = nil) {
+        let unmatched = unmatchedPushPeeks
+        let ids = reach.map { r in unmatched.filter { id in indexById[id].map { r.reaches(messages[$0]) } ?? true } } ?? unmatched
+        if ids.count < unmatched.count {
+            AppLog.trace("chat", "push peek \(logIds): \(unmatched.count - ids.count) kept, the rows read (through row \(reach?.row.map(String.init) ?? "-")) don't reach it")
+        }
         guard !ids.isEmpty else { return }
         for id in ids { removeMessage(id) }
-        if let stored = storedSessionId { PushReplyPeek.shared.clear(session: stored) }
+        if ids.count == unmatched.count, let stored = storedSessionId { PushReplyPeek.shared.clear(session: stored) }
         AppLog.trace("chat", "push peek \(logIds): \(ids.count) dropped, \(why)")
         changes.markState()
         scheduleFlush()

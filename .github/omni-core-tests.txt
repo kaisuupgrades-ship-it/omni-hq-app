@@ -38,3 +38,4 @@ TicketDeadlineTests
 OmniOneViewTests
 OmniBlockCopyTests
 OmniLocalFirstTests
+OmniNewestStaysTests

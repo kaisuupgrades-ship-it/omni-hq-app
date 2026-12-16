@@ -134,11 +134,36 @@ nonisolated enum TranscriptMerge {
         return first <= row && row <= last
     }
 
+    /// How far a page reaches: its newest backend row and its newest row's time.
+    nonisolated struct Reach: Equatable, Sendable {
+        var row: Int?
+        var at: Date?
+
+        /// What `messages` (a folded page) reach.
+        static func of(_ messages: [ChatMessage], meta: [String: MessageMeta]) -> Reach {
+            let row = messages.compactMap { m in [m.rowId, meta[m.id]?.firstRowId, meta[m.id]?.lastRowId].compactMap { $0 }.max() }.max()
+            let at = messages.compactMap { $0.timestamp }.filter { $0.timeIntervalSince1970 > 0 }.max()
+            return Reach(row: row, at: at)
+        }
+
+        /// [newest-stays] The page reaches an alert's reply drawn as `peek` (so it can say the reply isn't there): its row
+        /// is one the page covers, or, with no row named, the page holds a row written since the alert. A page read
+        /// before the reply was stored, or one that stops short of it, can't take it away.
+        func reaches(_ peek: ChatMessage) -> Bool {
+            if let r = peek.rowId { return row.map { $0 >= r } ?? false }
+            guard let at, let peekAt = peek.timestamp else { return true }   // nothing to judge by: the page decides, as before
+            return at >= peekAt
+        }
+    }
+
     /// Puts a freshly read newest page (canonical ids) onto what is shown (displayed ids), keeping the ids of rows
     /// already on screen — including live rows (`local-…`) that the page now holds as stored rows — so nothing the
     /// reader sees changes identity. Unstored local rows travel with the next row they were shown before.
+    /// `reach` ([newest-stays]): how far the page reaches as read (before a running turn's cut); default: `fresh`'s own.
     static func graft(fresh: [ChatMessage], freshMeta: [String: MessageMeta], onto previous: [ChatMessage],
-                      previousMeta: [String: MessageMeta], aliases: [String: String], replaceAll: Bool) -> Graft {
+                      previousMeta: [String: MessageMeta], aliases: [String: String], replaceAll: Bool,
+                      reach: Reach? = nil) -> Graft {
+        let reach = reach ?? Reach.of(fresh, meta: freshMeta)
         var aliases = aliases
         var canonicalOfDisplayed: [String: String] = [:]
         for (c, d) in aliases { canonicalOfDisplayed[d] = c }
@@ -151,13 +176,18 @@ nonisolated enum TranscriptMerge {
         /// A shown message's backend row: its own, else the lowest row it folds (a tool-only message has no row of its
         /// own; treating it as "newer than everything" made a refresh drop the whole history, verification round 2).
         func row(_ m: ChatMessage) -> Int? { m.rowId ?? previousMeta[m.id]?.firstRowId }
+        /// [newest-stays] A shown message that is a stored row: its own id, or a live/peek row already matched to its
+        /// stored copy (an alias). Build 131: an alert's reply matched to its row kept its `local-push-` id, so the next
+        /// page that didn't hold that row (the reply to the following prompt) counted it as unstored and dropped it; it
+        /// came back only when a later read or reopen held its row again.
+        func storedShown(_ m: ChatMessage) -> Bool { !m.isLocal || canonicalOfDisplayed[m.id] != nil }
         let logging = AppLog.detailed
         var notes: [String] = []
         if logging && replaceAll { notes.append("replace all") }
         if !replaceAll, let anchor = fresh.first(where: { $0.rowId != nil }), let anchorRow = anchor.rowId {
-            let storedPrevious = previous.filter { !$0.isLocal }
+            let storedPrevious = previous.filter(storedShown)
             if let p = previous.firstIndex(where: { canonical($0.id) == anchor.id }) {
-                prefix = previous[..<p].filter { !$0.isLocal && !freshIds.contains(canonical($0.id)) }
+                prefix = previous[..<p].filter { storedShown($0) && !freshIds.contains(canonical($0.id)) }
                 keptOlder = true
                 if logging { notes.append("page meets screen at row \(anchorRow) (shown index \(p)), keeps \(prefix.count) older") }
             } else if storedPrevious.contains(where: { freshIds.contains(canonical($0.id)) }) {
@@ -222,12 +252,17 @@ nonisolated enum TranscriptMerge {
                     let target = freshOfLocal[u.id] ?? canonical(u.id)
                     return fresh.firstIndex { $0.id == target }
                 }
-                if found == nil, let u = userFresh {
+                // [newest-stays] An alert's reply that names its row is that row and no other: claiming the turn's
+                // reply by place took an older reply's words (the newest bubble went) when the page didn't hold it yet.
+                // One with no row claims only a reply with its words.
+                let peekRow = PushReplyPeek.isPeek(local.id)
+                if found == nil, let u = userFresh, !(peekRow && local.rowId != nil) {
                     var j = u + 1
                     while j < fresh.count, fresh[j].role != .user {
                         // The turn's stored reply. A REST read that raced the live turn may already show it under its own
                         // id: the live bubble still claims it and the stored copy is dropped, so the reply shows once.
-                        if fresh[j].role == .assistant, !matchedFresh.contains(fresh[j].id), unowned(fresh[j].id) {
+                        if fresh[j].role == .assistant, !matchedFresh.contains(fresh[j].id), unowned(fresh[j].id),
+                           !peekRow || PushReplyPeek.sameWords(local.plainText, fresh[j].plainText) {
                             found = j; break
                         }
                         j += 1
@@ -297,12 +332,27 @@ nonisolated enum TranscriptMerge {
             if let mm = freshMeta[f.id] { meta[displayed] = mm }
         }
         let placed = Set(body.map(\.id))
+        var peeksKept: [String] = []
+        var peeksDropped: [String] = []
         let unmatched = previous.enumerated().filter { _, m in
-            m.isLocal && !placed.contains(m.id) && freshOfLocal[m.id] == nil && !freshIds.contains(canonical(m.id)) && !copies.contains(m.id)
-                && !PushReplyPeek.isPeek(m.id)   // [push-peek] a tapped alert's reply the page doesn't hold: the page is the truth
+            guard m.isLocal && !placed.contains(m.id) && freshOfLocal[m.id] == nil && !freshIds.contains(canonical(m.id)) && !copies.contains(m.id)
+            else { return false }
+            guard PushReplyPeek.isPeek(m.id) else { return true }
+            // [push-peek] A tapped alert's reply the page doesn't hold goes when the page reaches it (the page is the
+            // truth); [newest-stays] one the page doesn't reach (read before the reply was stored, or stopping short of
+            // its row) stays until a page that does.
+            if reach.reaches(m) { peeksDropped.append(m.id); return false }
+            peeksKept.append(m.id)
+            return true
         }
         if logging && !unmatched.isEmpty {
             notes.append("\(unmatched.count) unstored local row(s) kept in place: \(unmatched.map { AppLog.tag($0.element.id) }.joined(separator: " "))")
+        }
+        if logging && !peeksKept.isEmpty {
+            notes.append("alert reply \(peeksKept.map { AppLog.tag($0) }.joined(separator: " ")) kept: the page (through row \(reach.row.map(String.init) ?? "-")) doesn't reach it")
+        }
+        if logging && !peeksDropped.isEmpty {
+            notes.append("alert reply \(peeksDropped.map { AppLog.tag($0) }.joined(separator: " ")) dropped: the page reaches it and doesn't hold it")
         }
         for (i, local) in unmatched {
             // Next row after it (in what was shown) that is still in the result.
