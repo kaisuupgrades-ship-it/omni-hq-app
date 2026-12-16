@@ -25,6 +25,7 @@ ReplySwipeTests
 ReplyQuoteTests
 OmniAppFixesTests
 OmniSessionsTests
+OmniStep4SessionsTests
 OmniStaffAgentsTests
 VerificationCodeAutoFillTests
 OmniInstantOpenTests

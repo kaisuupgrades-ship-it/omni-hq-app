@@ -572,6 +572,13 @@ final class SessionStore {
     @ObservationIgnored private var chatFocused = false
     /// [return-burst] The reconnect's list read, waiting behind the chat on screen.
     @ObservationIgnored private var deferredReconnectRead: Task<Void, Never>?
+    /// [step4] A sidebar read that failed while saved rows are on screen: the rows stay, and the read is asked again
+    /// quietly in the background after `quietRetryDelay`.
+    @ObservationIgnored private var quietRetryTask: Task<Void, Never>?
+    @ObservationIgnored var quietRetryDelay: Duration = .seconds(4)
+    /// [step4] The sidebar read's own time limit (it was the 30 s default): a slow gateway gives the saved rows back
+    /// sooner, and the quiet retry asks again.
+    static let sidebarTimeout: TimeInterval = 8
     /// [perf] When the device cache was last written: an unchanged answer rewrites it at most every 10 minutes.
     @ObservationIgnored private var lastCacheWriteAt: ContinuousClock.Instant?
     /// [perf] A pull always ends with a notify (it ends the spinner), even when the answer matches the last one; a
@@ -687,6 +694,7 @@ final class SessionStore {
         eventsTask = nil; readInFlight = nil; pollTask = nil; archivedRefresh = nil; latestFlushTask = nil
         shortcutRead?.cancel(); shortcutRead = nil
         deferredReconnectRead?.cancel(); deferredReconnectRead = nil   // [return-burst]
+        quietRetryTask?.cancel(); quietRetryTask = nil                 // [step4]
         shortcutCheckedAt.removeAll(); offPageShortcuts.removeAll()
         readInFlightProbes = false
         readToken &+= 1
@@ -1555,7 +1563,8 @@ final class SessionStore {
         await ChatFirst.shared.wait()                    // [chat-first] a chat opening reads first
         if !sidebarRouteMissing {
             do {
-                let data = try await client.rest("GET", Self.sidebarPath, query: query(limits: limits), body: nil)
+                let data = try await client.rest("GET", Self.sidebarPath, query: query(limits: limits), body: nil,
+                                                timeout: Self.sidebarTimeout)
                 return (try await SidebarPayload.decode(data: data), data.count)
             } catch let error as HTTPError where error.status == 404 {
                 sidebarRouteMissing = true
@@ -1571,9 +1580,9 @@ final class SessionStore {
         let recentsQuery = slice(limits.0, URLQueryItem(name: "exclude_sources", value: Self.recentsExclude))
         let cronQuery = slice(limits.1, URLQueryItem(name: "source", value: "cron"))
         let messagingQuery = slice(limits.2, URLQueryItem(name: "exclude_sources", value: Self.messagingExclude))
-        async let recents = client.rest("GET", path, query: recentsQuery, body: nil)
-        async let cron = client.rest("GET", path, query: cronQuery, body: nil)
-        async let messaging = client.rest("GET", path, query: messagingQuery, body: nil)
+        async let recents = client.rest("GET", path, query: recentsQuery, body: nil, timeout: Self.sidebarTimeout)
+        async let cron = client.rest("GET", path, query: cronQuery, body: nil, timeout: Self.sidebarTimeout)
+        async let messaging = client.rest("GET", path, query: messagingQuery, body: nil, timeout: Self.sidebarTimeout)
         let (r, c, m) = try await (recents, cron, messaging)
         return (try await SidebarPayload.decodeLegacy(recents: r, cron: c, messaging: m), r.count + c.count + m.count)
     }
@@ -1668,7 +1677,8 @@ final class SessionStore {
             } catch {
                 noteOutcome("failed")
                 guard readToken == token else { return }
-                return setLoadState(.failed(message: SessionsLoadWords.reason(for: error), busy: RosterRules.isGatewayBusy(error)))
+                sidebarReadFailed(error)
+                return
             }
         }
         early?.task.cancel()
@@ -1695,7 +1705,29 @@ final class SessionStore {
         } catch {
             noteOutcome("failed")
             guard readToken == token else { return }
-            setLoadState(.failed(message: SessionsLoadWords.reason(for: error), busy: RosterRules.isGatewayBusy(error)))
+            sidebarReadFailed(error)
+        }
+    }
+
+    /// [step4] A failed sidebar read. With saved rows on hand the list keeps them (never an error card in their place)
+    /// and asks again quietly; with nothing on hand the list says so, with Try Again, as before.
+    private func sidebarReadFailed(_ error: any Error) {
+        guard holdsRows else {
+            return setLoadState(.failed(message: SessionsLoadWords.reason(for: error), busy: RosterRules.isGatewayBusy(error)))
+        }
+        AppLog.trace("sessions", "read failed with saved rows on screen: rows kept, asking again quietly")
+        scheduleQuietRetry()
+    }
+
+    private func scheduleQuietRetry() {
+        guard quietRetryTask == nil, started, !stopped else { return }
+        let delay = quietRetryDelay
+        quietRetryTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard let self, !Task.isCancelled, !self.stopped, self.started else { return }
+            self.quietRetryTask = nil
+            guard self.appActive else { return }
+            self.readTask(probeFirst: false)
         }
     }
 
@@ -1784,6 +1816,7 @@ final class SessionStore {
                      "cron \(diff(prior.cron, cron)), messaging \(diff(prior.messaging, messaging))")
         if rowsMoved || lastCacheWriteAt.map({ ContinuousClock.now - $0 > .seconds(600) }) ?? true { writeCache() }
         if device != prior.device { persistState() }
+        quietRetryTask?.cancel(); quietRetryTask = nil   // [step4] the list answered
         if payload.recents.failed {
             loadState = .failed(message: SessionsLoadWords.defaultReason, busy: false)
             AppLog.note("sessions", "recents scan failed: shown as a failed list")
