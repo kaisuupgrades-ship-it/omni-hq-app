@@ -648,19 +648,20 @@ actor GatewayConnection {
             // timeout only counts idle time, and a Nous renewal before it added up to 15 s more. The 1 s of slack lets
             // URLSession's timeout normally answer first. A renewal still running past the deadline runs on and
             // persists its rotation (its own task); the next dial joins it or finds the new pair.
-            // [ticket-hedge] Each request may take the ladder's longest rung; with no answer at half this rung a second
-            // races it, and one left unanswered at the deadline keeps running for the next step to take (a slow gateway
-            // answers the first request: cancelling it and asking again only queued another behind it).
+            // [ticket-hedge] Each request may take the ladder's longest rung. [step4] No second request races a slow
+            // one; one left unanswered at the deadline keeps running, and the next step waits for it (a slow gateway
+            // answers the first request: asking again only queued another behind it). A new request goes only once
+            // that one has failed.
             let auth = self.auth
             let budget = ticketTimeout(afterTimeouts: 2)
             let carried = carriedMints.filter(\.running)
             carriedMints = []
-            if !carried.isEmpty { AppLog.trace("socket", "ticket: \(carried.count) earlier request(s) still out, raced") }
+            if !carried.isEmpty { AppLog.trace("socket", "ticket: waiting for \(carried.count) earlier request(s)") }
             let ticket: String
             do {
                 ticket = try await untilDeadline(deadline, late: { GatewayFailure.timeout }) {
-                    try await raceTicketMints(carried: carried, hedgeAfter: timeout / 2, mints: mints,
-                                              start: { TicketMint { try await auth.mintTicket(timeout: budget) } })
+                    try await ticketAfterCarried(carried: carried, mints: mints,
+                                                 start: { TicketMint { try await auth.mintTicket(timeout: budget) } })
                 }
             } catch {
                 let all = carried + mints.started
