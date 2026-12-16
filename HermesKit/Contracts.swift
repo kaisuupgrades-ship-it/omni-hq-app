@@ -877,6 +877,9 @@ protocol AppServices: AnyObject {
 
 extension AppServices {
     var botsLoaded: Bool { true }
+    /// [step4] `chat(for:)` for a bot's own chat, told the stored id a tapped alert already carries, so the chat paints
+    /// its saved rows at once instead of waiting for the id to be looked up. Services that don't use it open as usual.
+    func chat(forBotChat bot: Bot, knownStoredId: String?) -> ChatSessionModel { chat(for: bot) }
     var sessionsOutsideKeptProjects: [SessionSummary] { sessions }
     func setBotsListShown(_ shown: Bool) {}
     func setSessionsListShown(_ shown: Bool) {}

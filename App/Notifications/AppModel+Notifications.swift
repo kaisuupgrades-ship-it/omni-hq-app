@@ -543,7 +543,7 @@ extension AppModel {
         if let bot {
             root.select(.bots)
             root.botsViewController.navigationController?.popToRootViewController(animated: false)
-            root.botsViewController.open(bot.id)
+            root.botsViewController.open(bot.id, knownStoredId: stored)   // [step4] paints its saved rows by the alert's id
             return
         }
         guard let profile = session?.profile ?? profile ?? task?.chat?.profile else { return }

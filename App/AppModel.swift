@@ -288,7 +288,15 @@ final class AppModel: AppServices {
         Task { await sessionStore.refresh() }
     }
 
-    func chat(for bot: Bot) -> ChatSessionModel {
+    /// [step4] A tapped alert names the bot's chat by its stored id; when the roster doesn't know it yet, the chat
+    /// opens with that id, so its saved rows paint at once (no skeleton while the id is looked up).
+    func chat(forBotChat bot: Bot, knownStoredId: String?) -> ChatSessionModel {
+        chat(for: bot, knownStoredId: knownStoredId)
+    }
+
+    func chat(for bot: Bot) -> ChatSessionModel { chat(for: bot, knownStoredId: nil) }
+
+    private func chat(for bot: Bot, knownStoredId: String?) -> ChatSessionModel {
         guard let client, let account, let botStore else { return UnavailableChat(title: bot.name, profile: bot.id, head: bot.head) }
         // Verify round 3: the bot's chat still sending its queue off screen opens as itself (its queue, its reply).
         if let away = awayChats.first(where: { $0.menus.isBotChat && $0.profile == bot.id
@@ -301,7 +309,9 @@ final class AppModel: AppServices {
         }
         chatOpening(true)
         botStore.noteBotOpening(bot.id, true)      // [botslist] its row says "Waking up…" once this has taken a second
-        let chat = LiveChatSession(client: client, account: account, profile: bot.id, storedSessionId: bot.canonicalSessionId,
+        let known = knownStoredId.flatMap { $0.isEmpty ? nil : $0 }
+        let chat = LiveChatSession(client: client, account: account, profile: bot.id,
+                                   storedSessionId: bot.canonicalSessionId ?? known,
                                    title: bot.name, head: bot.head, cache: .shared,
                                    resolveSessionId: { [weak botStore] in
                                        guard let botStore else { throw CancellationError() }
