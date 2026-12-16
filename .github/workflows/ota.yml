@@ -1,0 +1,288 @@
+# [ota] Push any branch -> signed Ad Hoc build -> Cloudflare R2 -> an install page you open on the iPhone.
+# Debug by default (fast compile); Release via "Run workflow". Only iPhones registered in the Apple Developer account
+# (and in the Ad Hoc profile) can install it. README "Install builds over the air (OTA)" has the setup.
+# Never touches TestFlight or the App Store (.github/workflows/testflight.yml).
+#
+# Secrets (names only): ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY (falls back to the TestFlight workflow's
+#   APP_STORE_CONNECT_API_KEY_ID / _ISSUER_ID / _P8), APPLE_TEAM_ID (optional), CLOUDFLARE_API_TOKEN,
+#   CLOUDFLARE_ACCOUNT_ID, OTA_PATH_SECRET, TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optional).
+# Variables: R2_BUCKET, OTA_BASE_URL (https://… custom domain of the bucket), XCODE_VERSION, MACOS_RUNNER (optional).
+name: OTA install
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Build configuration"
+        type: choice
+        options: [Debug, Release]
+        default: Debug
+      edition:
+        description: "Omni edition (client = what clients get)"
+        type: choice
+        options: [client, full]
+        default: client
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+concurrency:
+  group: ota-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  XCODE_VERSION: ${{ vars.XCODE_VERSION || '27.2' }}
+  CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
+  OMNI_EDITION: ${{ inputs.edition || 'client' }}
+  HQ_ORIGINAL: "YES"          # the shipping identity: app + notification, share and Live Activity extensions
+  BUNDLE_ID: co.omniaiagency.hq
+  BUILD_NUMBER: ${{ github.run_number }}
+  DD: build/dd
+  R2_BUCKET: ${{ vars.R2_BUCKET }}
+  OTA_BASE_URL: ${{ vars.OTA_BASE_URL }}
+jobs:
+  ota:
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 120
+    steps:
+      - name: Check the setup
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OTA_PATH_SECRET: ${{ secrets.OTA_PATH_SECRET }}
+        run: |
+          missing=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID OTA_PATH_SECRET R2_BUCKET OTA_BASE_URL; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::OTA is not set up yet (missing:$missing). Skipping; see README \"Install builds over the air\"."
+            echo "READY=false" >> "$GITHUB_ENV"; exit 0
+          fi
+          case "$OTA_BASE_URL" in https://*) ;; *) echo "::error::OTA_BASE_URL must start with https://"; exit 1;; esac
+          echo "READY=true" >> "$GITHUB_ENV"
+          # The R2 path starts with a value derived from OTA_PATH_SECRET (sha256, 32 hex): unguessable, and not the
+          # secret itself, so GitHub's secret masking doesn't turn the posted link into ***.
+          TOKEN=$(printf '%s' "$OTA_PATH_SECRET" | shasum -a 256 | cut -c1-32)
+          SLUG=$(printf '%s' "${GITHUB_REF_NAME}" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-60)
+          PREFIX="$TOKEN/$SLUG/$BUILD_NUMBER"
+          BASE="${OTA_BASE_URL%/}"
+          {
+            echo "OTA_PREFIX=$PREFIX"
+            echo "OTA_LATEST=$TOKEN/$SLUG/latest"
+            echo "PAGE_URL=$BASE/$PREFIX/index.html"
+            echo "LATEST_URL=$BASE/$TOKEN/$SLUG/latest/index.html"
+            echo "MANIFEST_URL=$BASE/$PREFIX/manifest.plist"
+            echo "IPA_URL=$BASE/$PREFIX/Omni.ipa"
+          } >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        if: env.READY == 'true'
+      - name: Select Xcode ${{ env.XCODE_VERSION }}
+        if: env.READY == 'true'
+        run: |
+          XCODE=/Applications/Xcode_${XCODE_VERSION}.app
+          if [ ! -d "$XCODE" ]; then
+            XCODE=$(ls -d /Applications/Xcode_${XCODE_VERSION%%.*}*.app 2>/dev/null | sort -V | tail -1)
+            echo "::warning::Xcode ${XCODE_VERSION} not on this runner; using ${XCODE:-none}"
+          fi
+          [ -n "$XCODE" ] || { echo "::error::No matching Xcode"; exit 1; }
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$XCODE/Contents/Developer xcodebuild -version
+          command -v xcodegen >/dev/null || brew install xcodegen
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+      - name: Install the App Store Connect API key
+        if: env.READY == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          mkdir -p "$RUNNER_TEMP/asc"; chmod 700 "$RUNNER_TEMP/asc"
+          # The .p8 as PEM text, or base64 of it (the TestFlight workflow's secret).
+          if printf '%s' "$ASC_PRIVATE_KEY" | grep -q -- '-----BEGIN'; then
+            printf '%s\n' "$ASC_PRIVATE_KEY" > "$KEY"
+          else
+            printf '%s' "$ASC_PRIVATE_KEY" | base64 --decode > "$KEY"
+          fi
+          chmod 600 "$KEY"
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - name: Generate the project
+        if: env.READY == 'true'
+        run: |
+          xcodegen generate
+          echo "VERSION=$(grep -m1 'MARKETING_VERSION:' project.yml | sed -E 's/.*"([^"]+)".*/\1/')" >> "$GITHUB_ENV"
+      - name: Cache Swift packages
+        if: env.READY == 'true'
+        uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: spm-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ hashFiles('**/Package.resolved', 'project.yml', 'project-original.yml', 'Packages/*/Package.swift', 'Vendor/*/Package.swift') }}
+          restore-keys: spm-${{ runner.os }}-${{ env.XCODE_VERSION }}-
+      - name: Cache DerivedData (incremental archive)
+        if: env.READY == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DD }}
+          key: dd-ota-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ env.CONFIGURATION }}-${{ env.OMNI_EDITION }}-${{ github.sha }}
+          restore-keys: dd-ota-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ env.CONFIGURATION }}-${{ env.OMNI_EDITION }}-
+      - name: Archive (${{ env.CONFIGURATION }}, build ${{ env.BUILD_NUMBER }})
+        if: env.READY == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          # CURRENT_PROJECT_VERSION on the command line reaches the app and every extension, so they always match.
+          # HQ_APS_ENVIRONMENT=production: Ad Hoc profiles carry production APNs, and the app then registers its
+          # token as production (OMNI_APS_PRODUCTION, project.yml), so pushes reach this build.
+          xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=iOS' -archivePath build/Omni.xcarchive -derivedDataPath "$DD" -clonedSourcePackagesDirPath SourcePackages \
+            -skipMacroValidation -skipPackagePluginValidation -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            ${TEAM_ID:+DEVELOPMENT_TEAM=$TEAM_ID} CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" OMNI_EDITION="$OMNI_EDITION" HQ_APS_ENVIRONMENT=production COMPILER_INDEX_STORE_ENABLE=NO \
+            archive 2>&1 | xcbeautify --renderer github-actions
+      - name: Export Ad Hoc IPA
+        if: env.READY == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          TEAM=${TEAM_ID:-$(grep -m1 'DEVELOPMENT_TEAM:' project.yml | awk '{print $2}')}
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>release-testing</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>thinning</key><string>&lt;none&gt;</string>
+            <key>compileBitcode</key><false/>
+            <key>destination</key><string>export</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/Omni.xcarchive -exportPath build/export \
+            -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | xcbeautify --renderer github-actions
+          IPA=$(ls build/export/*.ipa | head -1)
+          [ -n "$IPA" ] || { echo "::error::No IPA exported"; exit 1; }
+          mv "$IPA" build/export/Omni.ipa
+          ls -la build/export
+      - name: Check the IPA has the notification extension
+        if: env.READY == 'true'
+        run: |
+          unzip -l build/export/Omni.ipa | grep -E 'PlugIns/[^/]+\.appex/Info\.plist' || true
+          unzip -l build/export/Omni.ipa | grep -q 'PlugIns/HermesHQNotifications.appex/' \
+            || { echo "::error::HermesHQNotifications.appex (notification service extension) is missing from the IPA"; exit 1; }
+          mkdir -p build/ipa && unzip -q -o build/export/Omni.ipa -d build/ipa
+          APP=$(ls -d build/ipa/Payload/*.app)
+          for plist in "$APP/Info.plist" "$APP/PlugIns/HermesHQNotifications.appex/Info.plist"; do
+            echo "$plist: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "$BUILD_NUMBER"
+          done
+      - name: Install page and manifest
+        if: env.READY == 'true'
+        run: |
+          mkdir -p build/ota
+          cat > build/ota/manifest.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>items</key><array><dict>
+            <key>assets</key><array><dict>
+              <key>kind</key><string>software-package</string>
+              <key>url</key><string>$IPA_URL</string>
+            </dict></array>
+            <key>metadata</key><dict>
+              <key>bundle-identifier</key><string>$BUNDLE_ID</string>
+              <key>bundle-version</key><string>$VERSION</string>
+              <key>kind</key><string>software</string>
+              <key>title</key><string>Omni $VERSION ($BUILD_NUMBER)</string>
+            </dict>
+          </dict></array></dict></plist>
+          EOF
+          ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$MANIFEST_URL")
+          ITMS="itms-services://?action=download-manifest&url=$ENC"
+          SHA=$(printf '%s' "$GITHUB_SHA" | cut -c1-8)
+          NOW=$(date -u '+%Y-%m-%d %H:%M UTC')
+          cat > build/ota/index.html <<EOF
+          <!doctype html><html lang="en"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+          <title>Install Omni $VERSION ($BUILD_NUMBER)</title>
+          <style>body{font:17px -apple-system,system-ui,sans-serif;margin:0;padding:32px 24px;background:#0b0b0c;color:#f2f2f2}
+          a.b{display:block;text-align:center;background:#0a84ff;color:#fff;text-decoration:none;padding:16px;border-radius:14px;font-weight:600;margin:24px 0}
+          p{color:#a1a1a6;line-height:1.45}code{color:#d0d0d0}</style></head><body>
+          <h1>Omni $VERSION ($BUILD_NUMBER)</h1>
+          <p>Branch <code>$GITHUB_REF_NAME</code> · commit <code>$SHA</code> · $CONFIGURATION · $NOW</p>
+          <a class="b" href="$ITMS">Install on this iPhone</a>
+          <p>Open this page in Safari on a registered iPhone. This replaces the Omni app already installed (TestFlight or
+          App Store); your sign-in stays. If it won't open: Settings › Privacy &amp; Security › Developer Mode must be on.</p>
+          </body></html>
+          EOF
+      - name: Upload to R2
+        if: env.READY == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          put() { npx --yes wrangler@4 r2 object put "$R2_BUCKET/$1" --file "$2" --content-type "$3" --remote >/dev/null; echo "uploaded $(basename "$1")"; }
+          put "$OTA_PREFIX/Omni.ipa"        build/export/Omni.ipa  application/octet-stream
+          put "$OTA_PREFIX/manifest.plist"  build/ota/manifest.plist text/xml
+          put "$OTA_PREFIX/index.html"      build/ota/index.html   text/html
+          # A stable per-branch page that always installs the newest build of this branch.
+          put "$OTA_LATEST/index.html"      build/ota/index.html   text/html
+      - name: Verify the links (HTTPS, 200, content type, no redirect)
+        if: env.READY == 'true'
+        run: |
+          fail=0
+          check() {
+            code=$(curl -sS -I -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 3 "$1" || echo 000)
+            ctype=$(curl -sS -I -o /dev/null -w '%{content_type}' "$1" || true)
+            echo "$(basename "$1"): HTTP $code, $ctype"
+            # No -L: a redirect shows up as 301/302/307/308 and fails, as does a non-HTTPS URL (checked above).
+            if [ "$code" != 200 ]; then echo "::error::$(basename "$1"): HTTP $code (want 200, no redirect)"; fail=1; fi
+            case "$ctype" in "$2"*) ;; *) echo "::error::$(basename "$1"): Content-Type '$ctype' (want $2)"; fail=1;; esac
+          }
+          check "$MANIFEST_URL" text/xml
+          check "$IPA_URL" application/octet-stream
+          check "$PAGE_URL" text/html
+          exit $fail
+      - name: Post the install link
+        if: env.READY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MSG="Omni $VERSION ($BUILD_NUMBER) · $CONFIGURATION · \`$GITHUB_REF_NAME\` @ ${GITHUB_SHA:0:8}"
+          {
+            echo "### Install on iPhone"
+            echo "$MSG"
+            echo ""
+            echo "**[Open the install page]($PAGE_URL)** (Safari on a registered iPhone)"
+            echo ""
+            echo "Newest build of this branch, always: $LATEST_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # One comment per PR, edited on every push.
+          PR=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$PR" ]; then
+            BODY=$(printf '<!-- omni-ota -->\n### Install on iPhone\n%s\n\n**[Open the install page](%s)** (Safari on a registered iPhone)\n' "$MSG" "$PAGE_URL")
+            ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q '.[] | select(.body | startswith("<!-- omni-ota -->")) | .id' | tail -1)
+            if [ -n "$ID" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -f body="$BODY" >/dev/null && echo "updated PR #$PR comment"
+            else gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" >/dev/null && echo "commented on PR #$PR"; fi
+          fi
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -sS -o /dev/null -w 'telegram %{http_code}\n' "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+              --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=Omni $VERSION ($BUILD_NUMBER) $CONFIGURATION · $GITHUB_REF_NAME
+          Install: $PAGE_URL" || true
+          fi
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

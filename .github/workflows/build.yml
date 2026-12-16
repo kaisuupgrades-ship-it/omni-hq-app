@@ -1,10 +1,13 @@
 # [omni] Builds Omni for the iOS Simulator (no signing) on GitHub's hosted Xcode 27 runner and runs the unit tests.
 # The default edition is the client edition (OMNI_CLIENT_EDITION); run it by hand with edition=full for the operator build.
-name: Build and test
+# [ota] Unit and UI tests run on main and nightly only; pull requests get the fast compile check (.github/workflows/ci.yml).
+# Run it on any branch by hand: Actions › Tests (main + nightly) › Run workflow.
+name: Tests (main + nightly)
 on:
-  pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 11 * * *"   # 03:00 PT (UTC-8)
   workflow_dispatch:
     inputs:
       edition:

@@ -1,0 +1,62 @@
+# [ota] Fast compile check on every PR and push to main: build-for-testing for the iOS Simulator, no signing, no
+# archive, no tests (unit tests run in "Tests (main + nightly)", .github/workflows/build.yml). Builds the shipping
+# identity (HQ_ORIGINAL=YES: app + notification, share and Live Activity extensions) so every shipped target compiles.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  XCODE_VERSION: ${{ vars.XCODE_VERSION || '27.2' }}
+  HQ_ORIGINAL: "YES"
+  DD: build/dd
+jobs:
+  build:
+    # The app needs Xcode 27.2 (README); GitHub's macos-15 image stops at Xcode 16.x, so the runner label is a
+    # variable (MACOS_RUNNER) defaulting to GitHub's hosted xcode-27 image, the one the other workflows use.
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          XCODE=/Applications/Xcode_${XCODE_VERSION}.app
+          if [ ! -d "$XCODE" ]; then
+            XCODE=$(ls -d /Applications/Xcode_${XCODE_VERSION%%.*}*.app 2>/dev/null | sort -V | tail -1)
+            echo "::warning::Xcode ${XCODE_VERSION} not on this runner; using ${XCODE:-none}"
+          fi
+          [ -n "$XCODE" ] || { echo "::error::No matching Xcode"; exit 1; }
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$XCODE/Contents/Developer xcodebuild -version
+      - name: Tools
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+      - name: Generate the project
+        run: xcodegen generate
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          # Package.resolved is generated (not committed), so the key also covers the package declarations.
+          key: spm-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ hashFiles('**/Package.resolved', 'project.yml', 'project-original.yml', 'Packages/*/Package.swift', 'Vendor/*/Package.swift') }}
+          restore-keys: spm-${{ runner.os }}-${{ env.XCODE_VERSION }}-
+      - name: Cache DerivedData (incremental compile)
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DD }}
+          key: dd-ci-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
+          restore-keys: dd-ci-${{ runner.os }}-${{ env.XCODE_VERSION }}-
+      - name: Build for testing (simulator, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project HermesHQNative.xcodeproj -scheme HermesHQNative \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$DD" -clonedSourcePackagesDirPath SourcePackages \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build-for-testing 2>&1 | xcbeautify --renderer github-actions
