@@ -12,6 +12,7 @@ extension LiveChatSession {
         if let synced = lastSyncAt, synced >= peek.at { return nil }
         guard let row = PushReplyPeek.placeholder(peek, over: shown, meta: meta, aliased: Set(aliases.values)) else { return nil }
         AppLog.trace("chat", "push peek for \(AppLog.tag(stored)): the alert's reply (\(peek.text.count) chars, row \(peek.row.map(String.init) ?? "-")) drawn until the chat's rows are read")
+        TapTimeline.shared.mark("painted", chat: stored, detail: "alert reply drawn")   // [tap-ready]
         return row
     }
 

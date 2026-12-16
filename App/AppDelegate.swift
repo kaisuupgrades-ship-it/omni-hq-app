@@ -30,6 +30,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         Signposts.begin(.launch, "Launch")             // [diagnostics] §10: ends where the launch screen lets go
+        TapTimeline.shared.began("launch")                // [tap-ready] a tapped alert's cold open is timed from here
         DeviceWord.name = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"   // [m9/ipad] before any wording is read
         #if targetEnvironment(macCatalyst)
         DeviceWord.name = "Mac"                           // [mac] the iPad idiom, but not an iPad
@@ -151,6 +152,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             let info = UnsafeTransfer(opened)
             Task { @MainActor in
                 await MessageSync.shared.received(info.value, why: "quiet push")
+                await MessageSync.shared.prepareForTap()   // [tap-ready] the next tap's return: no renewal, no ticket mint
                 done.value(.newData)
             }
             return
@@ -338,6 +340,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate, LaunchHost {
             || !connectionOptions.urlContexts.isEmpty || connectionOptions.shortcutItem != nil
             || IntentsLaunch.claims(connectionOptions)
         MainTabController.launchRestorePending = !launchedFromExternalSource   // [intents] a shortcut, a quick action or a donated conversation
+        LaunchCoordinator.launchedForAlert = connectionOptions.notificationResponse != nil   // [tap-ready]
         restore()
         // [notifications] A hermes:// link that launched the app (a tapped alert arrives through NotificationHub).
         if let url = connectionOptions.urlContexts.first?.url { open(url) }

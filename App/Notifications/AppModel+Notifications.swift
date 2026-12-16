@@ -23,6 +23,7 @@ extension AppModel {
             sync.activate(owner: owner, call: push.call)
             sync.applyChats = { [weak self] chats in self?.sessionStore?.applySynced(chats) }
             sync.onScreen = { NotificationHub.shared.viewingStored }
+            sync.prepareReturn = { [weak client] in await client?.prepareForReturn() }   // [tap-ready]
             sync.run(why: "launch")
         }
         let hub = NotificationHub.shared
@@ -498,6 +499,7 @@ extension AppModel {
         // A chat in a sheet counts too: a task's page on the iPhone is its chat.
         for top in [root.chatOnShow, Self.sheetChat(root)].compactMap({ $0 }) {   // [m9/ipad] either layout
             guard let live = top.session as? LiveChatSession, live.storedSessionId == stored || live.resolvedStoredId == stored else { continue }
+            TapTimeline.shared.mark("painted", chat: stored, detail: "already on screen")   // [tap-ready]
             live.probeTailSoon(after: .milliseconds(1500), force: true)
             // [notify] Owner 2026-11-19: the alert came for a reply, so it shows: a task's page on its task's view gives
             // the chat the screen (it stayed covered, the reply out of sight), and the chat goes to the reply's top.

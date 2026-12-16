@@ -60,6 +60,7 @@ extension LiveChatSession {
         restoreLostSends()                              // [sessions-m9] a send that may never have arrived keeps its bubble (3x-sessions §9.4)
         restoreSideResults()                            // /btw and /bg results that landed this launch
         AppLog.trace("history", "first page applied \(logIds): \(messages.count) rows shown, hasOlder=\(hasOlder)")
+        noteTapStep("rows", "first page")               // [tap-ready]
         lastSyncAt = Date()
         lastSyncIds = messages.map(\.id)
         changes.markState()
@@ -638,6 +639,7 @@ extension LiveChatSession {
             // The seed's newest row answers what the limit-1 probe would.
             if page.isLatestTail, let row = page.rows.last, HistoryAPI.signature(row) == signature {
                 AppLog.trace("history", "tail read \(lids): seed's newest row is the one shown, nothing new")
+                noteTapStep("rows", "nothing new")      // [tap-ready]
                 lastSyncAt = Date()
                 noteStoredRows(page.rows)
                 reportSeenAfterLeaving()
@@ -649,6 +651,7 @@ extension LiveChatSession {
             if let (page, _) = try? await HistoryAPI.fetch(client: client, request: probe, features: features),
                page.isLatestTail, let row = page.rows.last, HistoryAPI.signature(row) == signature {
                 AppLog.trace("history", "tail probe \(lids): newest row \(HistoryPage.rowId(row).map(String.init) ?? "-") is the one shown, nothing new, \(AppLog.ms(since: tailStart)) ms")
+                noteTapStep("rows", "probe: nothing new")   // [tap-ready]
                 lastSyncAt = Date()
                 noteStoredRows(page.rows)
                 reportSeenAfterLeaving()
@@ -731,6 +734,7 @@ extension LiveChatSession {
         if ThreadRules.hasNewFinishedReply(before: previousMessages, after: messages) { onMainReplyLanded?() }   // [threads] §9
         settleLostSends()                               // [sessions-m9] a marked send the page now holds did arrive
         AppLog.trace("history", "tail read applied \(lids): \(before) → \(messages.count) rows, \(keptOlder ? "older rows kept" : "page replaced the screen, paging restarts at offset \(page.nextOffset)")")
+        noteTapStep("rows", "tail read")                // [tap-ready]
         if !keptOlder {
             // The page replaced what was shown: cancel any stale older-page load and restart paging from its oldest row.
             cancelOlderHistory()

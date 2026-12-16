@@ -693,6 +693,10 @@ import UIKit
             AppLog.note("notify", "reply peek \(AppLog.tag(peek.session)): \(peek.text.count) chars, row \(peek.row == nil ? "-" : "named")")
             PushReplyPeek.shared.put(peek)
         }
+        // [tap-ready] The tap names the chat on this open's timeline (TapTimeline), with how old its alert is.
+        if let target, action == UNNotificationDefaultActionIdentifier {
+            TapTimeline.shared.tapped(chat: target.session, alertAge: Date().timeIntervalSince(response.notification.date))
+        }
         // No owner yet (a cold launch): the account goes with the waiting tap and is checked when the app is up.
         if let target { open(target.session, profile: target.profile, account: PushRegistrar.shared.owner == nil ? account : nil) }
     }

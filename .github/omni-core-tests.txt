@@ -39,3 +39,5 @@ OmniOneViewTests
 OmniBlockCopyTests
 OmniLocalFirstTests
 OmniNewestStaysTests
+OmniTapReadyTests
+OmniTapReadyStandbyTests
